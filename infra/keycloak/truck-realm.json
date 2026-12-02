@@ -1,0 +1,29 @@
+{
+  "realm": "truck",
+  "enabled": true,
+  "registrationAllowed": false,
+  "roles": {"realm": [{"name": "administrador"}, {"name": "chofer"}]},
+  "clients": [
+    {
+      "clientId": "truck-mobile",
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "redirectUris": ["com.tuescuela.truckonroute:/oauthredirect"],
+      "defaultClientScopes": ["basic", "profile", "email", "roles"],
+      "attributes": {"pkce.code.challenge.method": "S256"},
+      "protocolMappers": [{"name": "api-audience", "protocol": "openid-connect", "protocolMapper": "oidc-audience-mapper", "config": {"included.custom.audience": "truck-api", "access.token.claim": "true", "id.token.claim": "false"}}]
+    },
+    {
+      "clientId": "truck-admin-web",
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "redirectUris": ["${WEB_ORIGIN}/*"],
+      "webOrigins": ["${WEB_ORIGIN}"],
+      "defaultClientScopes": ["basic", "profile", "email", "roles"],
+      "attributes": {"pkce.code.challenge.method": "S256"},
+      "protocolMappers": [{"name": "api-audience", "protocol": "openid-connect", "protocolMapper": "oidc-audience-mapper", "config": {"included.custom.audience": "truck-api", "access.token.claim": "true", "id.token.claim": "false"}}]
+    }
+  ]
+}

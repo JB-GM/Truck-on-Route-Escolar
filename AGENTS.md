@@ -1,0 +1,23 @@
+# Reglas para personas e IA
+
+- Leer README.md, CONTRIBUTING.md, docs/ESTANDARES.md y la spec de la tarea antes de editar.
+- Empezar en docs/INICIO_AGENTES.md: contiene orden de lectura, issue y spec individual.
+- La entrega incluye API, PostgreSQL, APK Android y web administradora.
+- Mantener el alcance escolar de specs/01-alcance.md. No agregar módulos ni infraestructura extra.
+- SDD breve: criterio de aceptación y contrato primero, implementación después.
+- api/openapi.yaml contiene solo endpoints implementados. specs/02-contrato.md es el diseño pendiente.
+- No trabajar en main. Un issue, una rama y un PR. Solo JB-GM aprueba la integración.
+- No fusionar PR, activar auto-merge ni aprobar en nombre de JB-GM. Entregar cambios revisables y esperar su aprobación explícita.
+- Las revisiones de compañeros son recomendaciones; no sustituyen la aprobación del coordinador.
+- API monolítica modular: controlador HTTP, servicio y repositorio. Flutter: carpetas por funcionalidad.
+- No introducir otra tecnología, gestor de estado o dependencia sin acuerdo en el issue.
+- Ciudadano anónimo; roles Keycloak administrador y chofer. No registro público.
+- No almacenar contraseñas en PostgreSQL ni omitir autorización al implementar endpoints privados.
+- No agregar endpoints de negocio hasta tener middleware de JWT y pruebas 401/403.
+- No subir .env, tokens, imágenes privadas, volúmenes, contraseñas ni APK a Git.
+- Coordinar cambios en contrato, esquema, dependencias y compose en el issue.
+- Si una dependencia no está fusionada, usar datos ficticios identificados en pruebas/UI y entregar la integración como pendiente; nunca quitar JWT ni inventar otro contrato.
+- Antes de editar, publicar en el issue el alcance y los archivos compartidos afectados. No implementar las cinco tareas desde una sola sesión.
+- API: dart format --output=none --set-exit-if-changed ., dart analyze, dart test.
+- Cada app: dart format --output=none --set-exit-if-changed lib test, flutter analyze, flutter test.
+- Verificar build web/APK al integrar. Indicar qué se ejecutó y qué falta; no confundir base con producto terminado.

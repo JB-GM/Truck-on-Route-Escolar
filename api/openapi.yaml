@@ -1,0 +1,55 @@
+openapi: 3.0.3
+info:
+  title: Truck on Route - base inicial
+  version: 0.1.0
+  description: Solo comprobaciones técnicas implementadas. Negocio pendiente en specs.
+paths:
+  /health:
+    get:
+      operationId: health
+      summary: Proceso disponible
+      responses:
+        '200':
+          description: Proceso disponible
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status]
+                properties:
+                  status:
+                    type: string
+                    enum: [ok]
+  /ready:
+    get:
+      operationId: ready
+      summary: Comprueba conexión a PostgreSQL
+      responses:
+        '200':
+          description: PostgreSQL disponible
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status]
+                properties:
+                  status:
+                    type: string
+                    enum: [ready]
+        '503':
+          description: PostgreSQL no disponible
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [error]
+                properties:
+                  error:
+                    type: object
+                    required: [code, message]
+                    properties:
+                      code:
+                        type: string
+                        enum: [database_unavailable]
+                      message:
+                        type: string

@@ -1,0 +1,57 @@
+name: Verificar base
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  api:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: api
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dart-lang/setup-dart@v1
+        with:
+          sdk: 3.13.2
+      - run: dart pub get --enforce-lockfile
+      - run: dart format --output=none --set-exit-if-changed .
+      - run: dart analyze
+      - run: dart test
+  flutter:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        app: [mobile, admin]
+    defaults:
+      run:
+        working-directory: apps/${{ matrix.app }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.47.2
+          channel: stable
+          cache: true
+      - if: matrix.app == 'mobile'
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - run: flutter pub get --enforce-lockfile
+      - run: dart format --output=none --set-exit-if-changed lib test
+      - run: flutter analyze
+      - run: flutter test
+      - if: matrix.app == 'admin'
+        run: flutter build web
+      - if: matrix.app == 'mobile'
+        run: flutter build apk --debug
+      - if: matrix.app == 'mobile'
+        uses: actions/upload-artifact@v4
+        with:
+          name: apk-base-debug
+          path: apps/mobile/build/app/outputs/flutter-apk/app-debug.apk
+      - if: matrix.app == 'admin'
+        uses: actions/upload-artifact@v4
+        with:
+          name: web-admin-base
+          path: apps/admin/build/web/
