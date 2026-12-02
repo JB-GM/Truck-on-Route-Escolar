@@ -1,7 +1,6 @@
 # Truck on Route · proyecto escolar
 
-Una app Android para consultar el paso del camión recolector y trabajar como chofer,
-una web para el administrador y una API Dart con PostgreSQL.
+Proyecto escolar: Flutter Android y web, API Dart, PostgreSQL y Keycloak.
 
 **Estado: base inicial, no aplicación terminada.** Las dos apps muestran una pantalla
 inicial. La API implementa únicamente `GET /health` y `GET /ready`; este último
