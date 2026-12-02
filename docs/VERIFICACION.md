@@ -18,5 +18,11 @@ tablas/módulos de negocio, GPS, ETA, avisos o chat. No se han hecho pruebas de
 integración de esas funciones. Los paquetes propuestos para ellas aún no se
 han validado juntos. CI se ejecutará al subir el PR; consultar su estado real.
 
+Actualización: comprobado CI remoto de la base (commit 70fe5a3): API y Flutter
+mobile/admin finalizaron correctamente, incluyendo builds y artefactos.
+Ejecución: https://github.com/JB-GM/Truck-on-Route-Escolar/actions/runs/46810777756
+La revisión posterior de especificaciones solo modifica documentación/reglas;
+se comprobaron enlaces locales y coherencia del reparto antes de subirla.
+
 Los puertos 8090/8091/5090 evitan interferir con los servicios del proyecto anterior.
 Los contenedores de esta prueba usan datos y contraseñas locales, nunca incluidos en Git.

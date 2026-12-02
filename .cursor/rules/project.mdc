@@ -1,0 +1,10 @@
+---
+description: Instrucciones generales de Truck on Route para todos los módulos
+alwaysApply: true
+---
+
+Leer AGENTS.md y docs/INICIO_AGENTES.md antes de modificar archivos.
+Trabajar solo en el issue y la especificación individual indicados por el integrante.
+Seguir specs/02-contrato.md y docs/ESTANDARES.md; no inventar endpoints ni librerías.
+Entregar PR con pruebas reales. Solo JB-GM aprueba la integración.
+No fusionar, activar auto-merge ni aprobar en su nombre.

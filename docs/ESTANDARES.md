@@ -76,7 +76,7 @@ Keycloak (tarea 2); no existe registro público. La primera cuenta administrador
 se configura manualmente en el realm, no se incluye en Git.
 
 Configurar URL con `--dart-define=API_BASE_URL=...` al integrar HTTP. Secretos solo
-en backend/.env; nunca `dart-define`, JavaScript, APK o repositorio. Keycloak móvil
+en el .env de la raíz; nunca `dart-define`, JavaScript, APK o repositorio. Keycloak móvil
 debe usar issuer accesible desde el teléfono, no el localhost de la computadora.
 El hostname se fijará al probar integración en la red del equipo.
 

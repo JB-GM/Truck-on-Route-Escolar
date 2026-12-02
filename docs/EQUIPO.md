@@ -4,6 +4,10 @@ Cada integrante implementa su pantalla, parte de API, pruebas y documentación.
 Se mantiene el reparto solicitado: uno administración, dos chofer y dos ciudadano.
 Asignar nombres reales en los issues; todos usan su propia cuenta GitHub.
 
+**Coordinador y aprobador final: JB-GM.** Ningún agente fusiona cambios. Cada PR
+se entrega para su revisión; CI verde y revisión de un compañero no autorizan merge.
+Las especificaciones individuales y sus issues están en docs/INICIO_AGENTES.md.
+
 1. **Tú · administrador web y catálogo.** Camiones, rutas dibujadas, puntos,
    programación/asignación y contacto municipal. API catálogo y migraciones propias.
    Coordinar contrato e integración; no cargar con toda la API del equipo.
@@ -33,5 +37,6 @@ Día 1: base, contrato, login y catálogo. Día 2: recorrido y mapa, primera pru
 punta a punta. Día 3: comunicación, pruebas, APK/web y correcciones. Es una meta
 ajustada, no una garantía: si falta tiempo se simplifica UI antes de añadir extras.
 
-Revisiones en círculo: 2 revisa a 1, 3 a 2, 4 a 3, 5 a 4 y 1 a 5. Los cambios
-de contrato, dependencias, compose o esquema se anuncian antes en su issue.
+Revisiones técnicas opcionales en círculo: 2 revisa a 1, 3 a 2, 4 a 3, 5 a 4 y
+1 a 5. La aprobación final siempre corresponde a JB-GM. Los cambios de contrato,
+dependencias, compose o esquema se anuncian antes en su issue y requieren su acuerdo.

@@ -10,6 +10,9 @@ sesión, mapa y módulos de negocio se implementarán en los cinco issues del eq
 
 ## Leer antes de programar
 
+**Personas y agentes de IA: comenzar por [INICIO_AGENTES.md](docs/INICIO_AGENTES.md).**
+Incluye la especificación de cada integrante y la regla de aprobación exclusiva de JB-GM.
+
 1. [Alcance y criterios de entrega](specs/01-alcance.md).
 2. [Estándares y arquitectura](docs/ESTANDARES.md).
 3. [Contrato de integración propuesto](specs/02-contrato.md).
@@ -28,7 +31,16 @@ Se conservan los `pubspec.lock` y el wrapper Gradle. Instalar dependencias con
 
 ## Inicio local (PowerShell)
 
-Clonar este repositorio. En su raíz:
+Mientras el PR #1 esté abierto, clonar la base con:
+
+```powershell
+git clone -b chore/project-base https://github.com/JB-GM/Truck-on-Route-Escolar.git
+cd Truck-on-Route-Escolar
+```
+
+Después de que JB-GM fusione la base, clonar sin `-b` y crear las ramas desde main.
+Hasta entonces se puede leer y comprobar esta rama; no comenzar ramas de funciones
+basadas en una base todavía sin aprobar. En la raíz del repositorio:
 
 ```powershell
 cd api
