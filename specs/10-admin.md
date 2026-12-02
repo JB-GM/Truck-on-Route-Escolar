@@ -28,6 +28,10 @@ Auth y chat se integran desde tareas 2/5. Coordinar main.dart/router con sus aut
 
 ## Entregar primero
 
+**Prioridad actual de JB-GM:** [panel visual completo](11-admin-visual.md), dejando
+funciones de programación e integración pendientes. Esta solicitud amplía las
+vistas del administrador y no asigna implementación de auth/chat a este módulo.
+
 ### Entrega 1a · catálogo de camiones en demostración · rama feat/2-admin-trucks
 
 Mientras identidad no esté integrada, implementar únicamente UI web con datos
