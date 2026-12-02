@@ -3,7 +3,7 @@
 Leer el README de la raíz y docs/ESTANDARES.md. Flutter web para administrador;
 Keycloak e integración con API pendientes. Por defecto permanece la pantalla inicial.
 
-## Primera entrega del catálogo de camiones (issue #2)
+## Catálogos de demostración (issue #2)
 
 Desde esta carpeta:
 
@@ -17,9 +17,33 @@ desactivar camiones ficticios. Los datos se guardan **solo en memoria** y se pie
 al recargar. No es acceso administrativo autenticado ni guarda en PostgreSQL.
 Sin DEMO_CATALOG=true no se abre el catálogo. No requiere credenciales ni Docker.
 
+También permite alternar entre Camiones y Rutas sin perder cambios de la sesión.
+Rutas comienza vacío: selecciona **Nueva ruta**, nómbrala y pulsa cada giro en el
+mapa para dibujar el trazado. No hay optimización ni ajuste automático a calles.
+La vista inicial es un ejemplo en Ciudad de México; desplázate a tu municipio o
+añade vértices usando latitud/longitud. Las teselas de OSM requieren internet.
+
+Con al menos dos vértices, cambia a **Puntos de recolección** y pulsa cerca de un
+vértice para nombrar su punto. También puedes abrir **Ver vértices y añadir puntos**
+y usar su botón. Se ordenan automáticamente por recorrido. Toca un punto en la
+lista para renombrarlo o usa Quitar para eliminarlo. Deshacer el último vértice
+también quita su punto asociado. Para guardar exige al menos un punto de recolección.
+Cancelar descarta el borrador y conserva la ruta anterior.
+
+La disponibilidad de una ruta solo indica que podrá programarse en el futuro;
+no activa un recorrido real ni publica camiones. No hay programación/seguimiento
+integrados todavía. Mantener `flutter_map: 8.4.0` y `latlong2: 0.10.1`; consultar
+docs/ESTANDARES.md antes de añadir otros paquetes. El enlace de atribución OSM
+abre su copyright en una pestaña web usando el SDK Dart, sin otro paquete.
+
 Prueba manual: registrar un nombre y matrícula, intentar duplicarla en minúsculas,
 editar manteniendo matrícula, desactivar, cancelar una edición y recargar para ver
 que se recuperan los ejemplos. Comprobar también ventana estrecha y navegación por teclado.
+
+Prueba de rutas: dibujar dos o más vértices, añadir puntos en orden inverso,
+guardar y volver a editar; confirmar orden, disponibilidad, cancelación y deshacer.
+Recargar confirma que se vacían las rutas de demostración. Las pruebas automatizadas
+del editor desactivan solo las teselas; conservan el mapa interactivo sin descargar OSM.
 
 ```powershell
 dart format --output=none --set-exit-if-changed lib test
@@ -31,3 +55,8 @@ flutter build web --dart-define=DEMO_CATALOG=true
 Al integrar autenticación, reemplazar la fuente ficticia por el servicio HTTP y
 abrir esta pantalla únicamente tras verificar sesión/rol. No usar la bandera demo
 como alternativa de autorización ni publicar endpoints de camiones sin JWT.
+
+Al serializar para API, path será [longitude, latitude] y puntos contendrán
+coordenadas/sequence según specs/02-contrato.md. Los modelos de demostración
+usan LatLng y referencia al índice del vértice para impedir puntos fuera del trazado;
+no son un contrato alternativo ni una implementación del cliente HTTP.
