@@ -3,6 +3,38 @@
 Leer el README de la raíz y docs/ESTANDARES.md. Flutter web para administrador;
 Keycloak e integración con API pendientes. Por defecto permanece la pantalla inicial.
 
+## Panel visual completo
+
+Desde apps/admin:
+
+```powershell
+flutter pub get
+flutter run -d chrome --web-port 4200 --dart-define=DEMO_ADMIN=true
+```
+
+Incluye resumen operativo, rutas, camiones, choferes, programación, monitoreo,
+mensajes, avisos y configuración, con menú lateral adaptable. El icono de cuenta
+abre la vista de acceso por Keycloak. No se implementa formulario propio de contraseñas.
+
+**Este modo es solo visual.** Navegar, buscar datos de ejemplo y abrir formularios
+sirve para revisar el diseño. Guardar/enviar/login muestran "Función pendiente";
+no cambian registros, autentican, contactan personas ni suben archivos. No hay
+consultas a la API. Solo el fondo del mapa obtiene teselas OSM si hay internet;
+posiciones, trazados, mensajes e identidades son ficticios y están identificados.
+
+```powershell
+flutter build web --dart-define=DEMO_ADMIN=true
+```
+
+No combinar flags: DEMO_ADMIN tiene prioridad sobre DEMO_CATALOG. Sin ambas
+banderas se conserva el inicio de la base. Los catálogos anteriores se abren
+con DEMO_CATALOG=true y conservan sus ediciones locales en memoria.
+
+Especificación: specs/11-admin-visual.md. El código visual queda aislado en
+features/dashboard/preview/. Para integración real, sustituir fixtures por servicios
+del contrato y conectar permisos/acciones en sus tareas; no presentar el modo
+preview como panel autenticado. No se cambiaron API, DB, paquetes ni móvil.
+
 ## Catálogos de demostración (issue #2)
 
 Desde esta carpeta:
