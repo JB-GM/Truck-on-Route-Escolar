@@ -54,6 +54,40 @@ criterios para la revisión del coordinador y no marca completa la tarea de cat�
 Esta entrega es parcial y no cierra el issue #2. La autenticación, integración HTTP,
 persistencia y restricciones en servidor se entregan después de la tarea #3.
 
+### Entrega 1b · editor de rutas en demostración · rama feat/2-admin-routes
+
+Extender DEMO_CATALOG=true con secciones Camiones/Rutas; conservar cambios en
+memoria al cambiar de sección. Inicio normal sin demo no cambia. Mantener las
+rutas sin conexión a API/DB hasta fusionar identidad. No afecta contratos públicos.
+
+- [ ] Crear/editar/desactivar rutas con nombre de 1–100 caracteres.
+- [ ] Dibujar trazado con clics ordenados en OSM, mínimo 2 vértices distintos,
+  máximo 2000; deshacer último vértice. También entrada de coordenadas para teclado.
+- [ ] Añadir puntos de recolección nombrados sobre vértices existentes; ordenarlos
+  por recorrido automáticamente. Mínimo un punto para guardar en esta demostración.
+- [ ] Editar/quitar puntos, conservar sus IDs al editar y eliminar los asociados
+  al último vértice si se deshace. Advertir esta consecuencia junto al botón.
+- [ ] Cancelar editor no modifica ruta guardada. Validar latitud/longitud y nombres.
+- [ ] Datos ficticios en memoria; atribución y enlace de copyright OSM visibles.
+- [ ] Mapa no implica optimización ni ajuste automático a calles: dibujar cada giro.
+- [ ] Indicar fallo de teselas sin borrar borrador; coordenadas siguen funcionando.
+- [ ] Usar flutter_map acordado con versión compatible de latlong2 resuelta por pub;
+  registrar lockfile y versiones para el equipo. Sin servicios de geocodificación.
+- [ ] Pruebas sin descargas OSM, análisis y build web. No afirmar revisión visual
+  si no se abrió en un navegador.
+
+Archivos: features/catalog/routes/, features/catalog/catalog_demo_shell.dart y
+pruebas. main.dart y pubspec.yaml/lock se coordinan en issues #2/#3 antes de editar.
+La vista inicial del mapa usa una ubicación de ejemplo, no el municipio real;
+su centro se configurará al conocer el municipio. El editor acepta desplazamiento
+y coordenadas manuales. La programación de recorridos se entrega en otro PR.
+
+Verificación de 1b (2026-12-02): formato y flutter analyze correctos; 20 pruebas
+admin correctas (11 nuevas), incluyendo clics reales sobre mapa sin teselas,
+coordenadas, puntos, orden, edición/cancelación, deshacer, ancho 360 y navegación.
+Build web con DEMO_CATALOG=true correcto. Revisión visual y carga real de teselas
+en navegador pendientes; CLI orca no disponible en el entorno de trabajo.
+
 PR de catálogo → PR de programación → PR de web integrada. Crear criterios y
 ejemplos contra specs/02-contrato.md. Pueden avanzarse pantallas con datos ficticios
 mientras auth se fusiona; no montar endpoints privados públicamente.

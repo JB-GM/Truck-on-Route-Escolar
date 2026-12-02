@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import 'features/catalog/trucks/truck_catalog_screen.dart';
+import 'features/catalog/catalog_demo_shell.dart';
 
 void main() => runApp(const TruckAdminApp());
 
@@ -17,7 +17,7 @@ class TruckAdminApp extends StatelessWidget {
     title: 'Truck on Route · Administración',
     theme: ThemeData(colorSchemeSeed: Colors.green, useMaterial3: true),
     home: demoCatalog
-        ? const TruckCatalogScreen()
+        ? const CatalogDemoShell()
         : Scaffold(
             appBar: AppBar(
               title: const Text('Truck on Route · Administración'),

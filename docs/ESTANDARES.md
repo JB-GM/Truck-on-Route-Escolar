@@ -17,11 +17,14 @@ Bloc, Firebase, generación de código ni repositorios abstractos por defecto.
 Paquetes acordados para instalar al implementar sus tareas: http 1.6.0 (HTTP),
 flutter_map 8.4.0 (mapa), geolocator 14.1.2 (GPS), flutter_appauth 13.1.0 (login
 móvil), openid_client 0.4.10+2 (OIDC web con PKCE), image_picker 1.2.4 (fotos),
-jose 0.3.5+2 (verificación JWT en API). latlong2 usará la versión compatible con
-flutter_map que confirme pub; fijarla explícitamente si se importa directamente.
+jose 0.3.5+2 (verificación JWT en API). Para el editor admin, pub resolvió
+flutter_map 8.4.0 con latlong2 0.10.1; ambas dependencias quedan fijadas
+explícitamente en apps/admin/pubspec.yaml y lockfile.
 Estas versiones son el punto de partida acordado; la compatibilidad conjunta de
 estos paquetes se verificará en un único PR antes de incorporarlos con sus lockfiles.
-No están instalados ni implementados todavía. No cambiar de biblioteca por persona.
+Salvo los dos paquetes de mapa del editor admin, siguen pendientes de instalar e
+integrar. La compatibilidad conjunta de todos los paquetes aún está pendiente.
+No cambiar de biblioteca por persona; chofer A coordina los restantes y el móvil.
 Referencias: [http](https://pub.dev/packages/http),
 [flutter_map](https://pub.dev/packages/flutter_map),
 [geolocator](https://pub.dev/packages/geolocator),
