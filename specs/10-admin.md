@@ -28,6 +28,32 @@ Auth y chat se integran desde tareas 2/5. Coordinar main.dart/router con sus aut
 
 ## Entregar primero
 
+### Entrega 1a · catálogo de camiones en demostración · rama feat/2-admin-trucks
+
+Mientras identidad no esté integrada, implementar únicamente UI web con datos
+ficticios en memoria, identificados de forma visible. Acceso opt-in mediante
+`--dart-define=DEMO_CATALOG=true`; el inicio predeterminado sigue siendo la base.
+No endpoints, SQL, almacenamiento local, credenciales ni cambios de dependencias.
+Propiedad: `apps/admin/lib/features/catalog/trucks/`. Coordinar main.dart en issue #2.
+
+- [ ] Listar camiones ficticios mostrando nombre, matrícula y activo/inactivo.
+- [ ] Registrar nombre (1–60) y matrícula (1–20); recortar espacios y convertir
+  matrícula a mayúsculas al introducirla, conservando el contrato Truck existente.
+- [ ] Rechazar matrícula repetida sin distinguir mayúsculas en la demostración.
+- [ ] Editar sin duplicar registro; conservar id, permitir activar/desactivar.
+- [ ] Cancelar no modifica datos. Estado vacío permite registrar el primer camión.
+- [ ] Avisar que los datos son ficticios y se pierden al recargar.
+- [ ] Pantalla y formulario utilizables en anchos pequeños, con errores accesibles.
+- [ ] Pruebas de alta/edición/duplicado/cancelación, análisis y build web.
+
+Implementación 1a: pantalla y datos de demostración preparados; verificación local
+correcta de análisis, 9 pruebas admin (incluida base) y build web con bandera demo.
+No revisada visualmente: CLI orca no disponible. La lista anterior conserva los
+criterios para la revisión del coordinador y no marca completa la tarea de catálogo real.
+
+Esta entrega es parcial y no cierra el issue #2. La autenticación, integración HTTP,
+persistencia y restricciones en servidor se entregan después de la tarea #3.
+
 PR de catálogo → PR de programación → PR de web integrada. Crear criterios y
 ejemplos contra specs/02-contrato.md. Pueden avanzarse pantallas con datos ficticios
 mientras auth se fusiona; no montar endpoints privados públicamente.
