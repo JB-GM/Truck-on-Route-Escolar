@@ -132,3 +132,28 @@ Verificación de 1c (2026-12-03): formato sin diferencias, flutter analyze sin
 problemas, 28 pruebas admin aprobadas y build web DEMO_ADMIN=true correcto.
 Incluye regresiones de navegación a 1440/390 px y formulario de 360 px.
 Revisión visual en navegador, conexión a API y persistencia pendientes.
+
+## Entrega 1d · Rutas y puntos dentro del dashboard
+
+Continuación autorizada: integrar el editor existente en Rutas del dashboard.
+Basada en la entrega 1c; sin cambios de contrato, API, paquetes ni móvil.
+
+- Crear/editar rutas con nombre válido, trazado de 2–2000 vértices y al menos
+  un punto nombrado; reutilizar validaciones y editor de la entrega 1b.
+- Buscar por nombre y filtrar todas/disponibles/desactivadas.
+- Listar puntos por orden del recorrido y conservar IDs al editar.
+- Confirmar la desactivación; cancelar no modifica el catálogo.
+- Conservar rutas al navegar entre secciones; cancelar editor no guarda borrador.
+- Advertir guardado solo en memoria, pérdida al recargar y ausencia de cambios
+  en recorridos programados. Resumen/programación siguen siendo ejemplos aparte.
+- Pruebas de integración con entrada manual y sin teselas; mantener las pruebas
+  de mapa, validación, puntos y pantallas estrechas. Formato, análisis y build web.
+
+No marca completo el issue #2 ni implica persistencia, autenticación o API real.
+
+Verificación de 1d (2026-12-03): formato correcto, flutter analyze sin problemas,
+30 pruebas admin aprobadas y build web DEMO_ADMIN=true correcto. Nuevas pruebas
+cubren creación y validación desde dashboard a 1440/390 px, puntos, filtros,
+conservación al navegar y cancelación; la edición conserva IDs y confirma
+la desactivación. Sin descargas de teselas en las pruebas. Revisión visual en
+navegador, teselas reales y conexión API/persistencia pendientes.

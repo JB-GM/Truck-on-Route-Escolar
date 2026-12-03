@@ -51,6 +51,89 @@ void main() {
     );
   }
 
+  for (final width in [1440.0, 390.0]) {
+    testWidgets('rutas crea puntos y conserva cambios al navegar a $width px', (
+      tester,
+    ) async {
+      await open(tester, width: width);
+      await navigate(tester, DashboardSection.routes, narrow: width < 1180);
+      expect(find.textContaining('Aún no hay rutas.'), findsOneWidget);
+      await tester.tap(find.text('Nueva ruta'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Guardar ruta'));
+      await tester.pumpAndSettle();
+      expect(find.text('Escribe un nombre.'), findsOneWidget);
+      expect(
+        find.text('Dibuja al menos dos vértices distintos.'),
+        findsOneWidget,
+      );
+      await tester.enterText(
+        find.byKey(const Key('route-name')),
+        'Ruta Centro',
+      );
+      for (final lat in ['19.4326', '19.4336']) {
+        final latitude = find.byKey(const Key('vertex-latitude'));
+        await tester.ensureVisible(latitude);
+        await tester.pumpAndSettle();
+        await tester.enterText(latitude, lat);
+        await tester.enterText(
+          find.byKey(const Key('vertex-longitude')),
+          '-99.1332',
+        );
+        await tester.ensureVisible(find.text('Agregar vértice'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Agregar vértice'));
+        await tester.pumpAndSettle();
+      }
+      await tester.tap(find.text('Guardar ruta'));
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Añade al menos un punto de recolección.'),
+        findsOneWidget,
+      );
+      final expand = find.text('Ver vértices y añadir puntos');
+      await tester.ensureVisible(expand);
+      await tester.pumpAndSettle();
+      await tester.tap(expand);
+      await tester.pumpAndSettle();
+      final point = find.byTooltip('Punto en vértice 1');
+      await tester.ensureVisible(point);
+      await tester.pumpAndSettle();
+      await tester.tap(point);
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(const Key('point-name')), 'Mercado');
+      await tester.tap(find.text('Guardar punto'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Guardar ruta'));
+      await tester.pumpAndSettle();
+      expect(find.text('Ruta Centro'), findsOneWidget);
+      expect(find.text('1. Mercado'), findsOneWidget);
+      await navigate(tester, DashboardSection.trucks, narrow: width < 1180);
+      await navigate(tester, DashboardSection.routes, narrow: width < 1180);
+      expect(find.text('Ruta Centro'), findsOneWidget);
+      await tester.enterText(find.byType(TextField), 'otra ruta');
+      await tester.pumpAndSettle();
+      expect(find.textContaining('No hay rutas que coincidan'), findsOneWidget);
+      await tester.enterText(find.byType(TextField), 'centro');
+      await tester.tap(find.text('Desactivadas'));
+      await tester.pumpAndSettle();
+      expect(find.text('Ruta Centro'), findsNothing);
+      await tester.tap(find.text('Disponibles'));
+      await tester.pumpAndSettle();
+      expect(find.text('Ruta Centro'), findsOneWidget);
+      await tester.tap(find.byTooltip('Editar ruta Ruta Centro'));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(const Key('route-name')),
+        'Cambio cancelado',
+      );
+      await tester.tap(find.text('Cancelar'));
+      await tester.pumpAndSettle();
+      expect(find.text('Ruta Centro'), findsOneWidget);
+      expect(find.text('Cambio cancelado'), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+  }
   testWidgets('camiones valida, registra y conserva datos al navegar', (
     tester,
   ) async {

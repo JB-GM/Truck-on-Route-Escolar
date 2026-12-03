@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../../catalog/routes/demo_route_catalog.dart';
 import '../../catalog/trucks/demo_truck_catalog.dart';
+import 'dashboard_routes_page.dart';
 import 'dashboard_trucks_page.dart';
 import 'access_preview.dart';
 import 'dashboard_catalog_pages.dart';
@@ -21,11 +23,13 @@ class _AdminDashboardPreviewState extends State<AdminDashboardPreview> {
   final _scaffold = GlobalKey<ScaffoldState>();
   final _scroll = ScrollController();
   final _trucks = DemoTruckCatalog();
+  final _routes = DemoRouteCatalog();
   DashboardSection _section = DashboardSection.overview;
   bool _access = false;
 
   @override
   void dispose() {
+    _routes.dispose();
     _trucks.dispose();
     _scroll.dispose();
     super.dispose();
@@ -42,7 +46,11 @@ class _AdminDashboardPreviewState extends State<AdminDashboardPreview> {
       loadTiles: widget.loadMapTiles,
     ),
     DashboardSection.trucks => DashboardTrucksPage(catalog: _trucks),
-    DashboardSection.routes || DashboardSection.drivers => DashboardCatalogPage(
+    DashboardSection.routes => DashboardRoutesPage(
+      catalog: _routes,
+      loadMapTiles: widget.loadMapTiles,
+    ),
+    DashboardSection.drivers => DashboardCatalogPage(
       key: ValueKey(_section),
       section: _section,
       loadTiles: widget.loadMapTiles,
