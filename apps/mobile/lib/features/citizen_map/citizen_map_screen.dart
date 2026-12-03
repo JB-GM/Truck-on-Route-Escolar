@@ -4,7 +4,7 @@ import '../contact/contact_screen.dart';
 import '../contact/demo_contact.dart';
 import '../contact/municipality_contact.dart';
 import '../notices/demo_notices.dart';
-import '../notices/notices_controller.dart';
+import '../notices/notice.dart';
 import '../notices/notices_screen.dart';
 import 'citizen_location.dart';
 import 'citizen_map_controller.dart';
@@ -13,6 +13,12 @@ import 'demo_public_routes.dart';
 import 'map_view_data.dart';
 import 'public_route_models.dart';
 import 'public_routes_api.dart';
+
+/// Avisos públicos, opcionalmente de una ruta (`?route_id=`).
+typedef RouteNoticesLoader = Future<List<Notice>> Function({String? routeId});
+
+/// Contacto público del municipio.
+typedef ContactLoader = Future<MunicipalityContact> Function();
 
 /// Consulta ciudadana sin sesión: listado de rutas activas, búsqueda por
 /// nombre, GPS opcional y mapa OpenStreetMap del recorrido elegido (spec 40).
@@ -27,7 +33,7 @@ class CitizenMapScreen extends StatefulWidget {
     this.locate,
     this.loadTiles = true,
     this.loadNotices,
-    this.contact,
+    this.loadContact,
   });
 
   /// Pantalla con datos ficticios identificados, para desarrollo.
@@ -47,13 +53,14 @@ class CitizenMapScreen extends StatefulWidget {
   /// False en pruebas para no pedir teselas a la red.
   final bool loadTiles;
 
-  /// Avisos de la tarea 5. Null: datos de ejemplo identificados, hasta que
-  /// exista `GET /public/notices`.
-  final NoticesLoader? loadNotices;
+  /// Avisos de la tarea 5 (`GET /public/notices`). Si es null se usa la API
+  /// cuando la pantalla crea su propio cliente, o datos de ejemplo
+  /// identificados en modo demo.
+  final RouteNoticesLoader? loadNotices;
 
-  /// Contacto municipal de la tarea 5. Null: datos de ejemplo identificados,
-  /// hasta que exista `GET /public/contact`.
-  final MunicipalityContact? contact;
+  /// Contacto municipal de la tarea 5 (`GET /public/contact`), con la misma
+  /// regla que [loadNotices].
+  final ContactLoader? loadContact;
 
   @override
   State<CitizenMapScreen> createState() => _CitizenMapScreenState();
@@ -141,19 +148,26 @@ class _CitizenMapScreenState extends State<CitizenMapScreen> {
     }
   }
 
-  void _openNotices() => _open(
-    (_) => NoticesScreen(
-      load: widget.loadNotices ?? loadDemoNotices,
-      isDemo: widget.loadNotices == null,
-    ),
-  );
+  /// Avisos de la ruta abierta, o de todas desde el listado.
+  void _openNotices() {
+    final load = widget.loadNotices ?? _api?.loadNotices;
+    final routeId = _controller.selectedRouteId;
+    _open(
+      (_) => NoticesScreen(
+        load: load == null ? loadDemoNotices : () => load(routeId: routeId),
+        isDemo: load == null,
+      ),
+    );
+  }
 
-  void _openContact() => _open(
-    (_) => ContactScreen(
-      contact: widget.contact ?? demoContact,
-      isDemo: widget.contact == null,
-    ),
-  );
+  void _openContact() {
+    final load = widget.loadContact ?? _api?.loadContact;
+    _open(
+      (_) => load == null
+          ? const ContactScreen(contact: demoContact, isDemo: true)
+          : _ContactPage(load: load),
+    );
+  }
 
   @override
   void dispose() {
@@ -227,6 +241,45 @@ class _CitizenMapScreenState extends State<CitizenMapScreen> {
               ),
             ),
           ),
+        );
+      },
+    );
+  }
+}
+
+/// Carga el contacto de la API y lo muestra con [ContactScreen].
+class _ContactPage extends StatefulWidget {
+  const _ContactPage({required this.load});
+
+  final ContactLoader load;
+
+  @override
+  State<_ContactPage> createState() => _ContactPageState();
+}
+
+class _ContactPageState extends State<_ContactPage> {
+  late Future<MunicipalityContact> _contact = widget.load();
+
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder<MunicipalityContact>(
+      future: _contact,
+      builder: (context, snapshot) {
+        if (snapshot.hasData) return ContactScreen(contact: snapshot.data!);
+        return Scaffold(
+          appBar: AppBar(title: const Text('Contacto del municipio')),
+          body: snapshot.hasError
+              ? _Message(
+                  icon: Icons.wifi_off,
+                  text: 'No se pudo cargar el contacto.',
+                  action: FilledButton(
+                    onPressed: () => setState(() {
+                      _contact = widget.load();
+                    }),
+                    child: const Text('Reintentar'),
+                  ),
+                )
+              : const Center(child: CircularProgressIndicator()),
         );
       },
     );
