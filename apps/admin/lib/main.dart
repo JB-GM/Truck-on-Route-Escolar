@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'features/auth/admin_auth_gate.dart';
 import 'features/auth/admin_session.dart';
 import 'features/catalog/catalog_demo_shell.dart';
+import 'features/drivers/drivers_api.dart';
+import 'features/drivers/drivers_screen.dart';
 import 'features/dashboard/preview/admin_dashboard_preview.dart';
 import 'features/dashboard/preview/preview_widgets.dart';
 
@@ -23,8 +25,8 @@ class TruckAdminApp extends StatelessWidget {
   /// (tarea 2, issue #3). Sin él se conservan los modos de demostración.
   final bool requireLogin;
 
-  Widget _panel() => demoAdmin
-      ? const AdminDashboardPreview()
+  Widget _panel({Widget? driversPage}) => demoAdmin
+      ? AdminDashboardPreview(driversPage: driversPage)
       : demoCatalog
       ? const CatalogDemoShell()
       : Scaffold(
@@ -60,11 +62,16 @@ class TruckAdminApp extends StatelessWidget {
     home: requireLogin
         ? AdminAuthGate(
             createSession: AdminSession.fromEnvironment,
-            builder: (context, identity, onSignOut) => AdminSessionFrame(
-              identity: identity,
-              onSignOut: onSignOut,
-              child: _panel(),
-            ),
+            builder: (context, identity, onSignOut, accessToken) =>
+                AdminSessionFrame(
+                  identity: identity,
+                  onSignOut: onSignOut,
+                  child: _panel(
+                    driversPage: DriversScreen(
+                      api: DriversApi.fromEnvironment(accessToken),
+                    ),
+                  ),
+                ),
           )
         : _panel(),
   );

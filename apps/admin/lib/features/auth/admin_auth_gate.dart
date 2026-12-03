@@ -3,10 +3,13 @@ import 'package:flutter/material.dart';
 import 'admin_session.dart';
 import 'me_api.dart';
 
+/// [accessToken] entrega el token vigente (solo en memoria) para llamar a
+/// la API desde las pantallas protegidas, por ejemplo la de choferes.
 typedef SignedInBuilder = Widget Function(
   BuildContext context,
   AdminIdentity identity,
   VoidCallback onSignOut,
+  Future<String?> Function() accessToken,
 );
 
 /// Protege el panel: solo muestra [builder] con un administrador confirmado
@@ -64,6 +67,7 @@ class _AdminAuthGateState extends State<AdminAuthGate> {
           context,
           session.identity!,
           session.signOut,
+          session.auth.accessToken,
         ),
         AdminSessionStatus.denied => AdminAccessScreen(
           denied: true,
