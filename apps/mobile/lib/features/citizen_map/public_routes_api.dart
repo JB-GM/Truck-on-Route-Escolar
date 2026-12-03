@@ -2,6 +2,8 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 
+import '../contact/municipality_contact.dart';
+import '../notices/notice.dart';
 import 'citizen_map_controller.dart';
 import 'public_route_models.dart';
 
@@ -26,7 +28,7 @@ class PublicRoutesApiException implements Exception {
 }
 
 /// Cliente HTTP de la consulta pública (sin sesión ni token):
-/// `GET /api/v1/public/routes` y `GET /api/v1/public/routes/{id}`.
+/// rutas (`/public/routes`, `/public/routes/{id}`), avisos y contacto.
 ///
 /// Sus métodos encajan con [RouteListLoader] y [RouteDetailLoader].
 class PublicRoutesApi {
@@ -60,6 +62,28 @@ class PublicRoutesApi {
   Future<PublicRouteDetail> loadDetail(String routeId) async {
     final body = await _get(['api', 'v1', 'public', 'routes', routeId]);
     return PublicRouteDetail.fromJson(body);
+  }
+
+  /// `GET /api/v1/public/notices[?route_id=]` de la tarea 5: del más
+  /// reciente al más antiguo.
+  Future<List<Notice>> loadNotices({String? routeId}) async {
+    final body = await _get(
+      ['api', 'v1', 'public', 'notices'],
+      {'route_id': ?routeId},
+    );
+    return Notice.listFromJson(_object(body));
+  }
+
+  /// `GET /api/v1/public/contact` de la tarea 5. Sin configurar llega con
+  /// todos los campos null.
+  Future<MunicipalityContact> loadContact() async {
+    final body = await _get(['api', 'v1', 'public', 'contact']);
+    return MunicipalityContact.fromJson(_object(body));
+  }
+
+  Map<String, Object?> _object(Object? body) {
+    if (body is Map<String, Object?>) return body;
+    throw const FormatException('Se esperaba un objeto JSON');
   }
 
   void close() => _client.close();

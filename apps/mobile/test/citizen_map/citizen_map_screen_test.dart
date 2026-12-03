@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:truck_on_route_mobile/features/contact/municipality_contact.dart';
+import 'package:truck_on_route_mobile/features/notices/notice.dart';
 import 'package:truck_on_route_mobile/features/citizen_map/citizen_location.dart';
 import 'package:truck_on_route_mobile/features/citizen_map/citizen_map_controller.dart';
 import 'package:truck_on_route_mobile/features/citizen_map/citizen_map_screen.dart';
@@ -334,8 +335,8 @@ void main() {
           home: CitizenMapScreen(
             controller: controller,
             loadTiles: false,
-            loadNotices: () async => [],
-            contact: const MunicipalityContact(),
+            loadNotices: ({routeId}) async => [],
+            loadContact: () async => const MunicipalityContact(),
           ),
         ),
       );
@@ -350,6 +351,71 @@ void main() {
       await settleRoute(tester);
       expect(find.text('Sin avisos por ahora.'), findsOneWidget);
       expect(find.textContaining('Datos de ejemplo'), findsNothing);
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('avisos de la ruta abierta y de todas desde el listado', (
+      tester,
+    ) async {
+      final requested = <String?>[];
+      await tester.pumpWidget(
+        MaterialApp(
+          home: CitizenMapScreen(
+            controller: controller,
+            loadTiles: false,
+            loadNotices: ({routeId}) async {
+              requested.add(routeId);
+              return [
+                Notice(
+                  id: 'n1',
+                  routeId: 'a',
+                  message: 'Retraso por lluvia',
+                  createdAt: t0,
+                ),
+              ];
+            },
+          ),
+        ),
+      );
+      await tester.pump();
+      await tester.tap(find.byTooltip('Avisos'));
+      await settleRoute(tester);
+      expect(find.text('Retraso por lluvia'), findsOneWidget);
+      await tester.pageBack();
+      await settleRoute(tester);
+
+      await tester.tap(find.text('Ruta Centro'));
+      await tester.pump();
+      await tester.tap(find.byTooltip('Avisos'));
+      await settleRoute(tester);
+      expect(requested, [null, 'a']);
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('contacto: error de red con reintento', (tester) async {
+      var fail = true;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: CitizenMapScreen(
+            controller: controller,
+            loadTiles: false,
+            loadContact: () async {
+              if (fail) throw Exception('sin red');
+              return const MunicipalityContact(phone: '+52 55 1234 5678');
+            },
+          ),
+        ),
+      );
+      await tester.pump();
+      await tester.tap(find.byTooltip('Contacto'));
+      await settleRoute(tester);
+      expect(find.text('No se pudo cargar el contacto.'), findsOneWidget);
+
+      fail = false;
+      await tester.tap(find.text('Reintentar'));
+      await settleRoute(tester);
+      expect(find.text('Teléfono'), findsOneWidget);
+      expect(find.text('+52 55 1234 5678'), findsOneWidget);
       await tester.pumpWidget(const SizedBox());
     });
   });

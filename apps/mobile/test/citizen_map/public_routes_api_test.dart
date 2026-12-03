@@ -140,6 +140,77 @@ void main() {
     });
   });
 
+  group('avisos y contacto (tarea 5)', () {
+    test('GET /api/v1/public/notices con y sin route_id', () async {
+      final client = api(
+        (_) => jsonResponse(200, {
+          'items': [
+            {
+              'id': 'n1',
+              'route_id': 'r1',
+              'message': 'La ruta inició su recorrido',
+              'created_at': '2026-12-03T14:00:00Z',
+            },
+          ],
+        }),
+      );
+      final notices = await client.loadNotices();
+      expect(notices.single.message, 'La ruta inició su recorrido');
+      expect(notices.single.createdAt, DateTime.utc(2026, 12, 3, 14));
+      await client.loadNotices(routeId: 'r1');
+      expect(requests.map((r) => r.url.toString()), [
+        'http://api.test:8090/api/v1/public/notices',
+        'http://api.test:8090/api/v1/public/notices?route_id=r1',
+      ]);
+      expect(requests.first.headers.keys, isNot(contains('authorization')));
+    });
+
+    test('GET /api/v1/public/contact con campos null', () async {
+      final client = api(
+        (_) => jsonResponse(200, {
+          'name': null,
+          'email': null,
+          'phone': null,
+          'whatsapp': null,
+        }),
+      );
+      final contact = await client.loadContact();
+      expect(contact.isConfigured, isFalse);
+      expect(
+        requests.single.url.toString(),
+        'http://api.test:8090/api/v1/public/contact',
+      );
+    });
+
+    test('GET /api/v1/public/contact configurado', () async {
+      final client = api(
+        (_) => jsonResponse(200, {
+          'name': 'Municipio',
+          'email': 'contacto@example.com',
+          'phone': '+52 55 1234 5678',
+          'whatsapp': null,
+        }),
+      );
+      final contact = await client.loadContact();
+      expect(contact.name, 'Municipio');
+      expect(contact.isConfigured, isTrue);
+    });
+
+    test('503 y cuerpo inválido lanzan error', () async {
+      var client = api(
+        (_) => jsonResponse(503, {
+          'error': {'code': 'dependency_unavailable', 'message': 'x'},
+        }),
+      );
+      await expectLater(
+        client.loadNotices(),
+        throwsA(isA<PublicRoutesApiException>()),
+      );
+      client = api((_) => jsonResponse(200, []));
+      await expectLater(client.loadContact(), throwsFormatException);
+    });
+  });
+
   test('sirve como cargador del controlador', () async {
     final client = api(
       (request) => request.url.pathSegments.length == 4
