@@ -1,6 +1,6 @@
 # Tarea 3 · chofer B, operación y GPS · issue #4
 
-Estado: pendiente. Aprobador: JB-GM. Depende de identidad (2) y programación (1).
+Estado: implementación integrada en revisión; ver docs/VALIDACION_INTEGRACION.md. Aprobador: JB-GM. Depende de identidad (2) y programación (1).
 
 ## Archivos propios y coordinación
 

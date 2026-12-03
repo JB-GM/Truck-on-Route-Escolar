@@ -1,6 +1,6 @@
 # Tarea 5 · ciudadano B, ETA, avisos y chat · issue #6
 
-Estado: pendiente. Aprobador: JB-GM. Depende de identidad y recorridos.
+Estado: implementación integrada en revisión; ver docs/VALIDACION_INTEGRACION.md. Aprobador: JB-GM. Depende de identidad y recorridos.
 
 ## Archivos propios
 

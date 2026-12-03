@@ -1,6 +1,6 @@
 # Tarea 2 · chofer A, acceso y perfiles · issue #3
 
-Estado: pendiente. Aprobador: JB-GM. Es el primer bloqueo técnico que debe resolverse.
+Estado: implementación integrada en revisión; ver docs/VALIDACION_INTEGRACION.md. Aprobador: JB-GM. Es el primer bloqueo técnico que debe resolverse.
 
 ## Archivos propios
 

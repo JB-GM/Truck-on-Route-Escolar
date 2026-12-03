@@ -1,5 +1,11 @@
 # Punto de entrada para el equipo y sus agentes
 
+> Estado actualizado: consultar docs/TEAM_HANDOFF.md y docs/VALIDACION_INTEGRACION.md.
+> La API y las conexiones Flutter ya están implementadas en la integración final.
+> Paquetes acordados añadidos: API image 4.13.1/mime 2.0.0; Flutter url_launcher
+> 6.3.3 en ambas apps. Mantener los lockfiles y no duplicar clientes/backends.
+
+
 ## Qué estamos construyendo
 
 Proyecto escolar de un municipio: APK ciudadano/chofer, web administradora,

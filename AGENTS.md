@@ -1,6 +1,7 @@
 # Reglas para personas e IA
 
 - Leer README.md, CONTRIBUTING.md, docs/ESTANDARES.md y la spec de la tarea antes de editar.
+- Leer docs/TEAM_HANDOFF.md: integración API/Flutter existente; no crear otro backend.
 - Empezar en docs/INICIO_AGENTES.md: contiene orden de lectura, issue y spec individual.
 - La entrega incluye API, PostgreSQL, APK Android y web administradora.
 - Mantener el alcance escolar de specs/01-alcance.md. No agregar módulos ni infraestructura extra.

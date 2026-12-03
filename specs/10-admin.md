@@ -1,6 +1,6 @@
 # Tarea 1 · administración web y catálogo · issue #2
 
-Responsable: JB-GM. Leer docs/INICIO_AGENTES.md y contrato común. Estado: pendiente.
+Responsable: JB-GM. Leer docs/INICIO_AGENTES.md y contrato común. Estado: implementación integrada en revisión; ver docs/VALIDACION_INTEGRACION.md.
 
 ## Archivos propios
 

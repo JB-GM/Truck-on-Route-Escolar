@@ -1,6 +1,6 @@
 # Tarea 4 · ciudadano A, mapa y rutas públicas · issue #5
 
-Estado: pendiente. Aprobador: JB-GM. Depende de catálogo y posición para HTTP real.
+Estado: implementación integrada en revisión; ver docs/VALIDACION_INTEGRACION.md. Aprobador: JB-GM. Depende de catálogo y posición para HTTP real.
 
 ## Archivos propios
 
