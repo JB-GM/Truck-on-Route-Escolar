@@ -1,28 +1,43 @@
 import 'package:flutter/material.dart';
 
+import 'citizen_location.dart';
 import 'citizen_map_controller.dart';
+import 'citizen_route_map.dart';
 import 'demo_public_routes.dart';
+import 'map_view_data.dart';
 import 'public_route_models.dart';
+import 'public_routes_api.dart';
 
 /// Consulta ciudadana sin sesión: listado de rutas activas, búsqueda por
-/// nombre y estado del recorrido elegido (spec 40).
+/// nombre, GPS opcional y mapa OpenStreetMap del recorrido elegido (spec 40).
 ///
-/// El mapa (flutter_map + OpenStreetMap) se añadirá en [_MapPlaceholder]
-/// cuando se acuerden los paquetes. Consulta cada 60 s solo mientras la
-/// pantalla está visible y la app en primer plano.
+/// Consulta cada 60 s solo mientras la pantalla está visible y la app en
+/// primer plano.
 class CitizenMapScreen extends StatefulWidget {
-  const CitizenMapScreen({super.key, this.controller, this.isDemo = false});
+  const CitizenMapScreen({
+    super.key,
+    this.controller,
+    this.isDemo = false,
+    this.locate,
+    this.loadTiles = true,
+  });
 
   /// Pantalla con datos ficticios identificados, para desarrollo.
-  factory CitizenMapScreen.demo({Key? key}) =>
-      CitizenMapScreen(key: key, isDemo: true);
+  factory CitizenMapScreen.demo({Key? key, bool loadTiles = true}) =>
+      CitizenMapScreen(key: key, isDemo: true, loadTiles: loadTiles);
 
-  /// Si es null y [isDemo] es true, la pantalla crea y libera su propio
-  /// controlador con [DemoPublicRoutes].
+  /// Si es null, la pantalla crea y libera su propio controlador: con
+  /// [DemoPublicRoutes] si [isDemo] es true, o con [PublicRoutesApi].
   final CitizenMapController? controller;
 
   /// Muestra el aviso de datos de demostración.
   final bool isDemo;
+
+  /// Pide la ubicación al entrar. Null: sin GPS, solo búsqueda manual.
+  final LocationProvider? locate;
+
+  /// False en pruebas para no pedir teselas a la red.
+  final bool loadTiles;
 
   @override
   State<CitizenMapScreen> createState() => _CitizenMapScreenState();
@@ -33,6 +48,9 @@ class _CitizenMapScreenState extends State<CitizenMapScreen> {
   late final bool _ownsController;
   late final AppLifecycleListener _lifecycle;
   final _searchField = TextEditingController();
+  PublicRoutesApi? _api;
+  CitizenLocation? _location;
+  bool _locating = false;
 
   @override
   void initState() {
@@ -40,11 +58,17 @@ class _CitizenMapScreenState extends State<CitizenMapScreen> {
     _ownsController = widget.controller == null;
     if (widget.controller case final controller?) {
       _controller = controller;
-    } else {
+    } else if (widget.isDemo) {
       final demo = DemoPublicRoutes();
       _controller = CitizenMapController(
         loadRoutes: demo.loadRoutes,
         loadDetail: demo.loadDetail,
+      );
+    } else {
+      final api = _api = PublicRoutesApi();
+      _controller = CitizenMapController(
+        loadRoutes: api.loadRoutes,
+        loadDetail: api.loadDetail,
       );
     }
     _lifecycle = AppLifecycleListener(
@@ -53,6 +77,31 @@ class _CitizenMapScreenState extends State<CitizenMapScreen> {
     );
     _controller.loadRoutes();
     _controller.startPolling();
+    if (widget.locate case final locate?) {
+      _locating = true;
+      _locate(locate);
+    }
+  }
+
+  void _retryLocation() {
+    final locate = widget.locate;
+    if (locate == null || _locating) return;
+    setState(() => _locating = true);
+    _locate(locate);
+  }
+
+  /// Pide la ubicación una vez al entrar o cuando el ciudadano lo pide.
+  /// Nunca abre Ajustes ni insiste: sin ubicación se usa el buscador.
+  Future<void> _locate(LocationProvider locate) async {
+    final location = await locate();
+    if (!mounted) return;
+    setState(() {
+      _locating = false;
+      _location = location;
+    });
+    if (location.outcome == LocationOutcome.found) {
+      await _controller.setLocation(location.latitude, location.longitude);
+    }
   }
 
   @override
@@ -60,6 +109,7 @@ class _CitizenMapScreenState extends State<CitizenMapScreen> {
     _lifecycle.dispose();
     _controller.stopPolling();
     if (_ownsController) _controller.dispose();
+    _api?.close();
     _searchField.dispose();
     super.dispose();
   }
@@ -95,10 +145,19 @@ class _CitizenMapScreenState extends State<CitizenMapScreen> {
                   if (_controller.connectionLost) const _OfflineBanner(),
                   Expanded(
                     child: selected
-                        ? _RouteDetailView(controller: _controller)
+                        ? _RouteDetailView(
+                            controller: _controller,
+                            loadTiles: widget.loadTiles,
+                          )
                         : _RouteListView(
                             controller: _controller,
                             searchField: _searchField,
+                            location: _LocationNotice(
+                              enabled: widget.locate != null,
+                              locating: _locating,
+                              location: _location,
+                              onRetry: _retryLocation,
+                            ),
                           ),
                   ),
                 ],
@@ -147,11 +206,73 @@ class _OfflineBanner extends StatelessWidget {
   );
 }
 
+/// Estado del GPS en el listado. Sin ubicación se continúa con el buscador.
+class _LocationNotice extends StatelessWidget {
+  const _LocationNotice({
+    required this.enabled,
+    required this.locating,
+    required this.location,
+    required this.onRetry,
+  });
+
+  final bool enabled;
+  final bool locating;
+  final CitizenLocation? location;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!enabled) return const SizedBox.shrink();
+    if (locating) {
+      return const ListTile(
+        dense: true,
+        leading: SizedBox.square(
+          dimension: 20,
+          child: CircularProgressIndicator(strokeWidth: 2),
+        ),
+        title: Text('Buscando tu ubicación…'),
+      );
+    }
+    final outcome = location?.outcome;
+    if (outcome == null) return const SizedBox.shrink();
+    if (outcome == LocationOutcome.found) {
+      return const ListTile(
+        dense: true,
+        leading: Icon(Icons.my_location),
+        title: Text('Se muestra primero la ruta más cercana a ti.'),
+      );
+    }
+    final text = switch (outcome) {
+      LocationOutcome.blocked =>
+        'Permiso de ubicación bloqueado. Busca tu ruta por nombre.',
+      LocationOutcome.serviceDisabled =>
+        'La ubicación del teléfono está apagada. Busca tu ruta por nombre.',
+      _ => 'Sin ubicación. Busca tu ruta por nombre.',
+    };
+    return ListTile(
+      dense: true,
+      leading: const Icon(Icons.location_off_outlined),
+      title: Text(text),
+      trailing: outcome == LocationOutcome.blocked
+          ? null
+          : TextButton(
+              onPressed: onRetry,
+              child: const Text('Usar mi ubicación'),
+            ),
+    );
+  }
+}
+
 class _RouteListView extends StatelessWidget {
-  const _RouteListView({required this.controller, required this.searchField});
+  const _RouteListView({
+    required this.controller,
+    required this.searchField,
+    required this.location,
+  });
 
   final CitizenMapController controller;
   final TextEditingController searchField;
+  final Widget location;
 
   @override
   Widget build(BuildContext context) {
@@ -176,6 +297,7 @@ class _RouteListView extends StatelessWidget {
             onSubmitted: controller.setSearch,
           ),
         ),
+        location,
         if (controller.notice case final notice?)
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
@@ -246,9 +368,10 @@ class _RouteListView extends StatelessWidget {
 }
 
 class _RouteDetailView extends StatelessWidget {
-  const _RouteDetailView({required this.controller});
+  const _RouteDetailView({required this.controller, required this.loadTiles});
 
   final CitizenMapController controller;
+  final bool loadTiles;
 
   @override
   Widget build(BuildContext context) {
@@ -286,7 +409,12 @@ class _RouteDetailView extends StatelessWidget {
           const SizedBox(height: 12),
           _TruckStatusCard(controller: controller),
           const SizedBox(height: 12),
-          const _MapPlaceholder(),
+          CitizenRouteMap(
+            data: CitizenMapViewData.fromController(controller),
+            routeId: detail.id,
+            loadTiles: loadTiles,
+          ),
+          const CitizenMapLegend(),
           const SizedBox(height: 16),
           Text(
             'Puntos de recolección',
@@ -370,22 +498,6 @@ class _TruckStatusCard extends StatelessWidget {
       ),
     );
   }
-}
-
-/// Espacio reservado para el mapa con atribución de OpenStreetMap.
-class _MapPlaceholder extends StatelessWidget {
-  const _MapPlaceholder();
-
-  @override
-  Widget build(BuildContext context) => Container(
-    height: 160,
-    alignment: Alignment.center,
-    decoration: BoxDecoration(
-      color: Theme.of(context).colorScheme.surfaceContainerHighest,
-      borderRadius: BorderRadius.circular(12),
-    ),
-    child: const Text('Mapa pendiente de integrar'),
-  );
 }
 
 class _StatusChip extends StatelessWidget {

@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 
+import 'features/citizen_map/citizen_location.dart';
+import 'features/citizen_map/citizen_map_screen.dart';
+
 void main() => runApp(const TruckMobileApp());
 
 class TruckMobileApp extends StatelessWidget {
@@ -11,22 +14,32 @@ class TruckMobileApp extends StatelessWidget {
     theme: ThemeData(colorSchemeSeed: Colors.green, useMaterial3: true),
     home: Scaffold(
       appBar: AppBar(title: const Text('Truck on Route')),
-      body: const SafeArea(
+      body: SafeArea(
         child: Padding(
-          padding: EdgeInsets.all(24),
+          padding: const EdgeInsets.all(24),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Base inicial del proyecto'),
-              SizedBox(height: 24),
-              ListTile(
-                leading: Icon(Icons.map_outlined),
-                title: Text('Consulta ciudadana'),
-                subtitle: Text(
-                  'Sin cuenta. Mapa y rutas pendientes de integrar.',
+              const Text('Base inicial del proyecto'),
+              const SizedBox(height: 24),
+              Builder(
+                builder: (context) => ListTile(
+                  leading: const Icon(Icons.map_outlined),
+                  title: const Text('Consulta ciudadana'),
+                  subtitle: const Text(
+                    'Sin cuenta. Rutas en recorrido y mapa del camión.',
+                  ),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const CitizenMapScreen(
+                        locate: currentCitizenLocation,
+                      ),
+                    ),
+                  ),
                 ),
               ),
-              ListTile(
+              const ListTile(
                 leading: Icon(Icons.local_shipping_outlined),
                 title: Text('Acceso para choferes'),
                 subtitle: Text(
