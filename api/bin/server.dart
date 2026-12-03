@@ -5,6 +5,9 @@ import 'package:shelf/shelf.dart';
 import 'package:shelf/shelf_io.dart' as io;
 import 'package:truck_on_route_api/app.dart';
 import 'package:truck_on_route_api/src/core/auth.dart';
+import 'package:truck_on_route_api/src/core/database.dart';
+import 'package:truck_on_route_api/src/modules/catalog/catalog_controller.dart';
+import 'package:truck_on_route_api/src/modules/catalog/catalog_service.dart';
 import 'package:truck_on_route_api/src/core/cors.dart';
 import 'package:truck_on_route_api/src/modules/communication/communication_controller.dart';
 import 'package:truck_on_route_api/src/modules/communication/communication_postgres_repository.dart';
@@ -17,7 +20,7 @@ import 'package:truck_on_route_api/src/modules/public_routes/public_routes_repos
 Future<void> main() async {
   final env = Platform.environment;
 
-  Future<T> withSession<T>(Future<T> Function(Session) action) async {
+  Future<T> withConnection<T>(Future<T> Function(Connection) action) async {
     final connection = await Connection.open(
       Endpoint(
         host: env['DB_HOST'] ?? 'localhost',
@@ -38,6 +41,10 @@ Future<void> main() async {
     }
   }
 
+  Future<T> withSession<T>(Future<T> Function(Session) action) =>
+      withConnection(action);
+  final identity = _identity(env, withSession);
+  final database = Database(withConnection);
   final publicRoutesRepository = PublicRoutesRepository(withSession);
   final handler = createHandler(
     checkDatabase: () => withSession((session) async {
@@ -51,7 +58,13 @@ Future<void> main() async {
     communication: CommunicationController(
       CommunicationService(PostgresCommunicationRepository(withSession)),
     ),
-    identity: _identity(env, withSession),
+    identity: identity,
+    catalog: identity == null
+        ? null
+        : CatalogController(
+            verifier: identity.verifier,
+            service: CatalogService(database),
+          ),
   );
   final server = await io.serve(
     const Pipeline().addMiddleware(cors(env['WEB_ORIGIN'])).addHandler(handler),

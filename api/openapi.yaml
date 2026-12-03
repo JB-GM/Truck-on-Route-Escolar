@@ -1,10 +1,10 @@
 openapi: 3.0.3
 info:
-  title: Truck on Route - base inicial
-  version: 0.1.0
+  title: Truck on Route - API
+  version: 0.3.0
   description: >-
-    Comprobaciones técnicas y consulta pública de rutas (sin sesión).
-    El resto del negocio sigue pendiente en specs/02-contrato.md.
+    Comprobaciones técnicas, rutas públicas y catálogo/programación administrativa.
+    Escrituras administrativas protegidas por JWT; operaciones pendientes en specs/02-contrato.md.
 paths:
   /health:
     get:
@@ -155,8 +155,795 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+  "/api/v1/trucks":
+    "get":
+      "operationId": "list_trucks"
+      "summary": "list_trucks"
+      "security":
+        -
+          "AdminBearer": []
+      "responses":
+        "200":
+          "description": "Lista"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "properties":
+                  "items":
+                    "type": "array"
+                    "items":
+                      "$ref": "#/components/schemas/Truck"
+                "required":
+                  - "items"
+        "400":
+          "$ref": "#/components/responses/Catalog400"
+        "401":
+          "$ref": "#/components/responses/Catalog401"
+        "403":
+          "$ref": "#/components/responses/Catalog403"
+        "404":
+          "$ref": "#/components/responses/Catalog404"
+        "409":
+          "$ref": "#/components/responses/Catalog409"
+        "503":
+          "$ref": "#/components/responses/Catalog503"
+    "post":
+      "operationId": "create_trucks"
+      "summary": "create_trucks"
+      "security":
+        -
+          "AdminBearer": []
+      "requestBody":
+        "required": true
+        "content":
+          "application/json":
+            "schema":
+              "$ref": "#/components/schemas/TruckCreate"
+      "responses":
+        "201":
+          "description": "Respuesta correcta"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Truck"
+        "400":
+          "$ref": "#/components/responses/Catalog400"
+        "401":
+          "$ref": "#/components/responses/Catalog401"
+        "403":
+          "$ref": "#/components/responses/Catalog403"
+        "404":
+          "$ref": "#/components/responses/Catalog404"
+        "409":
+          "$ref": "#/components/responses/Catalog409"
+        "503":
+          "$ref": "#/components/responses/Catalog503"
+  "/api/v1/trucks/{id}":
+    "patch":
+      "operationId": "update_trucks"
+      "summary": "update_trucks"
+      "security":
+        -
+          "AdminBearer": []
+      "parameters":
+        -
+          "name": "id"
+          "in": "path"
+          "required": true
+          "schema":
+            "type": "string"
+            "format": "uuid"
+      "requestBody":
+        "required": true
+        "content":
+          "application/json":
+            "schema":
+              "$ref": "#/components/schemas/TruckPatch"
+      "responses":
+        "200":
+          "description": "Respuesta correcta"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Truck"
+        "400":
+          "$ref": "#/components/responses/Catalog400"
+        "401":
+          "$ref": "#/components/responses/Catalog401"
+        "403":
+          "$ref": "#/components/responses/Catalog403"
+        "404":
+          "$ref": "#/components/responses/Catalog404"
+        "409":
+          "$ref": "#/components/responses/Catalog409"
+        "503":
+          "$ref": "#/components/responses/Catalog503"
+  "/api/v1/routes":
+    "get":
+      "operationId": "list_routes"
+      "summary": "list_routes"
+      "security":
+        -
+          "AdminBearer": []
+      "responses":
+        "200":
+          "description": "Lista"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "properties":
+                  "items":
+                    "type": "array"
+                    "items":
+                      "$ref": "#/components/schemas/AdminRoute"
+                "required":
+                  - "items"
+        "400":
+          "$ref": "#/components/responses/Catalog400"
+        "401":
+          "$ref": "#/components/responses/Catalog401"
+        "403":
+          "$ref": "#/components/responses/Catalog403"
+        "404":
+          "$ref": "#/components/responses/Catalog404"
+        "409":
+          "$ref": "#/components/responses/Catalog409"
+        "503":
+          "$ref": "#/components/responses/Catalog503"
+    "post":
+      "operationId": "create_routes"
+      "summary": "create_routes"
+      "security":
+        -
+          "AdminBearer": []
+      "requestBody":
+        "required": true
+        "content":
+          "application/json":
+            "schema":
+              "$ref": "#/components/schemas/RouteCreate"
+      "responses":
+        "201":
+          "description": "Respuesta correcta"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/AdminRoute"
+        "400":
+          "$ref": "#/components/responses/Catalog400"
+        "401":
+          "$ref": "#/components/responses/Catalog401"
+        "403":
+          "$ref": "#/components/responses/Catalog403"
+        "404":
+          "$ref": "#/components/responses/Catalog404"
+        "409":
+          "$ref": "#/components/responses/Catalog409"
+        "503":
+          "$ref": "#/components/responses/Catalog503"
+  "/api/v1/routes/{id}":
+    "get":
+      "operationId": "get_route"
+      "summary": "get_route"
+      "security":
+        -
+          "AdminBearer": []
+      "parameters":
+        -
+          "name": "id"
+          "in": "path"
+          "required": true
+          "schema":
+            "type": "string"
+            "format": "uuid"
+      "responses":
+        "200":
+          "description": "Respuesta correcta"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/AdminRoute"
+        "400":
+          "$ref": "#/components/responses/Catalog400"
+        "401":
+          "$ref": "#/components/responses/Catalog401"
+        "403":
+          "$ref": "#/components/responses/Catalog403"
+        "404":
+          "$ref": "#/components/responses/Catalog404"
+        "409":
+          "$ref": "#/components/responses/Catalog409"
+        "503":
+          "$ref": "#/components/responses/Catalog503"
+    "patch":
+      "operationId": "update_routes"
+      "summary": "update_routes"
+      "security":
+        -
+          "AdminBearer": []
+      "parameters":
+        -
+          "name": "id"
+          "in": "path"
+          "required": true
+          "schema":
+            "type": "string"
+            "format": "uuid"
+      "requestBody":
+        "required": true
+        "content":
+          "application/json":
+            "schema":
+              "$ref": "#/components/schemas/RoutePatch"
+      "responses":
+        "200":
+          "description": "Respuesta correcta"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/AdminRoute"
+        "400":
+          "$ref": "#/components/responses/Catalog400"
+        "401":
+          "$ref": "#/components/responses/Catalog401"
+        "403":
+          "$ref": "#/components/responses/Catalog403"
+        "404":
+          "$ref": "#/components/responses/Catalog404"
+        "409":
+          "$ref": "#/components/responses/Catalog409"
+        "503":
+          "$ref": "#/components/responses/Catalog503"
+  "/api/v1/services":
+    "get":
+      "operationId": "list_services"
+      "summary": "list_services"
+      "security":
+        -
+          "AdminBearer": []
+      "responses":
+        "200":
+          "description": "Lista"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "properties":
+                  "items":
+                    "type": "array"
+                    "items":
+                      "$ref": "#/components/schemas/AdminService"
+                "required":
+                  - "items"
+        "400":
+          "$ref": "#/components/responses/Catalog400"
+        "401":
+          "$ref": "#/components/responses/Catalog401"
+        "403":
+          "$ref": "#/components/responses/Catalog403"
+        "404":
+          "$ref": "#/components/responses/Catalog404"
+        "409":
+          "$ref": "#/components/responses/Catalog409"
+        "503":
+          "$ref": "#/components/responses/Catalog503"
+      "parameters":
+        -
+          "name": "date"
+          "in": "query"
+          "description": "YYYY-MM-DD; por defecto día de America/Mexico_City."
+          "schema":
+            "type": "string"
+            "format": "date"
+    "post":
+      "operationId": "create_services"
+      "summary": "create_services"
+      "security":
+        -
+          "AdminBearer": []
+      "requestBody":
+        "required": true
+        "content":
+          "application/json":
+            "schema":
+              "$ref": "#/components/schemas/ServiceCreate"
+      "responses":
+        "201":
+          "description": "Respuesta correcta"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/AdminService"
+        "400":
+          "$ref": "#/components/responses/Catalog400"
+        "401":
+          "$ref": "#/components/responses/Catalog401"
+        "403":
+          "$ref": "#/components/responses/Catalog403"
+        "404":
+          "$ref": "#/components/responses/Catalog404"
+        "409":
+          "$ref": "#/components/responses/Catalog409"
+        "503":
+          "$ref": "#/components/responses/Catalog503"
+  "/api/v1/services/{id}":
+    "patch":
+      "operationId": "update_services"
+      "summary": "update_services"
+      "security":
+        -
+          "AdminBearer": []
+      "parameters":
+        -
+          "name": "id"
+          "in": "path"
+          "required": true
+          "schema":
+            "type": "string"
+            "format": "uuid"
+      "requestBody":
+        "required": true
+        "content":
+          "application/json":
+            "schema":
+              "$ref": "#/components/schemas/ServicePatch"
+      "responses":
+        "200":
+          "description": "Respuesta correcta"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/AdminService"
+        "400":
+          "$ref": "#/components/responses/Catalog400"
+        "401":
+          "$ref": "#/components/responses/Catalog401"
+        "403":
+          "$ref": "#/components/responses/Catalog403"
+        "404":
+          "$ref": "#/components/responses/Catalog404"
+        "409":
+          "$ref": "#/components/responses/Catalog409"
+        "503":
+          "$ref": "#/components/responses/Catalog503"
 components:
+  "responses":
+    "Catalog400":
+      "description": "Entrada inválida"
+      "content":
+        "application/json":
+          "schema":
+            "$ref": "#/components/schemas/CatalogError"
+    "Catalog401":
+      "description": "JWT ausente o inválido"
+      "content":
+        "application/json":
+          "schema":
+            "$ref": "#/components/schemas/CatalogError"
+    "Catalog403":
+      "description": "Requiere administrador"
+      "content":
+        "application/json":
+          "schema":
+            "$ref": "#/components/schemas/CatalogError"
+    "Catalog404":
+      "description": "Recurso inexistente"
+      "content":
+        "application/json":
+          "schema":
+            "$ref": "#/components/schemas/CatalogError"
+    "Catalog409":
+      "description": "Recursos o matrícula incompatibles"
+      "content":
+        "application/json":
+          "schema":
+            "$ref": "#/components/schemas/CatalogError"
+    "Catalog503":
+      "description": "Datos no disponibles"
+      "content":
+        "application/json":
+          "schema":
+            "$ref": "#/components/schemas/CatalogError"
+  "securitySchemes":
+    "AdminBearer":
+      "type": "http"
+      "scheme": "bearer"
+      "bearerFormat": "JWT"
+      "description": "Token Keycloak verificado; requiere rol administrador."
   schemas:
+    "CatalogError":
+      "type": "object"
+      "properties":
+        "error":
+          "type": "object"
+          "properties":
+            "code":
+              "type": "string"
+            "message":
+              "type": "string"
+          "required":
+            - "code"
+            - "message"
+      "required":
+        - "error"
+    "Truck":
+      "type": "object"
+      "properties":
+        "id":
+          "type": "string"
+          "format": "uuid"
+        "label":
+          "type": "string"
+          "minLength": 1
+          "maxLength": 60
+        "plate":
+          "type": "string"
+          "minLength": 1
+          "maxLength": 20
+        "active":
+          "type": "boolean"
+      "required":
+        - "id"
+        - "label"
+        - "plate"
+        - "active"
+    "TruckCreate":
+      "type": "object"
+      "properties":
+        "label":
+          "type": "string"
+          "minLength": 1
+          "maxLength": 60
+        "plate":
+          "type": "string"
+          "minLength": 1
+          "maxLength": 20
+      "required":
+        - "label"
+        - "plate"
+      "additionalProperties": false
+    "TruckPatch":
+      "type": "object"
+      "properties":
+        "label":
+          "type": "string"
+          "minLength": 1
+          "maxLength": 60
+        "plate":
+          "type": "string"
+          "minLength": 1
+          "maxLength": 20
+        "active":
+          "type": "boolean"
+      "required": []
+      "additionalProperties": false
+      "minProperties": 1
+    "CollectionPointCreate":
+      "type": "object"
+      "properties":
+        "name":
+          "type": "string"
+          "minLength": 1
+          "maxLength": 100
+        "latitude":
+          "type": "number"
+          "minimum": -90
+          "maximum": 90
+        "longitude":
+          "type": "number"
+          "minimum": -180
+          "maximum": 180
+        "sequence":
+          "type": "integer"
+          "minimum": 1
+      "required":
+        - "name"
+        - "latitude"
+        - "longitude"
+        - "sequence"
+      "additionalProperties": false
+    "CollectionPointPatch":
+      "type": "object"
+      "properties":
+        "id":
+          "type": "string"
+          "format": "uuid"
+        "name":
+          "type": "string"
+          "minLength": 1
+          "maxLength": 100
+        "latitude":
+          "type": "number"
+          "minimum": -90
+          "maximum": 90
+        "longitude":
+          "type": "number"
+          "minimum": -180
+          "maximum": 180
+        "sequence":
+          "type": "integer"
+          "minimum": 1
+      "required":
+        - "name"
+        - "latitude"
+        - "longitude"
+        - "sequence"
+      "additionalProperties": false
+    "AdminRoute":
+      "type": "object"
+      "properties":
+        "id":
+          "type": "string"
+          "format": "uuid"
+        "name":
+          "type": "string"
+          "minLength": 1
+          "maxLength": 100
+        "path":
+          "type": "array"
+          "minItems": 2
+          "maxItems": 2000
+          "description": "Pares ordenados [longitud, latitud], sin vértices consecutivos idénticos."
+          "items":
+            "type": "array"
+            "minItems": 2
+            "maxItems": 2
+            "items":
+              "type": "number"
+        "points":
+          "type": "array"
+          "items":
+            "type": "object"
+            "properties":
+              "id":
+                "type": "string"
+                "format": "uuid"
+              "name":
+                "type": "string"
+                "minLength": 1
+                "maxLength": 100
+              "latitude":
+                "type": "number"
+                "minimum": -90
+                "maximum": 90
+              "longitude":
+                "type": "number"
+                "minimum": -180
+                "maximum": 180
+              "sequence":
+                "type": "integer"
+                "minimum": 1
+            "required":
+              - "id"
+              - "name"
+              - "latitude"
+              - "longitude"
+              - "sequence"
+        "active":
+          "type": "boolean"
+      "required":
+        - "id"
+        - "name"
+        - "path"
+        - "points"
+        - "active"
+    "RouteCreate":
+      "type": "object"
+      "properties":
+        "name":
+          "type": "string"
+          "minLength": 1
+          "maxLength": 100
+        "path":
+          "type": "array"
+          "minItems": 2
+          "maxItems": 2000
+          "description": "Pares ordenados [longitud, latitud], sin vértices consecutivos idénticos."
+          "items":
+            "type": "array"
+            "minItems": 2
+            "maxItems": 2
+            "items":
+              "type": "number"
+        "points":
+          "type": "array"
+          "items":
+            "$ref": "#/components/schemas/CollectionPointCreate"
+          "minItems": 1
+      "required":
+        - "name"
+        - "path"
+        - "points"
+      "additionalProperties": false
+    "RoutePatch":
+      "type": "object"
+      "properties":
+        "name":
+          "type": "string"
+          "minLength": 1
+          "maxLength": 100
+        "path":
+          "type": "array"
+          "minItems": 2
+          "maxItems": 2000
+          "description": "Pares ordenados [longitud, latitud], sin vértices consecutivos idénticos."
+          "items":
+            "type": "array"
+            "minItems": 2
+            "maxItems": 2
+            "items":
+              "type": "number"
+        "points":
+          "type": "array"
+          "items":
+            "$ref": "#/components/schemas/CollectionPointPatch"
+          "minItems": 1
+        "active":
+          "type": "boolean"
+      "required": []
+      "additionalProperties": false
+      "minProperties": 1
+    "ServiceCreate":
+      "type": "object"
+      "properties":
+        "route_id":
+          "type": "string"
+          "format": "uuid"
+        "truck_id":
+          "type": "string"
+          "format": "uuid"
+        "driver_id":
+          "type": "string"
+          "format": "uuid"
+        "service_date":
+          "type": "string"
+          "format": "date"
+      "required":
+        - "route_id"
+        - "truck_id"
+        - "driver_id"
+        - "service_date"
+      "additionalProperties": false
+    "ServicePatch":
+      "oneOf":
+        -
+          "type": "object"
+          "properties":
+            "truck_id":
+              "type": "string"
+              "format": "uuid"
+            "driver_id":
+              "type": "string"
+              "format": "uuid"
+            "service_date":
+              "type": "string"
+              "format": "date"
+          "required": []
+          "additionalProperties": false
+          "minProperties": 1
+        -
+          "type": "object"
+          "properties":
+            "status":
+              "type": "string"
+              "enum":
+                - "cancelled"
+          "required":
+            - "status"
+          "additionalProperties": false
+    "AdminService":
+      "type": "object"
+      "properties":
+        "id":
+          "type": "string"
+          "format": "uuid"
+        "route_id":
+          "type": "string"
+          "format": "uuid"
+        "truck_id":
+          "type": "string"
+          "format": "uuid"
+        "driver_id":
+          "type": "string"
+          "format": "uuid"
+        "service_date":
+          "type": "string"
+          "format": "date"
+        "status":
+          "type": "string"
+          "enum":
+            - "scheduled"
+            - "active"
+            - "paused"
+            - "completed"
+            - "cancelled"
+        "revision":
+          "type": "integer"
+          "minimum": 1
+        "path":
+          "type": "array"
+          "minItems": 2
+          "maxItems": 2000
+          "description": "Pares ordenados [longitud, latitud], sin vértices consecutivos idénticos."
+          "items":
+            "type": "array"
+            "minItems": 2
+            "maxItems": 2
+            "items":
+              "type": "number"
+        "points":
+          "type": "array"
+          "items":
+            "type": "object"
+            "properties":
+              "id":
+                "type": "string"
+                "format": "uuid"
+              "name":
+                "type": "string"
+                "minLength": 1
+                "maxLength": 100
+              "latitude":
+                "type": "number"
+                "minimum": -90
+                "maximum": 90
+              "longitude":
+                "type": "number"
+                "minimum": -180
+                "maximum": 180
+              "sequence":
+                "type": "integer"
+                "minimum": 1
+              "status":
+                "type": "string"
+                "enum":
+                  - "pending"
+                  - "attended"
+                  - "skipped"
+              "reason":
+                "type": "string"
+                "nullable": true
+            "required":
+              - "id"
+              - "name"
+              - "latitude"
+              - "longitude"
+              - "sequence"
+              - "status"
+              - "reason"
+        "position":
+          "type": "object"
+          "properties":
+            "latitude":
+              "type": "number"
+            "longitude":
+              "type": "number"
+            "recorded_at":
+              "type": "string"
+              "format": "date-time"
+            "progress":
+              "type": "number"
+              "minimum": 0
+              "maximum": 1
+          "required":
+            - "latitude"
+            - "longitude"
+            - "recorded_at"
+            - "progress"
+          "nullable": true
+      "required":
+        - "id"
+        - "route_id"
+        - "truck_id"
+        - "driver_id"
+        - "service_date"
+        - "status"
+        - "revision"
+        - "path"
+        - "points"
+        - "position"
     Error:
       type: object
       required: [error]
