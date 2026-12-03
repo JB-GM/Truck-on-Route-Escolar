@@ -63,3 +63,15 @@ anteriores; /me/operaciones verifican perfil activo además de JWT.
 - [ ] Tests Dart/Flutter, builds y documentación de arranque; indicar lo no probado.
 
 No implementar catálogo, recorridos ni chat. Entregar PR y esperar aprobación de JB-GM.
+
+## Preparación SDK publicada
+
+Se incorporan clientes SDK móvil/web y paquetes acordados sobre main actual.
+Mantener el contrato de /me: Cuenta usa nombre y rol; no ampliar campos.
+Chofer desactivado responde 403; login estándar Keycloak, sin formulario propio.
+La integrante conecta auth/perfil y coordina navegación sin reemplazar el mapa.
+Ver docs/ISSUE_3_CONTINUIDAD.md. No equivale a login real verificado ni cierra #3.
+
+Verificación SDK: análisis sin problemas; 130 pruebas móvil y 59 admin correctas.
+APK debug y compilación web del probe PKCE correctos. Login real, renovación y
+logout con Keycloak en navegador/dispositivo pendientes de la integrante.

@@ -14,6 +14,8 @@ import 'package:truck_on_route_api/src/modules/identity/drivers_repository.dart'
 import 'package:truck_on_route_api/src/modules/identity/drivers_service.dart';
 import 'package:truck_on_route_api/src/modules/identity/identity_controller.dart';
 import 'package:truck_on_route_api/src/modules/identity/keycloak_admin_client.dart';
+import 'package:truck_on_route_api/src/modules/operations/operations_controller.dart';
+import 'package:truck_on_route_api/src/modules/operations/operations_repository.dart';
 import 'package:truck_on_route_api/src/modules/public_routes/public_routes_controller.dart';
 import 'package:truck_on_route_api/src/modules/public_routes/public_routes_repository.dart';
 
@@ -42,8 +44,7 @@ Future<void> main() async {
   }
 
   final publicRoutesRepository = PublicRoutesRepository(withSession);
-  final driversRepository = DriversRepository(withSession);
-  final verifier = _verifier(env);
+  final identity = _identity(env, withSession);
   final handler = createHandler(
     checkDatabase: () => withSession((session) async {
       await session.execute('SELECT 1');
@@ -56,13 +57,9 @@ Future<void> main() async {
     communication: CommunicationController(
       CommunicationService(PostgresCommunicationRepository(withSession)),
     ),
-    identity: verifier == null
-        ? null
-        : IdentityController(
-            verifier: verifier,
-            loadDriver: driversRepository.findByKeycloakId,
-          ),
-    drivers: _drivers(env, verifier, driversRepository),
+    identity: identity,
+    operations: _operations(env, withSession),
+    drivers: _drivers(env, identity?.verifier, DriversRepository(withSession)),
   );
   final server = await io.serve(
     const Pipeline().addMiddleware(cors(env['WEB_ORIGIN'])).addHandler(handler),
@@ -76,18 +73,42 @@ Future<void> main() async {
 ///
 /// KEYCLOAK_ISSUER es el `iss` exacto de los tokens. KEYCLOAK_JWKS_URL
 /// permite leer las claves por la red interna de compose.
-TokenVerifier? _verifier(Map<String, String> env) {
+IdentityController? _identity(
+  Map<String, String> env,
+  Future<T> Function<T>(Future<T> Function(Session) action) withSession,
+) {
   final issuer = env['KEYCLOAK_ISSUER'] ?? '';
   if (issuer.isEmpty) {
     stdout.writeln('KEYCLOAK_ISSUER no configurado: endpoints privados off.');
     return null;
   }
   final jwksUrl = env['KEYCLOAK_JWKS_URL'] ?? '';
-  return JwtVerifier.fromJwksUrl(
-    issuer: issuer,
-    audience: 'truck-api',
-    jwksUrl: Uri.parse(
-      jwksUrl.isNotEmpty ? jwksUrl : '$issuer/protocol/openid-connect/certs',
+  return IdentityController(
+    verifier: JwtVerifier.fromJwksUrl(
+      issuer: issuer,
+      audience: 'truck-api',
+      jwksUrl: Uri.parse(
+        jwksUrl.isNotEmpty ? jwksUrl : '$issuer/protocol/openid-connect/certs',
+      ),
+    ),
+    loadDriver: DriversRepository(withSession).findByKeycloakId,
+  );
+}
+
+/// Recorridos del chofer (tarea 3): mismo criterio que [_identity], solo con
+/// KEYCLOAK_ISSUER configurado; sin él siguen en 404.
+OperationsController? _operations(
+  Map<String, String> env,
+  Future<T> Function<T>(Future<T> Function(Session) action) withSession,
+) {
+  final identity = _identity(env, withSession);
+  if (identity == null) return null;
+  return OperationsController(
+    verifier: identity.verifier,
+    loadDriver: identity.loadDriver,
+    repository: OperationsRepository(
+      withSession,
+      timeZone: env['MUNICIPALITY_TZ'] ?? 'America/Mexico_City',
     ),
   );
 }

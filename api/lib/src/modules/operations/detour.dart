@@ -98,7 +98,14 @@ DetourResult applyDetour({
       );
     }
     final prefix = _traveledPrefix(plane, path, progress);
-    newPath = [...prefix, for (final vertex in remainingPath) List.of(vertex)];
+    // 021 no admite vértices consecutivos repetidos: si el nuevo tramo
+    // empieza justo donde termina el recorrido, no se duplica ese vértice.
+    final joinsExactly = _sameVertex(prefix.last, remainingPath.first);
+    newPath = [
+      ...prefix,
+      for (final vertex in remainingPath.skip(joinsExactly ? 1 : 0))
+        List.of(vertex),
+    ];
     traveledMeters = _length(plane, prefix);
   }
 
@@ -189,6 +196,9 @@ bool _isValidVertex(List<double> vertex) =>
     vertex[1] <= 90;
 
 double _hypot(double a, double b) => math.sqrt(a * a + b * b);
+
+bool _sameVertex(List<double> a, List<double> b) =>
+    a[0] == b[0] && a[1] == b[1];
 
 /// Proyección local en metros, suficiente para la escala de un municipio.
 class _Plane {
