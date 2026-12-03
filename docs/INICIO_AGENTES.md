@@ -1,5 +1,11 @@
 # Punto de entrada para el equipo y sus agentes
 
+> Estado actualizado: consultar docs/TEAM_HANDOFF.md y docs/VALIDACION_INTEGRACION.md.
+> La API y las conexiones Flutter ya están implementadas en la integración final.
+> Paquetes acordados añadidos: API image 4.13.1/mime 2.0.0; Flutter url_launcher
+> 6.3.3 en ambas apps. Mantener los lockfiles y no duplicar clientes/backends.
+
+
 ## Qué estamos construyendo
 
 Proyecto escolar de un municipio: APK ciudadano/chofer, web administradora,
@@ -7,13 +13,15 @@ API Dart y PostgreSQL. Cinco personas. Mantenerlo sencillo y centrado en la
 demostración de specs/01-alcance.md. El ciudadano no tiene cuenta; chofer y admin
 usan Keycloak. No crear otra app, API, base de negocio ni repositorio por persona.
 
-**Estado comprobado:** pantallas iniciales, API health/ready y cuatro contenedores.
-Las funciones de negocio no están implementadas. El CI de la base inicial pasó
-API, Flutter Android y Flutter web. Consultar el PR para el estado de commits posteriores.
+**Estado actual:** API y base de datos implementadas; APK y panel conectados.
+La integración final #47 y el aporte de choferes #46 ya están fusionados en main,
+con autoría conservada. Leer PLAN_CIERRE_EQUIPO.md y el bloque de pendientes de la spec propia. No crear otra API ni rehacer pantallas existentes.
+Consultar docs/TEAM_HANDOFF.md y docs/VALIDACION_INTEGRACION.md para las pruebas
+realizadas y la aceptación física pendiente. Solo JB-GM fusiona en main.
 
 ## Lectura obligatoria, en este orden
 
-1. README.md y AGENTS.md: cómo ejecutar y qué reglas respetar.
+1. README.md, AGENTS.md y docs/TEAM_HANDOFF.md: arranque, estado e instrucciones.
 2. specs/01-alcance.md y docs/ESTANDARES.md: producto mínimo y tecnologías.
 3. specs/02-contrato.md y specs/03-datos.md: JSON, permisos y datos comunes.
 4. CONTRIBUTING.md y docs/EQUIPO.md: flujo y dependencias entre integrantes.
@@ -43,14 +51,14 @@ pequeños; no intentar implementar toda la aplicación en uno.
 - JSON de specs/02-contrato.md es el acuerdo. Ampliarlo requiere aprobación de
   JB-GM antes de cambiar clientes o servidor. OpenAPI solo refleja código probado.
 
-## Primeros PR, en orden
+## Orden actual para continuar
 
-1. JB-GM revisa la base #1. Los demás pueden clonar su rama y comprobar herramientas.
-2. Chofer A fija paquetes compatibles/lockfiles y entrega middleware JWT, modelos
-   comunes y convenciones de integración. Los demás desarrollan pantallas aisladas.
-3. Admin entrega catálogo y programación; chofer B integra recorridos/GPS.
-4. Ciudadano A integra mapa público; ciudadano B integra ETA/avisos/chat.
-5. Todos ejecutan la demostración completa y generan los artefactos finales.
+1. Actualizar main (integración #47 ya fusionada), leer el plan de cierre y crear rama propia.
+2. Ejecutar tools/start_local.ps1 según README y comprobar la IP común del servidor.
+3. Leer el módulo ya implementado y su spec; corregir un criterio concreto que
+   falle durante la aceptación, sin sustituirlo por datos ficticios ni otra API.
+4. Probar el escenario afectado y los checks del módulo; abrir PR para JB-GM.
+5. Ejecutar juntos los ocho escenarios de specs/01-alcance y registrar evidencia.
 
 ## Cómo entregar trabajo
 

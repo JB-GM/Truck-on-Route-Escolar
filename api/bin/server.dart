@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:convert';
 
 import 'package:postgres/postgres.dart';
 import 'package:shelf/shelf.dart';
@@ -6,6 +7,8 @@ import 'package:shelf/shelf_io.dart' as io;
 import 'package:truck_on_route_api/app.dart';
 import 'package:truck_on_route_api/src/core/auth.dart';
 import 'package:truck_on_route_api/src/core/database.dart';
+import 'package:truck_on_route_api/src/modules/communication/private_communication_controller.dart';
+import 'package:truck_on_route_api/src/modules/communication/private_communication_service.dart';
 import 'package:truck_on_route_api/src/modules/catalog/catalog_controller.dart';
 import 'package:truck_on_route_api/src/modules/catalog/catalog_service.dart';
 import 'package:truck_on_route_api/src/core/cors.dart';
@@ -53,6 +56,11 @@ Future<void> main() async {
   final publicRoutesRepository = PublicRoutesRepository(withSession);
 
   final handler = createHandler(
+    openApi: Map<String, dynamic>.from(
+      jsonDecode(
+        await File(env['OPENAPI_FILE'] ?? 'openapi.json').readAsString(),
+      ) as Map,
+    ),
     checkDatabase: () => withSession((session) async {
       await session.execute('SELECT 1');
       return true;
@@ -65,6 +73,15 @@ Future<void> main() async {
       CommunicationService(PostgresCommunicationRepository(withSession)),
     ),
     identity: identity,
+    privateCommunication: identity == null
+        ? null
+        : PrivateCommunicationController(
+            verifier: identity.verifier,
+            service: PrivateCommunicationService(
+              database,
+              Directory(env['IMAGE_DIR'] ?? '/data/images'),
+            ),
+          ),
     catalog: identity == null
         ? null
         : CatalogController(

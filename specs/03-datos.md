@@ -17,8 +17,8 @@ notices y municipality_contact (un registro). Keycloak usa base `keycloak` separ
   ni subida separada; una solicitud multipart crea texto/imagen y registro juntos.
 - Notice pertenece a una route; municipio mantiene email/teléfono/WhatsApp.
 
-Este es diseño pendiente, **las tablas de negocio aún no existen**. Implementarlas
-con scripts SQL numerados en api/migrations y registrar qué scripts se aplicaron.
+Las tablas están implementadas en scripts SQL numerados en api/migrations.
+El aplicador registra los scripts en schema_migrations.
 El responsable del módulo crea su migración; coordinar claves foráneas y orden en
 el issue. No modificar migraciones ya aplicadas: añadir otra.
 

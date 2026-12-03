@@ -1,6 +1,43 @@
 # Tarea 1 · administración web y catálogo · issue #2
 
-Responsable: JB-GM. Leer docs/INICIO_AGENTES.md y contrato común. Estado: pendiente.
+## Pendientes asignados para el cierre · 2026-12-03
+
+Responsable: **JB-GM**. Tarea 1, issue **#2**.
+Base revisada: `origin/main` en `2f0e10f`, con #46/#47 fusionados.
+Estado: implementación integrada; cierre y aceptación pendientes. No volver a empezar el módulo.
+
+### Ya implementado
+
+LiveAdminDashboard ya conecta catálogos, DriversScreen de Anahi, editor de rutas/puntos, programación, monitoreo, avisos, contacto y chat. API y migraciones 020/021 están en main. No rehacer el dashboard ni crear tablas nuevamente.
+
+### Archivos de trabajo
+
+apps/admin/lib/features/dashboard/live/, features/catalog/, features/scheduling/; tools/; compose.yaml solo si un fallo real lo exige.
+
+### Trabajo pendiente (en orden)
+
+- [ ] **A1 · P1 · Corregir la preparación del desvío.** En service_map.dart, DetourEditor inicializa _path con toda la ruta y después antepone la posición. Revisar y precargar únicamente el tramo pendiente, manteniendo una referencia clara a la última ubicación; Borrar trazado no debe inducir a reutilizar el tramo ya recorrido. Rechazar NaN/infinito en las coordenadas manuales. Añadir prueba con progreso intermedio y guardar un desvío válido sin alterar ruta fija ni puntos atendidos. Coordinar con R3.
+
+- [ ] **A2 · P1 · Aceptar la operación completa del panel.** Con API real: crear/editar camión y ruta con dos puntos; programar hoy/otra fecha; comprobar conflictos 409, recursos inactivos, cancelación y consulta tras reiniciar. Probar pausa/desvío/reanudación con Alely y cambios de chofer con Anahi. No repetir como desarrollo lo que ya cubren las pruebas de catálogo.
+
+- [ ] **A3 · P1 · Fijar el entorno de la demostración.** Publicar una única IP/hostname de prueba y commit base. Usar la misma dirección para API_BASE_URL, KEYCLOAK_ISSUER y WEB_ORIGIN. Confirmar arranque desde otra clonación con tools/start_local.ps1 y repetición idempotente; PostgreSQL y chat_images deben conservar datos. Cada persona puede desarrollar con Docker propio; la demostración conjunta usa un mismo servidor. Nunca compartir .env.
+
+- [ ] **A4 · P1 · Cerrar y aprobar la entrega.** Configurar datos municipales válidos; coordinar los ocho escenarios de specs/01-alcance.md; compilar APK/web con la IP acordada y registrar commit/configuración. Revisar los cinco informes, CI y PR antes de cerrar issues. Solo JB-GM aprueba/fusiona o decide el destino del PR #48; no asignar porcentajes ni commits ficticios.
+
+### Dependencias y coordinación
+
+Puede empezar A1/A3 ahora. A2 necesita I1 y R2 para el flujo móvil; A4 requiere la evidencia de las cinco tareas. JB-GM mantiene el editor web; Alely mantiene la operación del chofer.
+
+### Entrega y condición de cierre
+
+Crear una rama propia desde main actualizado, por ejemplo `fix/2-cierre-admin`. Leer `docs/PLAN_CIERRE_EQUIPO.md` antes de editar. Cada corrección debe incluir reproducción, prueba y evidencia real; si un caso funciona, documentarlo sin fabricar cambios. Entregar informe `docs/evidencias/tarea-1.md` con commit, dispositivo/entorno, pasos, resultado observado y pendientes; no incluir contraseñas, tokens, fotos privadas ni coordenadas personales.
+
+Ejecutar análisis/pruebas de cada módulo modificado; si se modifica API, probar con PostgreSQL cuando corresponda y mantener YAML/JSON coherentes. Build web o APK según el cambio. PR con `Refs #2`; no usar `Closes` mientras queden criterios pendientes. Solo JB-GM acepta la evidencia y cierra el issue/fusiona.
+
+---
+
+
+Responsable: JB-GM. Leer docs/INICIO_AGENTES.md y contrato común. Estado: implementación integrada en main; aceptación de cierre pendiente; ver docs/VALIDACION_INTEGRACION.md.
 
 ## Archivos propios
 
@@ -26,7 +63,14 @@ Auth y chat se integran desde tareas 2/5. Coordinar main.dart/router con sus aut
 - Configurar contacto municipal consumiendo GET/PATCH contact de tarea 5;
   no duplicar su repositorio ni tabla. Mensajería se integra con su componente.
 
-## Entregar primero
+## Historial de entregas anteriores
+
+Los siguientes apartados conservan el alcance y la evidencia de cada etapa previa.
+Sus pendientes describen esos snapshots, no el estado actual. La integración
+real de todas las pantallas, API y DB se registra en docs/TEAM_HANDOFF.md y
+docs/VALIDACION_INTEGRACION.md. Mantener los criterios de aceptación de esta spec.
+
+### Orden inicial de entrega
 
 **Prioridad actual de JB-GM:** [panel visual completo](11-admin-visual.md), dejando
 funciones de programación e integración pendientes. Esta solicitud amplía las

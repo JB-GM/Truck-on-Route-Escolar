@@ -37,6 +37,22 @@ class MobileAuthClient extends ChangeNotifier {
   int _sessionVersion = 0;
 
   String? get accessToken => _tokens?.accessToken;
+  Future<void>? _refreshing;
+  Future<String?> validAccessToken() async {
+    final expiry = _tokens?.accessTokenExpirationDateTime;
+    if (_tokens != null &&
+        expiry != null &&
+        expiry.isBefore(DateTime.now().add(const Duration(seconds: 30)))) {
+      _refreshing ??= refresh();
+      try {
+        await _refreshing;
+      } finally {
+        _refreshing = null;
+      }
+    }
+    return accessToken;
+  }
+
   bool get isBusy => _busy;
   bool get hasSession => _tokens != null;
 

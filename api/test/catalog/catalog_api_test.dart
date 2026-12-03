@@ -1,3 +1,10 @@
+import 'package:image/image.dart' as img;
+import 'package:truck_on_route_api/src/modules/communication/private_communication_controller.dart';
+import 'package:truck_on_route_api/src/modules/communication/private_communication_service.dart';
+import 'package:truck_on_route_api/src/modules/communication/communication_controller.dart';
+import 'package:truck_on_route_api/src/modules/communication/communication_service.dart';
+import 'package:truck_on_route_api/src/modules/communication/communication_postgres_repository.dart';
+
 import 'dart:convert';
 import 'dart:io';
 
@@ -18,7 +25,7 @@ import 'package:truck_on_route_api/src/modules/operations/operations_controller.
 import 'package:truck_on_route_api/src/modules/operations/operations_repository.dart';
 import 'package:truck_on_route_api/src/modules/identity/drivers_repository.dart';
 
-import '../support/tokens.dart' show testNow;
+import '../support/tokens.dart' show testNow, signedToken, claims;
 
 Map<String, dynamic> routeBody(String name) => {
   'name': name,
@@ -43,8 +50,10 @@ void main() {
   final env = Platform.environment;
   final schema = 'catalog_http_it_${DateTime.now().microsecondsSinceEpoch}';
   late Connection control;
+  late String today;
   late Database database;
   late Handler handler;
+  late Directory imageDir;
   late Map<String, dynamic> t1, t2, r1, r2;
   Future<Connection> connect() async {
     final c = await Connection.open(
@@ -97,12 +106,12 @@ void main() {
     String? route,
     String? truck,
     String driver = driver1,
-    String date = '2026-12-03',
+    String? date,
   }) => {
     'route_id': route ?? r1['id'],
     'truck_id': truck ?? t1['id'],
     'driver_id': driver,
-    'service_date': date,
+    'service_date': date ?? today,
   };
 
   group(
@@ -110,12 +119,18 @@ void main() {
     () {
       setUpAll(() async {
         control = await connect();
+        today =
+            (await control.execute(
+                  "SELECT (now() AT TIME ZONE 'America/Mexico_City')::date::text",
+                )).first[0]
+                as String;
         await control.execute('CREATE SCHEMA $schema');
         await applyMigrations(
           control,
           discoverMigrations(Directory('migrations')),
         );
         database = Database(withConnection);
+        imageDir = Directory.systemTemp.createTempSync('truck-images-test-');
         final publicRepo = PublicRoutesRepository(database.read);
         handler = createHandler(
           checkDatabase: () async => true,
@@ -125,6 +140,15 @@ void main() {
             loadDriver: DriversRepository(database.read).findByKeycloakId,
             repository: OperationsRepository(database.read),
             clock: () => testNow,
+          ),
+          communication: CommunicationController(
+            CommunicationService(
+              PostgresCommunicationRepository(database.read),
+            ),
+          ),
+          privateCommunication: PrivateCommunicationController(
+            verifier: verifier,
+            service: PrivateCommunicationService(database, imageDir),
           ),
           catalog: CatalogController(
             verifier: verifier,
@@ -139,9 +163,17 @@ void main() {
       tearDownAll(() async {
         await control.execute('DROP SCHEMA IF EXISTS $schema CASCADE');
         await control.close();
+        if (imageDir.absolute.path.startsWith(
+          Directory.systemTemp.absolute.path + Platform.pathSeparator,
+        )) {
+          await imageDir.delete(recursive: true);
+        }
       });
       setUp(() async {
         await control.execute('TRUNCATE drivers,trucks,routes CASCADE');
+        for (final file in imageDir.listSync().whereType<File>()) {
+          await file.delete();
+        }
         for (final id in [driver1, driver2]) {
           await control.execute(
             Sql.named(
@@ -286,7 +318,7 @@ void main() {
           );
           final stored = (await call(
             'GET',
-            '/services?date=2026-12-03',
+            '/services?date=$today',
           ))['items'].single;
           expect(stored['id'], s['id']);
           expect(stored['points'], hasLength(2));
@@ -335,7 +367,7 @@ void main() {
             status: 409,
           );
           expect(
-            (await call('GET', '/services?date=2026-12-03'))['items'],
+            (await call('GET', '/services?date=$today'))['items'],
             hasLength(1),
           );
         },
@@ -508,6 +540,236 @@ void main() {
           expect(codes[0] == 200 ? codes[1] == 403 : codes[0] == 409, true);
         },
       );
+      test('contacto y avisos se guardan y consultan públicamente', () async {
+        await call(
+          'PATCH',
+          '/contact',
+          body: {
+            'name': 'Municipio de prueba',
+            'email': 'demo@example.invalid',
+            'phone': '0000000000',
+            'whatsapp': '+520000000000',
+          },
+        );
+        expect(
+          (await call('GET', '/public/contact'))['name'],
+          'Municipio de prueba',
+        );
+        await call('PATCH', '/contact', body: {'email': null});
+        expect((await call('GET', '/public/contact'))['email'], isNull);
+        await call(
+          'PATCH',
+          '/contact',
+          body: {'email': 'incorrecto'},
+          status: 400,
+        );
+        await call(
+          'PATCH',
+          '/contact',
+          body: {'phone': '000'},
+          token: driverToken,
+          status: 403,
+        );
+        await call(
+          'POST',
+          '/notices',
+          body: {'route_id': r1['id'], 'message': 'Aviso público de prueba'},
+          status: 201,
+        );
+        expect((await call('GET', '/public/notices'))['items'], hasLength(1));
+      });
+      test(
+        'desvío HTTP conserva atendidos y revisa solo recorrido pausado',
+        () async {
+          for (final invalidContact in [
+            {'phone': 'texto'},
+            {'whatsapp': '1234567'},
+          ]) {
+            await call('PATCH', '/contact', body: invalidContact, status: 400);
+          }
+          final assigned = await call(
+            'POST',
+            '/services',
+            body: assignment(),
+            status: 201,
+          );
+          final id = assigned['id'];
+          await call(
+            'PATCH',
+            '/services/$id',
+            body: {'remaining_path': r1['path']},
+            status: 409,
+          );
+          await call(
+            'POST',
+            '/services/$id/start',
+            body: {},
+            token: driverToken,
+          );
+          await call(
+            'PATCH',
+            '/services/$id/points/${assigned['points'][0]['id']}',
+            body: {'status': 'attended'},
+            token: driverToken,
+          );
+          await call(
+            'POST',
+            '/services/$id/pause',
+            body: {'reason': 'Incidente'},
+          );
+          final updated = await call(
+            'PATCH',
+            '/services/$id',
+            body: {'remaining_path': r1['path']},
+          );
+          expect(updated['revision'], 2);
+          expect(updated['points'][0]['status'], 'attended');
+          expect(
+            (await call('GET', '/routes/${r1['id']}'))['path'],
+            r1['path'],
+          );
+          await call(
+            'PATCH',
+            '/services/$id',
+            body: {
+              'remaining_path': [
+                [0, 0],
+                [.01, .01],
+              ],
+            },
+            status: 400,
+          );
+        },
+      );
+      test('chat texto e imagen: permisos, límite, formato, persistencia y cierre', () async {
+        final assigned = await call(
+          'POST',
+          '/services',
+          body: assignment(),
+          status: 201,
+        );
+        final id = assigned['id'];
+        Future<Response> upload({
+          List<int>? image,
+          String? text,
+          String? token,
+        }) async {
+          const boundary = 'school-test-boundary';
+          final bytes = <int>[];
+          if (text != null) {
+            bytes.addAll(
+              utf8.encode(
+                '--$boundary\r\nContent-Disposition: form-data; name="text"\r\n\r\n$text\r\n',
+              ),
+            );
+          }
+          if (image != null) {
+            bytes.addAll(
+              utf8.encode(
+                '--$boundary\r\nContent-Disposition: form-data; name="image"; filename="sample.png"\r\nContent-Type: image/png\r\n\r\n',
+              ),
+            );
+            bytes.addAll(image);
+            bytes.addAll(utf8.encode('\r\n'));
+          }
+          bytes.addAll(utf8.encode('--$boundary--\r\n'));
+          return handler(
+            Request(
+              'POST',
+              Uri.parse('http://localhost/api/v1/services/$id/messages'),
+              headers: {
+                if (token != 'anonymous')
+                  'authorization': 'Bearer ${token ?? adminToken}',
+                'content-type': 'multipart/form-data; boundary=$boundary',
+              },
+              body: Stream.value(bytes),
+            ),
+          );
+        }
+
+        final png = img.encodePng(img.Image(width: 2, height: 2));
+        final sent = await upload(
+          image: png,
+          text: 'Mensaje con imagen',
+          token: driverToken,
+        );
+        final raw = await sent.readAsString();
+        expect(sent.statusCode, 201, reason: raw);
+        final message = jsonDecode(raw);
+        expect(message['image_id'], message['id']);
+        expect(message['sender_id'], 'sub-chofer-1');
+        final imageResponse = await handler(
+          Request(
+            'GET',
+            Uri.parse('http://localhost/api/v1/images/${message['id']}'),
+            headers: {'authorization': 'Bearer $adminToken'},
+          ),
+        );
+        expect(imageResponse.statusCode, 200);
+        expect(
+          await imageResponse.read().expand((chunk) => chunk).toList(),
+          png,
+        );
+        final other = signedToken(claims(sub: 'sub-chofer-2'));
+        for (final token in <String?>[null, other]) {
+          for (final path in [
+            '/images/${message['id']}',
+            '/services/$id/messages',
+          ]) {
+            final response = await handler(
+              Request(
+                'GET',
+                Uri.parse('http://localhost/api/v1$path'),
+                headers: {if (token != null) 'authorization': 'Bearer $token'},
+              ),
+            );
+            expect(response.statusCode, token == null ? 401 : 403);
+            await response.readAsString();
+          }
+        }
+        final forbidden = await upload(text: 'Ajeno', token: other);
+        expect(forbidden.statusCode, 403);
+        await forbidden.readAsString();
+        final anonymous = await upload(
+          text: 'No autorizado',
+          token: 'anonymous',
+        );
+        expect(anonymous.statusCode, 401);
+        await anonymous.readAsString();
+        await control.execute(
+          "UPDATE drivers SET active=false WHERE keycloak_id='sub-chofer-1'",
+        );
+        final disabled = await upload(
+          text: 'No autorizado',
+          token: driverToken,
+        );
+        expect(disabled.statusCode, 403);
+        await disabled.readAsString();
+        await control.execute('UPDATE drivers SET active=true');
+        for (final sample in [
+          ([1, 2, 3], 415),
+          (List<int>.filled(5 * 1024 * 1024 + 1, 0), 413),
+        ]) {
+          final response = await upload(image: sample.$1);
+          expect(response.statusCode, sample.$2);
+          await response.readAsString();
+        }
+        final records = await call('GET', '/services/$id/messages');
+        expect(records['items'], hasLength(1));
+        expect(imageDir.listSync(), hasLength(1));
+        await call('PATCH', '/services/$id', body: {'status': 'cancelled'});
+        final closed = await upload(text: 'Ya no');
+        expect(closed.statusCode, 409);
+        await closed.readAsString();
+        expect(
+          (await call(
+            'GET',
+            '/services/$id/messages',
+            token: driverToken,
+          ))['items'],
+          hasLength(1),
+        );
+      });
       test('Database.write revierte cambios y libera bloqueo tras error', () async {
         await expectLater(
           database.write((tx) async {

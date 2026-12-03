@@ -1,6 +1,41 @@
 # Tarea 2 · chofer A, acceso y perfiles · issue #3
 
-Estado: pendiente. Aprobador: JB-GM. Es el primer bloqueo técnico que debe resolverse.
+## Pendientes asignados para el cierre · 2026-12-03
+
+Responsable: **AnahiTrejoG**. Tarea 2, issue **#3**.
+Base revisada: `origin/main` en `2f0e10f`, con #46/#47 fusionados.
+Estado: implementación integrada; cierre y aceptación pendientes. No volver a empezar el módulo.
+
+### Ya implementado
+
+JWT/JWKS, /me, gestión de choferes en Keycloak y PostgreSQL, SDK PKCE y DriversScreen están integrados. Los PR #43/#44/#46 ya se fusionaron; el panel real reutiliza su componente. El acceso web fue probado; falta registrar la aceptación completa en Android. No crear otro login, registro o CRUD de choferes.
+
+### Archivos de trabajo
+
+apps/mobile/lib/features/auth/ y sección de acceso/perfil de features/driver/live_driver_screen.dart; apps/admin/lib/features/auth/, features/drivers/; infra/keycloak/ y tools/configure_local.ps1 solo si se reproduce un fallo de configuración.
+
+### Trabajo pendiente (en orden)
+
+- [ ] **I1 · P1 · Validar el primer acceso real del chofer.** Desde el panel, crear cuenta, entregar contraseña temporal de forma privada, entrar en Android, cambiar contraseña en Keycloak y volver al APK con perfil/asignación correctos. Probar cancelación del navegador, logout y volver a entrar. Revisar el cambio de cuenta tras entrar por error con administrador: _login limpia sesión local en ese caso, pero debe comprobarse que el SSO del navegador no deje al usuario atrapado. Tratarlo como riesgo por inspección hasta reproducirlo.
+
+- [ ] **I2 · P1 · Aceptar expiración y fallos del proveedor.** Probar renovación con token vencido, sesión invalidada y pérdida de red durante acceso/renovación. Mostrar error recuperable o pedir nuevo login según corresponda; no persistir tokens/contraseñas ni sustituir PKCE por formulario propio. Mantener el acceso ciudadano anónimo.
+
+- [ ] **I3 · P1 · Aceptar perfiles y desactivación de extremo a extremo.** Crear, editar, desactivar y reactivar desde la web real. Con la sesión del chofer ya abierta, comprobar bloqueo de /me, asignación y operaciones aun con JWT anterior. Con Alely, confirmar que el APK detiene su operación y permite volver a entrar después de reactivar. Registrar evidencia sin contraseñas ni tokens.
+
+### Dependencias y coordinación
+
+Coordinar con A3 antes de probar desde teléfono. I1 desbloquea las pruebas físicas R2/M2/C2. Anahi edita acceso/perfil de live_driver_screen.dart antes que Alely edite GPS en ese mismo archivo; no trabajar simultáneamente sin acordar el orden.
+
+### Entrega y condición de cierre
+
+Crear una rama propia desde main actualizado, por ejemplo `fix/3-aceptacion-acceso`. Leer `docs/PLAN_CIERRE_EQUIPO.md` antes de editar. Cada corrección debe incluir reproducción, prueba y evidencia real; si un caso funciona, documentarlo sin fabricar cambios. Entregar informe `docs/evidencias/tarea-2.md` con commit, dispositivo/entorno, pasos, resultado observado y pendientes; no incluir contraseñas, tokens, fotos privadas ni coordenadas personales.
+
+Ejecutar análisis/pruebas de cada módulo modificado; si se modifica API, probar con PostgreSQL cuando corresponda y mantener YAML/JSON coherentes. Build web o APK según el cambio. PR con `Refs #3`; no usar `Closes` mientras queden criterios pendientes. Solo JB-GM acepta la evidencia y cierra el issue/fusiona.
+
+---
+
+
+Estado: implementación integrada en main; aceptación de cierre pendiente; ver docs/VALIDACION_INTEGRACION.md. Aprobador: JB-GM. Identidad implementada; completar aceptación física documentada.
 
 ## Archivos propios
 
@@ -64,7 +99,9 @@ anteriores; /me/operaciones verifican perfil activo además de JWT.
 
 No implementar catálogo, recorridos ni chat. Entregar PR y esperar aprobación de JB-GM.
 
-## Preparación SDK publicada
+## Historial de preparación SDK
+
+Este apartado describe una etapa anterior. Estado vigente: docs/TEAM_HANDOFF.md.
 
 Se incorporan clientes SDK móvil/web y paquetes acordados sobre main actual.
 Mantener el contrato de /me: Cuenta usa nombre y rol; no ampliar campos.

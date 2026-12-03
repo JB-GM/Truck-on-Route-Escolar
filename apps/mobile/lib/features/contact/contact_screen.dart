@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import 'demo_data_banner.dart';
 import 'municipality_contact.dart';
 
 /// Contacto municipal para el ciudadano, sin cuenta ni formulario de reportes.
 ///
-/// Por ahora cada medio se copia al portapapeles. Abrir el marcador, el correo
-/// o WhatsApp requiere `url_launcher`, pendiente de acordar en el issue #6.
+/// Abre el medio externo; copiar sigue disponible para equipos sin esa app.
 class ContactScreen extends StatelessWidget {
   const ContactScreen({super.key, required this.contact, this.isDemo = false});
 
@@ -49,18 +49,21 @@ class ContactScreen extends StatelessWidget {
                 icon: Icons.phone_outlined,
                 label: 'Teléfono',
                 value: contact.phone!,
+                uri: contact.phoneUri!,
               ),
             if (contact.emailUri != null)
               _ContactTile(
                 icon: Icons.email_outlined,
                 label: 'Correo',
                 value: contact.email!,
+                uri: contact.emailUri!,
               ),
             if (contact.whatsappUri != null)
               _ContactTile(
                 icon: Icons.chat_outlined,
                 label: 'WhatsApp',
                 value: contact.whatsapp!,
+                uri: contact.whatsappUri!,
               ),
           ],
         ],
@@ -74,11 +77,13 @@ class _ContactTile extends StatelessWidget {
     required this.icon,
     required this.label,
     required this.value,
+    required this.uri,
   });
 
   final IconData icon;
   final String label;
   final String value;
+  final Uri uri;
 
   @override
   Widget build(BuildContext context) {
@@ -86,11 +91,30 @@ class _ContactTile extends StatelessWidget {
       leading: Icon(icon),
       title: Text(label),
       subtitle: Text(value),
-      trailing: const Icon(Icons.copy_outlined),
-      onTap: () {
+      trailing: IconButton(
+        tooltip: 'Copiar $label',
+        icon: const Icon(Icons.copy_outlined),
+        onPressed: () {
+          Clipboard.setData(ClipboardData(text: value));
+          ScaffoldMessenger.of(context)
+              .showSnackBar(SnackBar(content: Text('$label copiado')));
+        },
+      ),
+      onTap: () async {
         final messenger = ScaffoldMessenger.of(context);
-        Clipboard.setData(ClipboardData(text: value));
-        messenger.showSnackBar(SnackBar(content: Text('$label copiado')));
+        try {
+          if (!await launchUrl(uri, mode: LaunchMode.externalApplication)) {
+            throw StateError('Sin aplicación');
+          }
+        } catch (_) {
+          messenger.showSnackBar(
+            const SnackBar(
+              content: Text(
+                'No se pudo abrir. Usa el botón copiar para compartir el contacto.',
+              ),
+            ),
+          );
+        }
       },
     );
   }

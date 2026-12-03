@@ -13,12 +13,14 @@ enum _EditorMode { path, collectionPoint }
 class RouteEditorScreen extends StatefulWidget {
   const RouteEditorScreen({
     super.key,
-    required this.catalog,
+    this.catalog,
+    this.onSave,
     this.route,
     this.loadMapTiles = true,
   });
 
-  final DemoRouteCatalog catalog;
+  final DemoRouteCatalog? catalog;
+  final Future<void> Function(Map<String, dynamic>)? onSave;
   final AdminRoute? route;
   final bool loadMapTiles;
 
@@ -190,9 +192,10 @@ class _RouteEditorScreenState extends State<RouteEditorScreen> {
         context: context,
         builder: (context) => AlertDialog(
           title: const Text('¿Desactivar ruta?'),
-          content: const Text(
-            'Se desactivará solo en esta demostración. '
-            'No modifica recorridos ya programados ni se envía al servidor.',
+          content: Text(
+            widget.onSave == null
+                ? 'Se desactivará solo en esta demostración. No modifica recorridos ya programados ni se envía al servidor.'
+                : 'Se guardará como inactiva. No modifica recorridos ya programados.',
           ),
           actions: [
             TextButton(
@@ -206,17 +209,48 @@ class _RouteEditorScreenState extends State<RouteEditorScreen> {
           ],
         ),
       );
-      _saving = false;
-      if (!mounted || confirmed != true) return;
+      if (!mounted) return;
+      setState(() => _saving = false);
+      if (confirmed != true) return;
     }
-    widget.catalog.save(
-      id: widget.route?.id,
-      name: _name.text,
-      path: _path,
-      points: _points,
-      active: _active,
-    );
-    Navigator.pop(context, true);
+    if (widget.onSave == null) {
+      widget.catalog!.save(
+        id: widget.route?.id,
+        name: _name.text,
+        path: _path,
+        points: _points,
+        active: _active,
+      );
+    } else {
+      setState(() => _saving = true);
+      try {
+        final ordered = [..._points]
+          ..sort((a, b) => a.vertexIndex.compareTo(b.vertexIndex));
+        await widget.onSave!({
+          'name': _name.text.trim(),
+          'active': _active,
+          'path': [
+            for (final p in _path) [p.longitude, p.latitude],
+          ],
+          'points': [
+            for (var i = 0; i < ordered.length; i++)
+              {
+                if (ordered[i].id != null) 'id': ordered[i].id,
+                'name': ordered[i].name,
+                'latitude': _path[ordered[i].vertexIndex].latitude,
+                'longitude': _path[ordered[i].vertexIndex].longitude,
+                'sequence': i + 1,
+              },
+          ],
+        });
+      } catch (e) {
+        if (mounted) setState(() => _error = e.toString());
+        return;
+      } finally {
+        if (mounted) setState(() => _saving = false);
+      }
+    }
+    if (mounted) Navigator.pop(context, true);
   }
 
   Widget _map() => SizedBox(
@@ -338,7 +372,11 @@ class _RouteEditorScreenState extends State<RouteEditorScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Text('Demostración: datos ficticios, solo en memoria.'),
+              Text(
+                widget.onSave == null
+                    ? 'Demostración: datos ficticios, solo en memoria.'
+                    : 'Dibuja cada giro y añade los puntos. Los cambios se guardan al confirmar.',
+              ),
               const SizedBox(height: 16),
               Form(
                 key: _nameForm,
@@ -357,7 +395,9 @@ class _RouteEditorScreenState extends State<RouteEditorScreen> {
                 contentPadding: EdgeInsets.zero,
                 title: const Text('Disponible para programar'),
                 value: _active,
-                onChanged: (value) => setState(() => _active = value),
+                onChanged: widget.onSave != null && widget.route == null
+                    ? null
+                    : (value) => setState(() => _active = value),
               ),
               const SizedBox(height: 8),
               Wrap(
@@ -531,7 +571,7 @@ class _RouteEditorScreenState extends State<RouteEditorScreen> {
               child: const Text('Cancelar'),
             ),
             FilledButton.icon(
-              onPressed: _save,
+              onPressed: _saving ? null : _save,
               icon: const Icon(Icons.save_outlined),
               label: const Text('Guardar ruta'),
             ),

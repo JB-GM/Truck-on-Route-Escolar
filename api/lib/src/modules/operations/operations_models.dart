@@ -60,6 +60,8 @@ class ServiceRecord {
   const ServiceRecord({
     required this.id,
     required this.routeId,
+    this.routeName,
+    this.truckLabel,
     required this.truckId,
     required this.driverId,
     required this.serviceDate,
@@ -72,6 +74,7 @@ class ServiceRecord {
 
   final String id;
   final String routeId;
+  final String? routeName, truckLabel;
   final String truckId;
   final String driverId;
 
@@ -96,6 +99,8 @@ class ServiceRecord {
   Map<String, Object?> toJson() => {
     'id': id,
     'route_id': routeId,
+    if (routeName != null) 'route_name': routeName,
+    if (truckLabel != null) 'truck_label': truckLabel,
     'truck_id': truckId,
     'driver_id': driverId,
     'service_date': serviceDate,

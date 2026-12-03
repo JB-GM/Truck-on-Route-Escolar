@@ -16,7 +16,21 @@ jobs:
       - run: dart pub get --enforce-lockfile
       - run: dart format --output=none --set-exit-if-changed .
       - run: dart analyze
+      - name: PostgreSQL aislado para pruebas de integración
+        shell: bash
+        run: |
+          password=$(openssl rand -hex 24)
+          echo "::add-mask::$password"
+          docker run -d --name truck-tests -p 5432:5432 -e POSTGRES_USER=truck -e POSTGRES_DB=truck -e POSTGRES_PASSWORD="$password" postgres:17.12
+          for i in $(seq 1 40); do
+            if docker exec truck-tests pg_isready -U truck -d truck; then break; fi
+            sleep 1
+          done
+          echo "TEST_DB_HOST=localhost" >> "$GITHUB_ENV"
+          echo "TEST_DB_PASSWORD=$password" >> "$GITHUB_ENV"
       - run: dart test
+      - if: always()
+        run: docker rm -f truck-tests
   flutter:
     runs-on: ubuntu-latest
     strategy:
@@ -42,18 +56,18 @@ jobs:
       - run: flutter analyze
       - run: flutter test
       - if: matrix.app == 'admin'
-        run: flutter build web
+        run: flutter build web --dart-define=API_BASE_URL=http://${{ vars.TRUCK_PUBLIC_HOST || '192.168.1.50' }}:8090 --dart-define=KEYCLOAK_ISSUER=http://${{ vars.TRUCK_PUBLIC_HOST || '192.168.1.50' }}:8091/realms/truck --dart-define=ALLOW_INSECURE_DEV_AUTH=true
       - if: matrix.app == 'admin'
         run: flutter build web --target tool/auth_sdk_probe.dart --output build/auth-sdk-probe
       - if: matrix.app == 'mobile'
-        run: flutter build apk --debug
+        run: flutter build apk --debug --dart-define=API_BASE_URL=http://${{ vars.TRUCK_PUBLIC_HOST || '192.168.1.50' }}:8090 --dart-define=KEYCLOAK_ISSUER=http://${{ vars.TRUCK_PUBLIC_HOST || '192.168.1.50' }}:8091/realms/truck --dart-define=ALLOW_INSECURE_DEV_AUTH=true
       - if: matrix.app == 'mobile'
         uses: actions/upload-artifact@v4
         with:
-          name: apk-base-debug
+          name: apk-integrado-debug
           path: apps/mobile/build/app/outputs/flutter-apk/app-debug.apk
       - if: matrix.app == 'admin'
         uses: actions/upload-artifact@v4
         with:
-          name: web-admin-base
+          name: web-admin-integrada
           path: apps/admin/build/web/
