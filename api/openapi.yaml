@@ -2,7 +2,9 @@ openapi: 3.0.3
 info:
   title: Truck on Route - base inicial
   version: 0.1.0
-  description: Solo comprobaciones técnicas implementadas. Negocio pendiente en specs.
+  description: >-
+    Comprobaciones técnicas y consulta pública de rutas (sin sesión).
+    El resto del negocio sigue pendiente en specs/02-contrato.md.
 paths:
   /health:
     get:
@@ -53,3 +55,241 @@ paths:
                         enum: [database_unavailable]
                       message:
                         type: string
+  /api/v1/public/routes:
+    get:
+      operationId: listPublicRoutes
+      summary: Rutas con recorrido activo o en pausa (sin sesión)
+      description: >-
+        Solo servicios active/paused. Con latitude y longitude se calcula la
+        distancia al trazado y se ordena de la más cercana a la más lejana;
+        sin coordenadas, por nombre.
+      tags: [public]
+      parameters:
+        - name: search
+          in: query
+          required: false
+          description: >-
+            Filtra por nombre de ruta que contenga el texto, sin distinguir
+            mayúsculas. Hasta 100 caracteres.
+          schema:
+            type: string
+            maxLength: 100
+        - name: latitude
+          in: query
+          required: false
+          description: Debe enviarse junto con longitude.
+          schema:
+            type: number
+            minimum: -90
+            maximum: 90
+        - name: longitude
+          in: query
+          required: false
+          description: Debe enviarse junto con latitude.
+          schema:
+            type: number
+            minimum: -180
+            maximum: 180
+      responses:
+        '200':
+          description: Lista (puede estar vacía)
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                enum: [no-store]
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PublicRouteList'
+        '400':
+          description: Coordenadas incompletas o fuera de rango, o search demasiado largo
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: Base no disponible (dependency_unavailable)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/public/routes/{id}:
+    get:
+      operationId: getPublicRoute
+      summary: Detalle público del recorrido activo o en pausa de una ruta
+      description: >-
+        Trazado, puntos, estado del camión y ETA calculada por el servidor.
+        No incluye datos del chofer.
+      tags: [public]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Detalle del recorrido
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                enum: [no-store]
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PublicRouteDetail'
+        '404':
+          description: >-
+            Id no UUID, ruta inexistente o sin recorrido active/paused
+            (not_found)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: Base no disponible (dependency_unavailable)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+components:
+  schemas:
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code:
+              type: string
+              enum: [validation_error, not_found, dependency_unavailable]
+            message:
+              type: string
+    ServiceStatus:
+      type: string
+      enum: [active, paused]
+    PublicServiceSummary:
+      type: object
+      required: [id, status, truck_label]
+      properties:
+        id:
+          type: string
+          format: uuid
+        status:
+          $ref: '#/components/schemas/ServiceStatus'
+        truck_label:
+          type: string
+    PublicRouteList:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            type: object
+            required: [id, name, distance_m, service]
+            properties:
+              id:
+                type: string
+                format: uuid
+              name:
+                type: string
+              distance_m:
+                type: number
+                nullable: true
+                description: Metros al trazado; null sin coordenadas.
+              service:
+                $ref: '#/components/schemas/PublicServiceSummary'
+    PublicRouteDetail:
+      type: object
+      required: [id, name, path, points, service]
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        path:
+          type: array
+          minItems: 2
+          description: Trazado ordenado como pares [longitude, latitude].
+          items:
+            type: array
+            minItems: 2
+            maxItems: 2
+            items:
+              type: number
+        points:
+          type: array
+          description: Puntos de recolección ordenados por sequence.
+          items:
+            type: object
+            required: [id, name, latitude, longitude, sequence, status]
+            properties:
+              id:
+                type: string
+                format: uuid
+              name:
+                type: string
+              latitude:
+                type: number
+              longitude:
+                type: number
+              sequence:
+                type: integer
+                minimum: 1
+              status:
+                type: string
+                enum: [pending, attended, skipped]
+        service:
+          type: object
+          required: [id, status, truck_label, revision, position, stale, eta_by_point]
+          properties:
+            id:
+              type: string
+              format: uuid
+            status:
+              $ref: '#/components/schemas/ServiceStatus'
+            truck_label:
+              type: string
+            revision:
+              type: integer
+            position:
+              type: object
+              nullable: true
+              description: Null si el camión no ha enviado ubicación.
+              required: [latitude, longitude, recorded_at, progress]
+              properties:
+                latitude:
+                  type: number
+                longitude:
+                  type: number
+                recorded_at:
+                  type: string
+                  format: date-time
+                progress:
+                  type: number
+                  minimum: 0
+                  maximum: 1
+                  description: Fracción del trazado recorrida (gris hasta aquí).
+            stale:
+              type: boolean
+              description: Posición con más de 120 s o ausente.
+            eta_by_point:
+              type: array
+              items:
+                type: object
+                required: [point_id, eta_minutes]
+                properties:
+                  point_id:
+                    type: string
+                    format: uuid
+                  eta_minutes:
+                    type: integer
+                    nullable: true
+                    description: Null en pausa, sin posición, datos antiguos o punto no pendiente.
