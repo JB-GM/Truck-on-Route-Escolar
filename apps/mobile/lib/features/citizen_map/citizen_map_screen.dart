@@ -1,5 +1,11 @@
 import 'package:flutter/material.dart';
 
+import '../contact/contact_screen.dart';
+import '../contact/demo_contact.dart';
+import '../contact/municipality_contact.dart';
+import '../notices/demo_notices.dart';
+import '../notices/notices_controller.dart';
+import '../notices/notices_screen.dart';
 import 'citizen_location.dart';
 import 'citizen_map_controller.dart';
 import 'citizen_route_map.dart';
@@ -20,6 +26,8 @@ class CitizenMapScreen extends StatefulWidget {
     this.isDemo = false,
     this.locate,
     this.loadTiles = true,
+    this.loadNotices,
+    this.contact,
   });
 
   /// Pantalla con datos ficticios identificados, para desarrollo.
@@ -39,6 +47,14 @@ class CitizenMapScreen extends StatefulWidget {
   /// False en pruebas para no pedir teselas a la red.
   final bool loadTiles;
 
+  /// Avisos de la tarea 5. Null: datos de ejemplo identificados, hasta que
+  /// exista `GET /public/notices`.
+  final NoticesLoader? loadNotices;
+
+  /// Contacto municipal de la tarea 5. Null: datos de ejemplo identificados,
+  /// hasta que exista `GET /public/contact`.
+  final MunicipalityContact? contact;
+
   @override
   State<CitizenMapScreen> createState() => _CitizenMapScreenState();
 }
@@ -51,6 +67,9 @@ class _CitizenMapScreenState extends State<CitizenMapScreen> {
   PublicRoutesApi? _api;
   CitizenLocation? _location;
   bool _locating = false;
+
+  /// Avisos o contacto están encima: el mapa no consulta.
+  bool _covered = false;
 
   @override
   void initState() {
@@ -72,7 +91,9 @@ class _CitizenMapScreenState extends State<CitizenMapScreen> {
       );
     }
     _lifecycle = AppLifecycleListener(
-      onShow: _controller.startPolling,
+      onShow: () {
+        if (!_covered) _controller.startPolling();
+      },
       onHide: _controller.stopPolling,
     );
     _controller.loadRoutes();
@@ -103,6 +124,36 @@ class _CitizenMapScreenState extends State<CitizenMapScreen> {
       await _controller.setLocation(location.latitude, location.longitude);
     }
   }
+
+  /// Abre avisos o contacto. El mapa deja de consultar mientras no está
+  /// visible y reanuda al volver.
+  Future<void> _open(WidgetBuilder builder) async {
+    _covered = true;
+    _controller.stopPolling();
+    await Navigator.of(context).push(MaterialPageRoute<void>(builder: builder));
+    if (!mounted) return;
+    _covered = false;
+    _controller.startPolling();
+    if (_controller.selectedRouteId != null) {
+      await _controller.refreshDetail();
+    } else {
+      await _controller.loadRoutes();
+    }
+  }
+
+  void _openNotices() => _open(
+    (_) => NoticesScreen(
+      load: widget.loadNotices ?? loadDemoNotices,
+      isDemo: widget.loadNotices == null,
+    ),
+  );
+
+  void _openContact() => _open(
+    (_) => ContactScreen(
+      contact: widget.contact ?? demoContact,
+      isDemo: widget.contact == null,
+    ),
+  );
 
   @override
   void dispose() {
@@ -136,6 +187,18 @@ class _CitizenMapScreenState extends State<CitizenMapScreen> {
                       onPressed: _controller.clearSelection,
                     )
                   : null,
+              actions: [
+                IconButton(
+                  tooltip: 'Avisos',
+                  icon: const Icon(Icons.campaign_outlined),
+                  onPressed: _openNotices,
+                ),
+                IconButton(
+                  tooltip: 'Contacto',
+                  icon: const Icon(Icons.support_agent),
+                  onPressed: _openContact,
+                ),
+              ],
             ),
             body: SafeArea(
               child: Column(
