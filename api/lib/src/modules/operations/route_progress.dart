@@ -142,6 +142,7 @@ class RouteProgress {
     final x = _radians(longitude - _lon0) * _earthRadiusMeters * _cosLat0;
     final y = _radians(latitude - _lat0) * _earthRadiusMeters;
 
+    final candidates = <({double distance, double along})>[];
     double? bestDistance;
     var bestAlong = previous;
     for (var i = 0; i < _xs.length - 1; i++) {
@@ -160,6 +161,7 @@ class RouteProgress {
       final distance = _hypot(x - (_xs[i] + t * dx), y - (_ys[i] + t * dy));
       final along = start + t * length;
 
+      candidates.add((distance: distance, along: along));
       final clearlyCloser =
           bestDistance == null || distance < bestDistance - _tieMeters;
       final tiedButEarlier =
@@ -172,6 +174,24 @@ class RouteProgress {
       }
     }
 
+    // Una lectura por minuto no demuestra que se recorrió un bucle cercano.
+    // Si varios tramos quedan dentro del corredor GPS, se prefiere continuidad
+    // con el primero plausible, sin saltar a una vuelta posterior más cercana.
+    final plausible =
+        candidates.where((c) => c.distance <= corridorMeters).toList()
+          ..sort((a, b) => a.along.compareTo(b.along));
+    if (plausible.isNotEmpty) {
+      final limit = plausible.first.along + corridorMeters * 2;
+      final local = plausible.where((c) => c.along <= limit).toList()
+        ..sort((a, b) {
+          final d = a.distance - b.distance;
+          return d.abs() <= _tieMeters
+              ? a.along.compareTo(b.along)
+              : d.compareTo(0);
+        });
+      bestDistance = local.first.distance;
+      bestAlong = local.first.along;
+    }
     // El intervalo [low, high] siempre contiene el avance anterior.
     final distance = bestDistance!;
     if (distance > corridorMeters || bestAlong <= previous) {

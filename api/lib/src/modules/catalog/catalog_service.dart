@@ -1,4 +1,6 @@
 import '../../core/database.dart';
+import '../operations/detour.dart';
+import '../operations/service_rules.dart';
 import 'catalog_repository.dart';
 import 'catalog_validation.dart';
 
@@ -60,6 +62,48 @@ class CatalogService {
         }
         pointsOnPath(merged);
         return repository.saveRoute(db, merged, id: id);
+      });
+    }
+    if (resource == 'services' && patch && data.containsKey('remaining_path')) {
+      fields(data, {'remaining_path'}, required: {'remaining_path'});
+      final path =
+          routeData({'path': data['remaining_path']}, patch: true)['path']
+              as List<List<double>>;
+      return database.write((db) async {
+        final original = await repository.service(db, id!);
+        List<List<double>> pairs(Object raw) => [
+          for (final v in raw as List)
+            [for (final n in v as List) (n as num).toDouble()],
+        ];
+        final position = original['position'] as Map?;
+        final result = applyDetour(
+          status: ServiceStatus.parse(original['status']),
+          path: pairs(original['path']),
+          progress: (position?['progress'] as num?)?.toDouble() ?? 0,
+          revision: original['revision'],
+          remainingPath: path,
+          pendingPoints: [
+            for (final p in original['points'] as List)
+              if (p['status'] == 'pending')
+                [
+                  (p['longitude'] as num).toDouble(),
+                  (p['latitude'] as num).toDouble(),
+                ],
+          ],
+          lastPosition: position == null
+              ? null
+              : [
+                  (position['longitude'] as num).toDouble(),
+                  (position['latitude'] as num).toDouble(),
+                ],
+        );
+        return repository.detour(
+          db,
+          id!,
+          result.path,
+          result.progress,
+          result.revision,
+        );
       });
     }
     fields(

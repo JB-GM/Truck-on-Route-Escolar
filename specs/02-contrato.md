@@ -1,7 +1,7 @@
 # Contrato propuesto · pendiente de implementación
 
 Este archivo coordina al equipo; **no significa que los endpoints existan**.
-El contrato ejecutable actual está en `api/openapi.yaml`: health y ready.
+El contrato HTTP implementado completo está en `api/openapi.yaml`.
 Los campos y reglas siguientes son el acuerdo inicial para generar código.
 Las ampliaciones se proponen en el issue y las aprueba JB-GM; solo después de
 implementar/probar cada operación se incorpora a OpenAPI.
@@ -161,3 +161,19 @@ Sin token o JWT inválido: 401; JWT válido sin rol/propiedad: 403.
 Fallo de Keycloak/DB no se presenta como 200 ni como registro creado. No devolver
 stack traces, SQL, tokens ni contraseñas. Implementar CORS solo para WEB_ORIGIN;
 OPTIONS de preflight permitido, operaciones privadas siempre verifican JWT.
+
+## Integración final autorizada
+
+Se habilita el alcance pendiente de todas las tareas por instrucción expresa de
+JB-GM, conservando contratos y roles. Se completan comunicación privada e imágenes,
+contacto/avisos editables, incidentes HTTP, avance conservador y conexiones reales
+web/móvil. No se consideran terminadas por verse como demo. Criterio final: los
+8 escenarios de aceptación de spec 01 con API/DB local actualizadas y builds.
+
+PATCH contact permite null explícito para limpiar un campo opcional. Mensajes
+multipart: máximo 5 MB por imagen, límite total 5 MB +64 KB; solo PNG/JPEG realmente
+decodificables. Imágenes privadas en volumen, sin URLs públicas ni credenciales.
+
+Service privado incluye route_name y truck_label (solo lectura) para identificar la asignación sin exponer catálogos al chofer. El contacto se conserva en memoria al entrar para consultarlo si se pierde conexión.
+
+Contacto: teléfono admite 7–15 dígitos con + opcional y separadores; WhatsApp requiere 10–15 dígitos internacionales con los mismos separadores. Rechazar URL o texto no marcable con 400.
