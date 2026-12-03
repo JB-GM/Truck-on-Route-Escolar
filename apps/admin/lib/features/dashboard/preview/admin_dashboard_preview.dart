@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../scheduling/demo_schedule.dart';
+import '../../scheduling/schedule_page.dart';
 import '../../catalog/routes/demo_route_catalog.dart';
 import '../../catalog/trucks/demo_truck_catalog.dart';
 import 'dashboard_routes_page.dart';
@@ -24,11 +26,13 @@ class _AdminDashboardPreviewState extends State<AdminDashboardPreview> {
   final _scroll = ScrollController();
   final _trucks = DemoTruckCatalog();
   final _routes = DemoRouteCatalog();
+  late final _schedule = DemoSchedule(routes: _routes, trucks: _trucks);
   DashboardSection _section = DashboardSection.overview;
   bool _access = false;
 
   @override
   void dispose() {
+    _schedule.dispose();
     _routes.dispose();
     _trucks.dispose();
     _scroll.dispose();
@@ -55,7 +59,7 @@ class _AdminDashboardPreviewState extends State<AdminDashboardPreview> {
       section: _section,
       loadTiles: widget.loadMapTiles,
     ),
-    DashboardSection.schedule => const DashboardSchedule(),
+    DashboardSection.schedule => SchedulePage(schedule: _schedule),
     DashboardSection.monitoring => DashboardMonitoring(
       loadTiles: widget.loadMapTiles,
     ),

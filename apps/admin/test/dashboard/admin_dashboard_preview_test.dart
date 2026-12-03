@@ -131,6 +131,35 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Ruta Centro'), findsOneWidget);
       expect(find.text('Cambio cancelado'), findsNothing);
+      await navigate(tester, DashboardSection.schedule, narrow: width < 1180);
+      await tester.tap(find.text('Programar recorrido'));
+      await tester.pumpAndSettle();
+      for (final choice in <(String, String)>[
+        ('service-route', 'Ruta Centro'),
+        ('service-truck', 'Unidad de ejemplo 01 · DEMO-001'),
+        ('service-driver', 'Chofer de ejemplo 01'),
+      ]) {
+        final field = find.byKey(Key(choice.$1));
+        await tester.ensureVisible(field);
+        await tester.pumpAndSettle();
+        await tester.tap(field);
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(choice.$2).last);
+        await tester.pumpAndSettle();
+      }
+      await tester.ensureVisible(find.byKey(const Key('service-date')));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(const Key('service-date')),
+        '2026-12-04',
+      );
+      await tester.tap(find.text('Crear programación'));
+      await tester.pumpAndSettle();
+      expect(find.text('Programado'), findsOneWidget);
+      await navigate(tester, DashboardSection.trucks, narrow: width < 1180);
+      await navigate(tester, DashboardSection.schedule, narrow: width < 1180);
+      expect(find.text('Programado'), findsOneWidget);
+      expect(find.text('Ruta Centro'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   }
@@ -209,19 +238,10 @@ void main() {
     expect(find.text('DEMO-001'), findsOneWidget);
     expect(find.text('DEMO-002'), findsNothing);
   });
-  testWidgets('programar y publicar son formularios visuales sin escritura', (
+  testWidgets('publicar aviso sigue siendo formulario visual sin escritura', (
     tester,
   ) async {
     await open(tester);
-    await navigate(tester, DashboardSection.schedule);
-    await tester.tap(find.text('Programar recorrido'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Crear programación'));
-    await tester.pumpAndSettle();
-    expect(
-      find.textContaining('Función pendiente: Crear programación'),
-      findsOneWidget,
-    );
     await navigate(tester, DashboardSection.notices);
     await tester.tap(find.text('Crear aviso'));
     await tester.pumpAndSettle();
