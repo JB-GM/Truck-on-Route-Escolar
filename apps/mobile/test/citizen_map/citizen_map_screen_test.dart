@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:truck_on_route_mobile/features/contact/municipality_contact.dart';
 import 'package:truck_on_route_mobile/features/citizen_map/citizen_location.dart';
 import 'package:truck_on_route_mobile/features/citizen_map/citizen_map_controller.dart';
 import 'package:truck_on_route_mobile/features/citizen_map/citizen_map_screen.dart';
@@ -282,6 +283,74 @@ void main() {
       expect(find.byType(CitizenRouteMap), findsOneWidget);
       expect(find.byTooltip('Camión a'), findsNothing);
       expect(find.byTooltip('Plaza'), findsOneWidget);
+    });
+  });
+
+  group('avisos y contacto (tarea 5)', () {
+    Future<void> settleRoute(WidgetTester tester) async {
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.pump(const Duration(milliseconds: 400));
+    }
+
+    testWidgets('abre avisos de ejemplo y pausa la consulta del mapa', (
+      tester,
+    ) async {
+      await open(tester);
+      expect(controller.isPolling, isTrue);
+      await tester.tap(find.byTooltip('Avisos'));
+      await settleRoute(tester);
+      expect(find.text('Avisos del servicio'), findsOneWidget);
+      expect(find.textContaining('Datos de ejemplo'), findsOneWidget);
+      expect(controller.isPolling, isFalse);
+
+      final calls = api.listCalls;
+      await tester.pageBack();
+      await settleRoute(tester);
+      expect(find.text('Rutas de recolección'), findsOneWidget);
+      expect(controller.isPolling, isTrue);
+      expect(api.listCalls, calls + 1);
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('abre el contacto del municipio de ejemplo', (tester) async {
+      await openRoute(tester);
+      await tester.tap(find.byTooltip('Contacto'));
+      await settleRoute(tester);
+      expect(find.text('Contacto del municipio'), findsOneWidget);
+      expect(find.textContaining('Datos de ejemplo'), findsOneWidget);
+      expect(find.text('Teléfono'), findsOneWidget);
+      await tester.pageBack();
+      await settleRoute(tester);
+      expect(controller.selectedRouteId, 'a');
+      expect(controller.isPolling, isTrue);
+    });
+
+    testWidgets('con datos reales no muestra la marca de ejemplo', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: CitizenMapScreen(
+            controller: controller,
+            loadTiles: false,
+            loadNotices: () async => [],
+            contact: const MunicipalityContact(),
+          ),
+        ),
+      );
+      await tester.pump();
+      await tester.tap(find.byTooltip('Contacto'));
+      await settleRoute(tester);
+      expect(find.text('Contacto aún no configurado'), findsOneWidget);
+      expect(find.textContaining('Datos de ejemplo'), findsNothing);
+      await tester.pageBack();
+      await settleRoute(tester);
+      await tester.tap(find.byTooltip('Avisos'));
+      await settleRoute(tester);
+      expect(find.text('Sin avisos por ahora.'), findsOneWidget);
+      expect(find.textContaining('Datos de ejemplo'), findsNothing);
+      await tester.pumpWidget(const SizedBox());
     });
   });
 
