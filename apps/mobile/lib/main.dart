@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'features/citizen_map/citizen_location.dart';
+import 'features/driver/live_driver_screen.dart';
 import 'features/citizen_map/citizen_map_screen.dart';
 
 void main() => runApp(const TruckMobileApp());
@@ -20,7 +21,7 @@ class TruckMobileApp extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text('Base inicial del proyecto'),
+              const Text('Consulta la recolecci?n de tu municipio'),
               const SizedBox(height: 24),
               Builder(
                 builder: (context) => ListTile(
@@ -39,11 +40,18 @@ class TruckMobileApp extends StatelessWidget {
                   ),
                 ),
               ),
-              const ListTile(
-                leading: Icon(Icons.local_shipping_outlined),
-                title: Text('Acceso para choferes'),
-                subtitle: Text(
-                  'Inicio de sesión y recorrido pendientes de integrar.',
+              Builder(
+                builder: (context) => ListTile(
+                  leading: const Icon(Icons.local_shipping_outlined),
+                  title: const Text('Acceso para choferes'),
+                  subtitle: const Text('Cuenta asignada por el administrador.'),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => Navigator.push(
+                    context,
+                    MaterialPageRoute<void>(
+                      builder: (_) => const LiveDriverScreen(),
+                    ),
+                  ),
                 ),
               ),
             ],

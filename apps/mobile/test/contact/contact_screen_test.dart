@@ -52,9 +52,11 @@ void main() {
     expect(find.text('Contacto aún no configurado'), findsNothing);
   });
 
-  testWidgets('tocar un medio lo copia y lo confirma', (tester) async {
+  testWidgets('copiar correo conserva alternativa al enlace externo', (
+    tester,
+  ) async {
     await show(tester, demoContact);
-    await tester.tap(find.text('Correo'));
+    await tester.tap(find.byTooltip('Copiar Correo'));
     await tester.pump();
     expect(copied, ['contacto@example.com']);
     expect(find.text('Correo copiado'), findsOneWidget);
