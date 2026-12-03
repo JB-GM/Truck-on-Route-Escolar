@@ -1,0 +1,32 @@
+// Claves RSA desechables, generadas solo para estas pruebas.
+// No corresponden a ningún Keycloak real ni deben usarse fuera de test/.
+
+const testKeyJwk = <String, String>{
+  'kty': 'RSA',
+  'kid': 'test-key',
+  'alg': 'RS256',
+  'use': 'sig',
+  'n': '2H8Q_HGOngS9d9cTrHexEdOWEkw0d_1fWS5hNYfeGSYyv7qqrKlIYrrBZ-jGhNrGeMIWfBiLA9fzP9W3UhqCrvsk7tn-DVAvX4vhQHtjhWHjFUDiUTNFiapF13rB6_f5G9C5dAlrivF0FdC-e98kgfa3zD95JXxUsz4mBnjPvdqYY_poyYi-nJaOBCxgoDLtZIWAOp7iQodGSq8T7ZPAe4FBzYFlugnj1Gm_LyXgnwa6-5qN638azTezdTPNzI_CGBDt1Mp0QKWhk8o86AkZn6u0SIMWK2PVA0vU0onLynT6nXZWFXBsVaMKowm5xbbrVOL6XgInH7rMQe_y0tfWmQ',
+  'e': 'AQAB',
+  'd': 'B9_hTolT2mgKOzJpvwdwe5lCV2KJswaWggAnnYKWX7xNsr8Xp6WVoi-wSrcDB4CMoQZQOo3K-qYPbTY5D4Wy1KoCXySzMqlEu9ky5X1HcqnLkHGWecUfZaE5npuSs6JGn44hPLj9_iUHp6Z60zcb1RVT_JwfbC9gRk-_otMgnUNlzttw9fodO8Zje1G1idJwGx8sXmlI_6ruN2i6fAuEZ6_za4SAHokGEP6uRx3svXdOfaAJ1q5sTWPvVkQxChryycKXFpdhaFlGB5OHsZNjDTptsRQRcXYSnrNEicpiPx8ltU3gZMKMvo8_4kmsUgNzvbrxpTfaUblj7Ds-7I9NTQ',
+  'p': '8pio5A5uecXn5SL1oT_uSP0dmujbqnEf7uYFoK9-wIPWui0P4LHtrfYo0cYnvKI4un4HNNyJe90K3wsEH3ASn-PMx2_beQs0HhbUlGsqjE197gL0qpcSuLY-qCzUYf-W0o63SSZKphHwZpCVwzyuY0RmsS-Un0KryXCzIC1oC50',
+  'q': '5HU-C8mQ3N3Pkz6SgQfU9dsQ2qbGbDRSK57gEkNsuBlZfVjfvqUGKCxo5vz8i4bhmx47zIlw22Ti_7oA7pPnwqDM_GkgD3RpEcYyHmUSrZSaoHEF3d69MZbes3J2nFj2EeLQKJmrDLraFlyn7hW3gJuYJBzzH-XlaC8byFSZPC0',
+  'dp': 'E2wzgWbCY497vHWrEsjqi_9v4looVCIQe3EBHFdQn5sukuNOtR-pttbRd9IUll6qigvTCeFqRHdzCl54awfvBcwYNhN3j95cwtfzFxrpYihGH8suyYWk4xL8OzyzmFD9Q0hX1kxxh5BCHgQPaX0vPRVZ32--x21wEYWrYbUg8mU',
+  'dq': 'ttvA1d54PNCtnMWwreZ-5mp5iwmCOImIW7HG19dv5cskfdfs_sNHslAZhwlneqZzXZ1Nb-Fym6icqONQa6WnE3lxmXbrWnNqxfdFll6AHL-dJF5Su8vU0yRXDHrJxUrPanGI-3ZEGuRUOyHeqApp3l6r3_vr_dQdUs6iBi7wl-E',
+  'qi': 'aRLGqZe9xB73sk-c7Ulrnt_MlueXQkYnMad51pG8IhJ95sFPwO-t1cfqQ5kbOVIHh7UA3TcYUyL78dDI11LHFWZWMRLSrX6HnufBXtE1WYiyvJt9TR9JRXV3TYGXT63mUoIGA_npKluRL4RFifJzB7r3E9qJtGjLPTt7CD69N5o',
+};
+
+const otherKeyJwk = <String, String>{
+  'kty': 'RSA',
+  'kid': 'other-key',
+  'alg': 'RS256',
+  'use': 'sig',
+  'n': 'lOMnPVOZ0rrt6qWA7wdXZz1HM4gvpP7Pawk4kY9KYnUNPztlIZjmzjRNTA4_f9onrRmbth3DVbGxiGGiF1vx4RHT6RSQotdQgyyFkdWjmaFjKykOGJX8Up3qAoTYZ0KP84qCv3I0Gq4tyrvizhqqkwlYuBfJfMnVKSSmoKwOPkjYNOURfhthkAiJy3hbSkKV_6mw5frE-8CJaSyOqO248JiF6747Q6L7VRIZW0EFZUmQ1PKWuXg09DSvmfzjrpY-rD3og0ywv0x4aFsOWypHkLRxFcSf2403HS1iN3GqfRsoUGqGL1tmXdpSR6aD-iCKbKQHFm7QSZ1mH4UbrknBpw',
+  'e': 'AQAB',
+  'd': 'FDUTqtGmw4CmcN30oWcxgtbAzAA0WI79mi0-tcF-cDLV0PAKmk7qfdsrEI2wgEryGUmBUOw6NO5wm4OGIJMp7DO4u14_Vof6__VczZMdk2jhkPE6CLaL8ASfHFITyEldnfQofxEM0areloZTUp4w6ihEbSahV06ndTWUaKM22FdindYH4x9fompDjUscmKD9kV_XfdTcKfVOU3aocNQjajUDknC7iImjWs17P238Qkb90S58OQwvcN9P5AebfP2gHtlsH1Icze8qeATizTGH3MLdQhicdemCVG-1HdU_Hs81niqSq7-GzzR_icY_eQRqnU0kao3inEgS2_gr8p3MqQ',
+  'p': 'zQG4brKddEPxreOSpk-1hPuMw64ZkWgvXEvrJCre5w0evkbVU33qpXISrefhugoUOu6UU24QI6bnjXqH4Sf7_Jrx7jWEC8lfg7bzCLn2F6-po8UwsIY9xd3T8CJXaj3tRhDFjPq8lhhL9FDmm5hJLRW1FIxyG12gH3beC-AxTS8',
+  'q': 'uevmPcoKYk6BSBYUtYc5XJCL5kR9bGx0dZEeIi-apOdmynnA_fRb8B_dONF7v5C-MKq_8VSw4hrLG9HUpJtIdvtRECuTbNd1DZ8TwdHpF3W1G1S3akY8INmZSNzIVSs11Yuk5E0t1n3EAx1HYZgjrEihreG0_WzjZK0GwCLt5Qk',
+  'dp': 'KEikQyxaAFSxkufbE08qbh04BeOaJpaAZ_SLGipKbsCHQACPPr7JcwU9YmrkUjhUzVfAUbyY80iCy6w-MyI2Q-b2j0Z40hAZ8rnqe9Z-4xyjiwjejnFyhgUW9mLpJnlQvKnjB9blY-EWW8Xh6sU7694OHSGT8oitREGJVHATgAU',
+  'dq': 'MmLVDg_QSp4d-UxKpnuUNxrRX0FWgGjQEwCWGwutrF0uBVeDzw9HT0dDa9-R2vO-J3BO_ndGTLCYNNzj9QxEUkJ_0JMOrCOkDGH9N7zMn9f9kf-eiYWpS_nMyetTu4kvWMU0lc64ynVhBrsLmk5h9JHmhzoxE7FL2v_tYWrV8Ak',
+  'qi': 'mtzg_zja3NtKVwENe2oTOEwmKl9TH74sn04ir-BRAg_uAQbzpWjuFQpsLCsapKOmA7Z0UMwtx0zoNY68ClCIkmtjNfyJxIlEwiunDLTgKCE8rtIRUHjysY2NcjxirvKnLMzu-1M4q_TKtT532KUNRoGlbo3lJgE5DwwsVjHAgcg',
+};

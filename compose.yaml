@@ -23,6 +23,11 @@ services:
       DB_NAME: truck
       DB_USER: truck
       DB_PASSWORD: ${POSTGRES_PASSWORD:?Generar .env}
+      # Issuer tal como aparece en el claim iss de los tokens; las claves se
+      # leen por la red interna de compose. Sin secretos.
+      KEYCLOAK_ISSUER: ${KEYCLOAK_ISSUER:-http://localhost:8091/realms/truck}
+      KEYCLOAK_JWKS_URL: http://keycloak:8080/realms/truck/protocol/openid-connect/certs
+      WEB_ORIGIN: ${WEB_ORIGIN:-http://localhost:4200}
     depends_on:
       postgres:
         condition: service_healthy

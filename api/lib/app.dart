@@ -3,12 +3,14 @@ import 'dart:convert';
 import 'package:shelf/shelf.dart';
 
 import 'src/modules/communication/communication_controller.dart';
+import 'src/modules/identity/identity_controller.dart';
 import 'src/modules/public_routes/public_routes_controller.dart';
 
 Handler createHandler({
   required Future<bool> Function() checkDatabase,
   PublicRoutesController? publicRoutes,
   CommunicationController? communication,
+  IdentityController? identity,
 }) {
   return (Request request) async {
     if (request.method == 'GET' && request.url.path == 'health') {
@@ -35,6 +37,9 @@ Handler createHandler({
     // Contacto y avisos públicos (tarea 5 · ciudadano B, issue #6).
     final communicationResponse = await communication?.handle(request);
     if (communicationResponse != null) return communicationResponse;
+    // Identidad autenticada con JWT (tarea 2 · chofer A, issue #3).
+    final identityResponse = await identity?.handle(request);
+    if (identityResponse != null) return identityResponse;
     return _json(404, {
       'error': {'code': 'not_found', 'message': 'Recurso no disponible'},
     });
