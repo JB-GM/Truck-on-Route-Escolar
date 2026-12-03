@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:truck_on_route_mobile/features/citizen_map/citizen_location.dart';
 import 'package:truck_on_route_mobile/features/citizen_map/citizen_map_controller.dart';
 import 'package:truck_on_route_mobile/features/citizen_map/citizen_map_screen.dart';
+import 'package:truck_on_route_mobile/features/citizen_map/citizen_route_map.dart';
 import 'package:truck_on_route_mobile/features/citizen_map/demo_public_routes.dart';
+import 'package:truck_on_route_mobile/features/citizen_map/map_view_data.dart';
 import 'package:truck_on_route_mobile/features/citizen_map/public_route_models.dart';
 
 final t0 = DateTime.utc(2026, 12, 3, 18);
@@ -79,6 +82,7 @@ class FakeApi {
   bool failDetail = false;
   int listCalls = 0;
   String? lastSearch;
+  double? lastLatitude;
 
   Future<List<PublicRouteSummary>> loadRoutes({
     String? search,
@@ -87,6 +91,7 @@ class FakeApi {
   }) async {
     listCalls++;
     lastSearch = search;
+    lastLatitude = latitude;
     if (failList) throw Exception('sin red');
     return routes;
   }
@@ -112,9 +117,19 @@ void main() {
 
   tearDown(() => controller.dispose());
 
-  Future<void> open(WidgetTester tester) async {
+  Future<void> open(WidgetTester tester, {LocationProvider? locate}) async {
+    // Alto suficiente para ver mapa y puntos sin desplazar la lista.
+    tester.view.physicalSize = const Size(800, 1600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
     await tester.pumpWidget(
-      MaterialApp(home: CitizenMapScreen(controller: controller)),
+      MaterialApp(
+        home: CitizenMapScreen(
+          controller: controller,
+          locate: locate,
+          loadTiles: false,
+        ),
+      ),
     );
     await tester.pump();
   }
@@ -237,10 +252,111 @@ void main() {
   });
 
   testWidgets('modo demo identificado y libera su controlador', (tester) async {
-    await tester.pumpWidget(MaterialApp(home: CitizenMapScreen.demo()));
+    await tester.pumpWidget(
+      MaterialApp(home: CitizenMapScreen.demo(loadTiles: false)),
+    );
     await tester.pump();
     expect(find.text(demoDataNotice), findsOneWidget);
     expect(find.textContaining('DEMO ·'), findsWidgets);
     await tester.pumpWidget(const MaterialApp(home: SizedBox()));
+  });
+
+  group('mapa', () {
+    testWidgets('muestra mapa, atribución OSM y leyenda gris/verde', (
+      tester,
+    ) async {
+      await openRoute(tester);
+      await tester.pump();
+      expect(find.byType(CitizenRouteMap), findsOneWidget);
+      expect(find.text(osmAttribution), findsOneWidget);
+      expect(find.text('Recorrido'), findsOneWidget);
+      expect(find.text('Pendiente'), findsOneWidget);
+      expect(find.byTooltip('Camión a'), findsOneWidget);
+      expect(find.byTooltip('Mercado'), findsOneWidget);
+    });
+
+    testWidgets('sin posición no dibuja el camión', (tester) async {
+      api.routeDetail = detail(withPosition: false, eta: null);
+      await openRoute(tester);
+      await tester.pump();
+      expect(find.byType(CitizenRouteMap), findsOneWidget);
+      expect(find.byTooltip('Camión a'), findsNothing);
+      expect(find.byTooltip('Plaza'), findsOneWidget);
+    });
+  });
+
+  group('GPS', () {
+    testWidgets('con ubicación consulta cercanía y abre la más cercana', (
+      tester,
+    ) async {
+      await open(
+        tester,
+        locate: () async => const CitizenLocation(
+          LocationOutcome.found,
+          latitude: 19.43,
+          longitude: -99.125,
+        ),
+      );
+      await tester.pump();
+      expect(api.lastLatitude, 19.43);
+      expect(controller.selectedRouteId, 'a');
+      expect(find.byType(CitizenRouteMap), findsOneWidget);
+
+      await tester.tap(find.byTooltip('Volver al listado'));
+      await tester.pump();
+      expect(
+        find.text('Se muestra primero la ruta más cercana a ti.'),
+        findsOneWidget,
+      );
+      await tester.tap(find.text('Ruta Norte'));
+      await tester.pump();
+      expect(controller.selectedRouteId, 'b');
+    });
+
+    testWidgets('permiso rechazado: buscador y reintento a petición', (
+      tester,
+    ) async {
+      var calls = 0;
+      await open(
+        tester,
+        locate: () async {
+          calls++;
+          return const CitizenLocation(LocationOutcome.denied);
+        },
+      );
+      await tester.pump();
+      expect(
+        find.text('Sin ubicación. Busca tu ruta por nombre.'),
+        findsOneWidget,
+      );
+      expect(find.byType(TextField), findsOneWidget);
+      expect(controller.selectedRouteId, isNull);
+      expect(calls, 1);
+
+      await tester.tap(find.text('Usar mi ubicación'));
+      await tester.pump();
+      expect(calls, 2);
+    });
+
+    testWidgets('permiso bloqueado: no insiste', (tester) async {
+      await open(
+        tester,
+        locate: () async => const CitizenLocation(LocationOutcome.blocked),
+      );
+      await tester.pump();
+      expect(find.textContaining('bloqueado'), findsOneWidget);
+      expect(find.text('Usar mi ubicación'), findsNothing);
+    });
+
+    testWidgets('GPS apagado: continúa con el buscador', (tester) async {
+      await open(
+        tester,
+        locate: () async =>
+            const CitizenLocation(LocationOutcome.serviceDisabled),
+      );
+      await tester.pump();
+      expect(find.textContaining('está apagada'), findsOneWidget);
+      expect(find.text('Ruta Centro'), findsOneWidget);
+    });
   });
 }
