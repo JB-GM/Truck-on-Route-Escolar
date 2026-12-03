@@ -51,28 +51,81 @@ void main() {
     );
   }
 
-  testWidgets('registrar en la maqueta muestra pendiente sin añadir camión', (
+  testWidgets('camiones valida, registra y conserva datos al navegar', (
     tester,
   ) async {
     await open(tester);
     await navigate(tester, DashboardSection.trucks);
     await tester.tap(find.text('Registrar camión'));
     await tester.pumpAndSettle();
-    expect(find.byType(AlertDialog), findsOneWidget);
-    await tester.enterText(
-      find.byType(TextFormField).first,
-      'Camión sin guardar',
-    );
-    await tester.tap(find.text('Guardar cambios'));
+    await tester.tap(find.text('Guardar'));
     await tester.pumpAndSettle();
-    expect(
-      find.textContaining('Función pendiente: Guardar cambios'),
-      findsOneWidget,
-    );
-    expect(find.text('Camión sin guardar'), findsNothing);
+    expect(find.text('Escribe el nombre del camión.'), findsOneWidget);
+    expect(find.text('Escribe la matrícula.'), findsOneWidget);
+    await tester.enterText(find.byType(TextFormField).first, 'Unidad nueva');
+    await tester.enterText(find.byType(TextFormField).last, ' demo-001 ');
+    await tester.tap(find.text('Guardar'));
+    await tester.pumpAndSettle();
+    expect(find.text('Ya existe un camión con esa matrícula.'), findsOneWidget);
+    await tester.enterText(find.byType(TextFormField).last, ' nueva-03 ');
+    await tester.tap(find.text('Guardar'));
+    await tester.pumpAndSettle();
+    expect(find.text('NUEVA-03'), findsOneWidget);
+    expect(find.textContaining('Cambio guardado solo'), findsOneWidget);
+    await navigate(tester, DashboardSection.routes);
+    await navigate(tester, DashboardSection.trucks);
+    expect(find.text('Unidad nueva'), findsOneWidget);
     expect(previewTrips.length, 4);
   });
 
+  testWidgets(
+    'cancelar desactivación no cambia catálogo y confirmar conserva ID',
+    (tester) async {
+      await open(tester);
+      await navigate(tester, DashboardSection.trucks);
+      await tester.tap(find.byTooltip('Editar Unidad de ejemplo 01'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(SwitchListTile));
+      await tester.tap(find.text('Guardar'));
+      await tester.pumpAndSettle();
+      expect(find.text('¿Desactivar camión?'), findsOneWidget);
+      await tester.tap(find.text('Volver al formulario'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Cancelar'));
+      await tester.pumpAndSettle();
+      expect(find.text('2 registrados · 1 activos'), findsOneWidget);
+      await tester.tap(find.byTooltip('Editar Unidad de ejemplo 01'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(SwitchListTile));
+      await tester.tap(find.text('Guardar'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Desactivar'));
+      await tester.pumpAndSettle();
+      expect(find.text('2 registrados · 0 activos'), findsOneWidget);
+      expect(find.text('DEMO-001'), findsOneWidget);
+    },
+  );
+
+  testWidgets('camiones busca por matrícula y filtra disponibilidad', (
+    tester,
+  ) async {
+    await open(tester);
+    await navigate(tester, DashboardSection.trucks);
+    await tester.tap(find.text('Inactivos'));
+    await tester.pumpAndSettle();
+    expect(find.text('DEMO-001'), findsNothing);
+    expect(find.text('DEMO-002'), findsOneWidget);
+    await tester.enterText(find.byType(TextField), 'demo-001');
+    await tester.pumpAndSettle();
+    expect(
+      find.textContaining('No hay camiones que coincidan'),
+      findsOneWidget,
+    );
+    await tester.tap(find.text('Todos'));
+    await tester.pumpAndSettle();
+    expect(find.text('DEMO-001'), findsOneWidget);
+    expect(find.text('DEMO-002'), findsNothing);
+  });
   testWidgets('programar y publicar son formularios visuales sin escritura', (
     tester,
   ) async {

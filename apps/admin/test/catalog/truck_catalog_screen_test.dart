@@ -74,6 +74,9 @@ void main() {
     await tester.tap(find.byType(SwitchListTile));
     await tester.tap(find.text('Guardar'));
     await tester.pumpAndSettle();
+    expect(find.text('¿Desactivar camión?'), findsOneWidget);
+    await tester.tap(find.text('Desactivar'));
+    await tester.pumpAndSettle();
     expect(find.text('Unidad renombrada'), findsOneWidget);
     expect(catalog.trucks.length, 2);
     expect(catalog.trucks.first.id, id);

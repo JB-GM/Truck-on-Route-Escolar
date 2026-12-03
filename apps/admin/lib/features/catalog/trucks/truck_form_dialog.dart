@@ -18,6 +18,7 @@ class _TruckFormDialogState extends State<TruckFormDialog> {
   late final TextEditingController _label;
   late final TextEditingController _plate;
   late bool _active;
+  bool _saving = false;
 
   @override
   void initState() {
@@ -34,15 +35,44 @@ class _TruckFormDialogState extends State<TruckFormDialog> {
     super.dispose();
   }
 
-  void _save() {
-    if (!_formKey.currentState!.validate()) return;
-    widget.catalog.save(
-      id: widget.truck?.id,
-      label: _label.text,
-      plate: _plate.text,
-      active: _active,
-    );
-    Navigator.of(context).pop(true);
+  Future<void> _save() async {
+    if (_saving || !_formKey.currentState!.validate()) return;
+    _saving = true;
+    try {
+      if (widget.truck?.active == true && !_active) {
+        final confirmed = await showDialog<bool>(
+          context: context,
+          builder: (context) => AlertDialog(
+            title: const Text('¿Desactivar camión?'),
+            content: const Text(
+              'Se marcará como inactivo solo en esta demostración. '
+              'No modifica recorridos ni se envía al servidor.',
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context, false),
+                child: const Text('Volver al formulario'),
+              ),
+              FilledButton(
+                onPressed: () => Navigator.pop(context, true),
+                child: const Text('Desactivar'),
+              ),
+            ],
+          ),
+        );
+        if (!mounted || confirmed != true) return;
+      }
+      if (!mounted) return;
+      widget.catalog.save(
+        id: widget.truck?.id,
+        label: _label.text,
+        plate: _plate.text,
+        active: _active,
+      );
+      Navigator.of(context).pop(true);
+    } finally {
+      _saving = false;
+    }
   }
 
   @override
@@ -56,6 +86,10 @@ class _TruckFormDialogState extends State<TruckFormDialog> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
+            const Text(
+              'Solo demostración: los cambios se pierden al recargar.',
+            ),
+            const SizedBox(height: 16),
             TextFormField(
               controller: _label,
               autofocus: true,
