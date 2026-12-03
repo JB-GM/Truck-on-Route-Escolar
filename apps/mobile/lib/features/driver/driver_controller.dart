@@ -17,16 +17,16 @@ String? validateReason(String? value) {
 /// enviará al servidor y solo cambiará el estado si la respuesta es correcta.
 class DriverController extends ChangeNotifier {
   DriverController({DriverAssignment? assignment, this.isSampleData = false})
-    : _assignment = assignment;
+    : _current = assignment;
 
-  DriverAssignment? _assignment;
+  DriverAssignment? _current;
 
   /// `true` mientras la pantalla muestra datos de ejemplo y no datos reales.
   final bool isSampleData;
 
-  DriverAssignment? get assignment => _assignment;
+  DriverAssignment? get assignment => _current;
 
-  ServiceStatus? get _status => _assignment?.status;
+  ServiceStatus? get _status => _current?.status;
 
   bool get canStart => _status == ServiceStatus.scheduled;
   bool get canPause => _status == ServiceStatus.active;
@@ -56,7 +56,7 @@ class DriverController extends ChangeNotifier {
     }
     if (status == PointStatus.skipped) _requireReason(reason);
     final points = [
-      for (final point in _assignment!.points)
+      for (final point in _current!.points)
         point.id == pointId
             ? point.withStatus(
                 status,
@@ -64,13 +64,13 @@ class DriverController extends ChangeNotifier {
               )
             : point,
     ];
-    _assignment = _assignment!.copyWith(points: points);
+    _current = _current!.copyWith(points: points);
     notifyListeners();
   }
 
   void _transition(bool allowed, ServiceStatus next) {
     _require(allowed);
-    _assignment = _assignment!.copyWith(status: next);
+    _current = _current!.copyWith(status: next);
     notifyListeners();
   }
 
