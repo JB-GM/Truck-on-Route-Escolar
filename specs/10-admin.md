@@ -195,3 +195,34 @@ completed no reutilizable ese día, inactivos, copia inmutable, edición/cancela
 recorrido creado desde los catálogos y jornada conservada al navegar a 1440/390 px.
 Pruebas sin teselas. Revisión visual en navegador, API/Keycloak/PostgreSQL reales,
 restricciones transaccionales y estado real del chofer pendientes de integración.
+
+## Entrega 2a · Base de datos de administración
+
+Tras fusionarse JWT/CORS (#35), el siguiente bloqueo son las tablas pendientes
+020/021. Crear las migraciones acordadas en spec 03, sin modificar scripts ya
+aplicados ni implementar endpoints privados como parte de esta entrega.
+
+- 020: trucks/routes/collection_points, campos del contrato y UUID, nombres y
+  matrículas válidos, matrícula única sin distinguir mayúsculas/espacios extremos,
+  path ordenado válido de 2–2000 pares [longitud,latitud], coordenadas y secuencias.
+- 021: services y service_points; FK a catálogo y drivers (010), estados exactos,
+  path independiente, revision >=1, puntos propios con motivo obligatorio skipped.
+- Reservas SQL: por día/recurso para todo estado no cancelado; además unicidad de
+  recursos entre servicios active/paused aunque sean días diferentes.
+- No prometer que estos índices sustituyen reglas de aplicación: el futuro POST/
+  PATCH de servicios debe validar recursos activos, copia atómica de path/puntos,
+  puntos sobre el trazado/secuencias sin huecos y conflictos con active/paused de
+  otros días bajo transacción y bloqueo común. No se implementan esas escrituras aquí.
+- Compatible con consultas públicas fusionadas y migración 030 propuesta (#36).
+  No editar 010/050 ni crear otra tabla de posiciones. Sin datos reales o secretos.
+- Probar aplicador existente en PostgreSQL aislado: idempotencia, rollback,
+  validaciones, FK, reservas concurrentes, liberación al cancelar y copias que no
+  cambian al editar catálogo. Ejecutar formato/análisis/pruebas de la API.
+
+La web sigue en demostración hasta integrar endpoints protegidos y login web.
+
+Verificación de 2a (2026-12-03): formato/análisis correctos y 144 pruebas API
+aprobadas sin omisiones con PostgreSQL 17.12 temporal aislado. Se probó además
+compatibilidad de 010/020/021/030 propuesto (#36)/050 y lectura por los repositorios
+reales de rutas/posición/contacto/avisos. Base del equipo sin cambios. Guía y
+límites: docs/admin-database.md. Sin login web ni persistencia HTTP desde Flutter.
