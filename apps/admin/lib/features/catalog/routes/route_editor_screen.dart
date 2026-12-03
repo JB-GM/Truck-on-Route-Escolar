@@ -42,6 +42,7 @@ class _RouteEditorScreenState extends State<RouteEditorScreen> {
   String? _error;
   bool _tilesFailed = false;
   bool _tileErrorScheduled = false;
+  bool _saving = false;
 
   @override
   void initState() {
@@ -170,7 +171,8 @@ class _RouteEditorScreenState extends State<RouteEditorScreen> {
     }
   }
 
-  void _save() {
+  Future<void> _save() async {
+    if (_saving) return;
     final validName = _nameForm.currentState!.validate();
     final error = DemoRouteCatalog.validatePath(_path, _points);
     if (!validName || error != null) {
@@ -181,6 +183,31 @@ class _RouteEditorScreenState extends State<RouteEditorScreen> {
         curve: Curves.easeOut,
       );
       return;
+    }
+    if (widget.route?.active == true && !_active) {
+      _saving = true;
+      final confirmed = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: const Text('¿Desactivar ruta?'),
+          content: const Text(
+            'Se desactivará solo en esta demostración. '
+            'No modifica recorridos ya programados ni se envía al servidor.',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: const Text('Volver al editor'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: const Text('Desactivar'),
+            ),
+          ],
+        ),
+      );
+      _saving = false;
+      if (!mounted || confirmed != true) return;
     }
     widget.catalog.save(
       id: widget.route?.id,

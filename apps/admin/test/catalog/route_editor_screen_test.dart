@@ -209,6 +209,15 @@ void main() {
     await tester.tap(find.byType(SwitchListTile));
     await tester.tap(find.text('Guardar ruta'));
     await tester.pumpAndSettle();
+    expect(find.text('¿Desactivar ruta?'), findsOneWidget);
+    await tester.tap(find.text('Volver al editor'));
+    await tester.pumpAndSettle();
+    expect(catalog.routes.single.name, 'Centro');
+    expect(catalog.routes.single.active, true);
+    await tester.tap(find.text('Guardar ruta'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Desactivar'));
+    await tester.pumpAndSettle();
     expect(catalog.routes.single.name, 'Ruta renombrada');
     expect(catalog.routes.single.active, false);
     expect(catalog.routes.single.id, id);

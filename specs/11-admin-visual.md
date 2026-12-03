@@ -84,3 +84,9 @@ La entrega 1c de specs/10-admin.md habilita altas y ediciones exclusivamente
 en memoria en Camiones, con confirmación de desactivación y aviso local.
 Las otras secciones conservan las acciones pendientes. El resumen y las
 asignaciones ilustrativas no se sincronizan con este catálogo.
+
+## Excepción autorizada · Rutas y puntos
+
+La entrega 1d habilita el editor de rutas en memoria desde el dashboard,
+con búsqueda, filtros, puntos y confirmación de desactivación. Mantener avisos
+de demostración; no afecta recorridos programados ni los ejemplos del resumen.
