@@ -1,4 +1,7 @@
 /// Perfil de negocio del chofer (tabla `drivers`, migración 010).
+///
+/// Corresponde al recurso `Driver` de specs/02-contrato.md; nunca incluye
+/// contraseñas.
 class DriverProfile {
   const DriverProfile({
     required this.id,
@@ -13,4 +16,12 @@ class DriverProfile {
   final String name;
   final String phone;
   final bool active;
+
+  Map<String, Object> toJson() => {
+    'id': id,
+    'keycloak_id': keycloakId,
+    'name': name,
+    'phone': phone,
+    'active': active,
+  };
 }

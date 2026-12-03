@@ -28,6 +28,12 @@ services:
       KEYCLOAK_ISSUER: ${KEYCLOAK_ISSUER:-http://localhost:8091/realms/truck}
       KEYCLOAK_JWKS_URL: http://keycloak:8080/realms/truck/protocol/openid-connect/certs
       WEB_ORIGIN: ${WEB_ORIGIN:-http://localhost:4200}
+      # Cliente de servicio para crear/editar choferes (docs/IDENTIDAD.md).
+      # Sin secreto en .env, /api/v1/drivers queda desactivado.
+      KEYCLOAK_ADMIN_URL: http://keycloak:8080
+      KEYCLOAK_REALM: truck
+      KEYCLOAK_SERVICE_CLIENT_ID: ${KEYCLOAK_SERVICE_CLIENT_ID:-truck-api-service}
+      KEYCLOAK_SERVICE_CLIENT_SECRET: ${KEYCLOAK_SERVICE_CLIENT_SECRET:-}
     depends_on:
       postgres:
         condition: service_healthy
