@@ -2,11 +2,13 @@ import 'dart:convert';
 
 import 'package:shelf/shelf.dart';
 
+import 'src/modules/communication/communication_controller.dart';
 import 'src/modules/public_routes/public_routes_controller.dart';
 
 Handler createHandler({
   required Future<bool> Function() checkDatabase,
   PublicRoutesController? publicRoutes,
+  CommunicationController? communication,
 }) {
   return (Request request) async {
     if (request.method == 'GET' && request.url.path == 'health') {
@@ -30,6 +32,9 @@ Handler createHandler({
     // Consulta pública sin sesión (tarea 4 · ciudadano A, issue #5).
     final publicResponse = await publicRoutes?.handle(request);
     if (publicResponse != null) return publicResponse;
+    // Contacto y avisos públicos (tarea 5 · ciudadano B, issue #6).
+    final communicationResponse = await communication?.handle(request);
+    if (communicationResponse != null) return communicationResponse;
     return _json(404, {
       'error': {'code': 'not_found', 'message': 'Recurso no disponible'},
     });
