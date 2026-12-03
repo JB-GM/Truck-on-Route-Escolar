@@ -2,7 +2,12 @@ import 'dart:convert';
 
 import 'package:shelf/shelf.dart';
 
-Handler createHandler({required Future<bool> Function() checkDatabase}) {
+import 'src/modules/public_routes/public_routes_controller.dart';
+
+Handler createHandler({
+  required Future<bool> Function() checkDatabase,
+  PublicRoutesController? publicRoutes,
+}) {
   return (Request request) async {
     if (request.method == 'GET' && request.url.path == 'health') {
       return _json(200, {'status': 'ok'});
@@ -22,6 +27,9 @@ Handler createHandler({required Future<bool> Function() checkDatabase}) {
         },
       });
     }
+    // Consulta pública sin sesión (tarea 4 · ciudadano A, issue #5).
+    final publicResponse = await publicRoutes?.handle(request);
+    if (publicResponse != null) return publicResponse;
     return _json(404, {
       'error': {'code': 'not_found', 'message': 'Recurso no disponible'},
     });
