@@ -3,6 +3,13 @@ on: [push, pull_request]
 permissions:
   contents: read
 jobs:
+  environment:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configuración pública compartida
+        shell: pwsh
+        run: ./tools/test_environment.ps1
   api:
     runs-on: ubuntu-latest
     defaults:

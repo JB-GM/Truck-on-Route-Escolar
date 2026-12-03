@@ -65,6 +65,24 @@ sustituir `192.168.1.50` por la dirección real de la computadora con Docker:
 .\tools\build_mobile.ps1 -PublicHost 192.168.1.50
 ```
 
+Una vez ejecutado `start_local.ps1 -PublicHost ...` en el servidor, `run_admin.ps1`
+y `build_mobile.ps1` reutilizan ese host si omites el parámetro. Si indicas otro host
+que contradice `.env`, se detienen antes de abrir/compilar. Para cambiar de red,
+vuelve a ejecutar primero `start_local.ps1 -PublicHost NUEVA_IP`.
+En otra computadora que solo compile el APK, indica `-PublicHost` del servidor;
+no necesitas copiar `.env`. El panel se abre en la URL del servidor, puerto 4200.
+
+Comprobar configuración y servicios sin mostrar secretos:
+
+```powershell
+.\tools\check_environment.ps1
+# Desde otra clonación sin .env:
+.\tools\check_environment.ps1 -PublicHost 192.168.14.51
+```
+
+Host y base acordados: [entorno de demostración](docs/ENTORNO_DEMO.md).
+Prueba aislada de los scripts: `powershell -File tools/test_environment.ps1`.
+
 La misma dirección debe aparecer en API_BASE_URL, KEYCLOAK_ISSUER y WEB_ORIGIN;
 el issuer del token debe coincidir exactamente con la API. No usar localhost en
 un teléfono: apunta al propio teléfono. Permitir acceso local a 8090, 8091 y 4200
