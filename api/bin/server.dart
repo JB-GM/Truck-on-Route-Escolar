@@ -3,6 +3,9 @@ import 'dart:io';
 import 'package:postgres/postgres.dart';
 import 'package:shelf/shelf_io.dart' as io;
 import 'package:truck_on_route_api/app.dart';
+import 'package:truck_on_route_api/src/modules/communication/communication_controller.dart';
+import 'package:truck_on_route_api/src/modules/communication/communication_postgres_repository.dart';
+import 'package:truck_on_route_api/src/modules/communication/communication_service.dart';
 import 'package:truck_on_route_api/src/modules/public_routes/public_routes_controller.dart';
 import 'package:truck_on_route_api/src/modules/public_routes/public_routes_repository.dart';
 
@@ -39,6 +42,9 @@ Future<void> main() async {
     publicRoutes: PublicRoutesController(
       loadServices: publicRoutesRepository.loadActiveServices,
       loadServiceByRoute: publicRoutesRepository.loadActiveServiceByRoute,
+    ),
+    communication: CommunicationController(
+      CommunicationService(PostgresCommunicationRepository(withSession)),
     ),
   );
   final server = await io.serve(
