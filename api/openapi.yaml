@@ -508,6 +508,452 @@ paths:
           "$ref": "#/components/responses/Catalog409"
         "503":
           "$ref": "#/components/responses/Catalog503"
+  /api/v1/driver/assignment:
+    get:
+      operationId: getDriverAssignment
+      summary: Recorrido del día del chofer autenticado
+      description: >-
+        Solo el servicio no cancelado del chofer para el día local del
+        municipio. Devuelve null si no tiene asignación. Nunca muestra
+        asignaciones de otros choferes.
+      tags: [operations]
+      security:
+        - DriverBearer: []
+      responses:
+        '200':
+          description: Recorrido del día o null
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/AdminService'
+                nullable: true
+        '401':
+          description: JWT ausente o inválido (unauthorized)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CatalogError'
+        '403':
+          description: Sin rol chofer o sin perfil activo (forbidden)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CatalogError'
+        '503':
+          description: Base no disponible (dependency_unavailable)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CatalogError'
+  /api/v1/services/{id}/start:
+    post:
+      operationId: startService
+      summary: Iniciar recorrido
+      description: >-
+        Solo el chofer asignado; scheduled → active. Repetirla devuelve el estado actual sin duplicar el aviso.
+      tags: [operations]
+      security:
+        - DriverBearer: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              description: Cuerpo vacío o {}.
+      responses:
+        '200':
+          description: Recorrido actualizado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminService'
+        '400':
+          description: Cuerpo inválido o campos no permitidos (validation_error)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CatalogError'
+        '401':
+          description: JWT ausente o inválido (unauthorized)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CatalogError'
+        '403':
+          description: No es el chofer asignado ni un rol permitido (forbidden)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CatalogError'
+        '404':
+          description: Id no UUID o recorrido inexistente (not_found)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CatalogError'
+        '409':
+          description: Transición no permitida desde el estado actual (conflict)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CatalogError'
+        '503':
+          description: Base no disponible (dependency_unavailable)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CatalogError'
+  /api/v1/services/{id}/pause:
+    post:
+      operationId: pauseService
+      summary: Pausar recorrido
+      description: >-
+        Chofer asignado o administrador (incidente); active → paused. Motivo obligatorio. Repetirla no duplica el aviso.
+      tags: [operations]
+      security:
+        - DriverBearer: []
+        - AdminBearer: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PauseRequest'
+      responses:
+        '200':
+          description: Recorrido actualizado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminService'
+        '400':
+          description: Cuerpo inválido o campos no permitidos (validation_error)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CatalogError'
+        '401':
+          description: JWT ausente o inválido (unauthorized)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CatalogError'
+        '403':
+          description: No es el chofer asignado ni un rol permitido (forbidden)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CatalogError'
+        '404':
+          description: Id no UUID o recorrido inexistente (not_found)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CatalogError'
+        '409':
+          description: Transición no permitida desde el estado actual (conflict)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CatalogError'
+        '503':
+          description: Base no disponible (dependency_unavailable)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CatalogError'
+  /api/v1/services/{id}/resume:
+    post:
+      operationId: resumeService
+      summary: Reanudar recorrido
+      description: >-
+        Chofer asignado o administrador; paused → active. Repetirla no duplica el aviso.
+      tags: [operations]
+      security:
+        - DriverBearer: []
+        - AdminBearer: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              description: Cuerpo vacío o {}.
+      responses:
+        '200':
+          description: Recorrido actualizado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminService'
+        '400':
+          description: Cuerpo inválido o campos no permitidos (validation_error)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CatalogError'
+        '401':
+          description: JWT ausente o inválido (unauthorized)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CatalogError'
+        '403':
+          description: No es el chofer asignado ni un rol permitido (forbidden)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CatalogError'
+        '404':
+          description: Id no UUID o recorrido inexistente (not_found)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CatalogError'
+        '409':
+          description: Transición no permitida desde el estado actual (conflict)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CatalogError'
+        '503':
+          description: Base no disponible (dependency_unavailable)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CatalogError'
+  /api/v1/services/{id}/complete:
+    post:
+      operationId: completeService
+      summary: Finalizar recorrido
+      description: >-
+        Solo el chofer asignado; active/paused → completed. Deja de publicarse en la consulta pública.
+      tags: [operations]
+      security:
+        - DriverBearer: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              description: Cuerpo vacío o {}.
+      responses:
+        '200':
+          description: Recorrido actualizado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminService'
+        '400':
+          description: Cuerpo inválido o campos no permitidos (validation_error)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CatalogError'
+        '401':
+          description: JWT ausente o inválido (unauthorized)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CatalogError'
+        '403':
+          description: No es el chofer asignado ni un rol permitido (forbidden)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CatalogError'
+        '404':
+          description: Id no UUID o recorrido inexistente (not_found)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CatalogError'
+        '409':
+          description: Transición no permitida desde el estado actual (conflict)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CatalogError'
+        '503':
+          description: Base no disponible (dependency_unavailable)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CatalogError'
+  /api/v1/services/{id}/position:
+    put:
+      operationId: putServicePosition
+      summary: Última posición GPS del chofer asignado
+      description: >-
+        Solo con el recorrido active. El servidor calcula progress sobre el
+        trazado (no retrocede ni salta tramos en cruces; fuera del corredor de
+        100 m conserva el avance) y sobrescribe la última posición, sin
+        historial.
+      tags: [operations]
+      security:
+        - DriverBearer: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PositionUpdate'
+      responses:
+        '200':
+          description: Posición guardada con el avance calculado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ServicePosition'
+        '400':
+          description: Coordenadas inválidas, recorded_at a más de 2 min en el futuro o campos no permitidos (validation_error)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CatalogError'
+        '401':
+          description: JWT ausente o inválido (unauthorized)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CatalogError'
+        '403':
+          description: No es el chofer asignado (forbidden)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CatalogError'
+        '404':
+          description: Id no UUID o recorrido inexistente (not_found)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CatalogError'
+        '409':
+          description: Recorrido no activo (por ejemplo, en pausa) o posición anterior/igual a la última (conflict)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CatalogError'
+        '503':
+          description: Base no disponible (dependency_unavailable)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CatalogError'
+  /api/v1/services/{id}/points/{point_id}:
+    patch:
+      operationId: patchServicePoint
+      summary: Marcar punto atendido o no atendido
+      description: >-
+        Solo el chofer asignado, con el recorrido active o paused. Usa el id
+        del punto del servicio, no el del catálogo.
+      tags: [operations]
+      security:
+        - DriverBearer: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: point_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ServicePointUpdate'
+      responses:
+        '200':
+          description: Punto actualizado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ServicePoint'
+        '400':
+          description: Estado inválido, motivo faltante en skipped o presente en attended (validation_error)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CatalogError'
+        '401':
+          description: JWT ausente o inválido (unauthorized)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CatalogError'
+        '403':
+          description: No es el chofer asignado (forbidden)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CatalogError'
+        '404':
+          description: Recorrido o punto inexistente (not_found)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CatalogError'
+        '409':
+          description: Recorrido no está en curso ni en pausa (conflict)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CatalogError'
+        '503':
+          description: Base no disponible (dependency_unavailable)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CatalogError'
 components:
   "responses":
     "Catalog400":
@@ -547,12 +993,95 @@ components:
           "schema":
             "$ref": "#/components/schemas/CatalogError"
   "securitySchemes":
+    DriverBearer:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Token Keycloak verificado; requiere rol chofer con perfil activo.
     "AdminBearer":
       "type": "http"
       "scheme": "bearer"
       "bearerFormat": "JWT"
       "description": "Token Keycloak verificado; requiere rol administrador."
   schemas:
+    PauseRequest:
+      type: object
+      additionalProperties: false
+      required: [reason]
+      properties:
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 300
+    PositionUpdate:
+      type: object
+      additionalProperties: false
+      required: [latitude, longitude, recorded_at]
+      properties:
+        latitude:
+          type: number
+          minimum: -90
+          maximum: 90
+        longitude:
+          type: number
+          minimum: -180
+          maximum: 180
+        recorded_at:
+          type: string
+          format: date-time
+          description: Hora UTC de la lectura; no más de 2 minutos en el futuro.
+    ServicePosition:
+      type: object
+      required: [latitude, longitude, recorded_at, progress]
+      properties:
+        latitude:
+          type: number
+        longitude:
+          type: number
+        recorded_at:
+          type: string
+          format: date-time
+        progress:
+          type: number
+          minimum: 0
+          maximum: 1
+          description: Fracción del trazado recorrida, calculada por el servidor.
+    ServicePointUpdate:
+      type: object
+      additionalProperties: false
+      required: [status]
+      properties:
+        status:
+          type: string
+          enum: [attended, skipped]
+        reason:
+          type: string
+          nullable: true
+          minLength: 1
+          maxLength: 300
+          description: Obligatorio si skipped; ausente o null si attended.
+    ServicePoint:
+      type: object
+      required: [id, name, latitude, longitude, sequence, status, reason]
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        latitude:
+          type: number
+        longitude:
+          type: number
+        sequence:
+          type: integer
+          minimum: 1
+        status:
+          type: string
+          enum: [pending, attended, skipped]
+        reason:
+          type: string
+          nullable: true
     "CatalogError":
       "type": "object"
       "properties":
