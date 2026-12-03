@@ -11,6 +11,8 @@ import 'package:truck_on_route_api/src/modules/communication/communication_postg
 import 'package:truck_on_route_api/src/modules/communication/communication_service.dart';
 import 'package:truck_on_route_api/src/modules/identity/drivers_repository.dart';
 import 'package:truck_on_route_api/src/modules/identity/identity_controller.dart';
+import 'package:truck_on_route_api/src/modules/operations/operations_controller.dart';
+import 'package:truck_on_route_api/src/modules/operations/operations_repository.dart';
 import 'package:truck_on_route_api/src/modules/public_routes/public_routes_controller.dart';
 import 'package:truck_on_route_api/src/modules/public_routes/public_routes_repository.dart';
 
@@ -52,6 +54,7 @@ Future<void> main() async {
       CommunicationService(PostgresCommunicationRepository(withSession)),
     ),
     identity: _identity(env, withSession),
+    operations: _operations(env, withSession),
   );
   final server = await io.serve(
     const Pipeline().addMiddleware(cors(env['WEB_ORIGIN'])).addHandler(handler),
@@ -84,5 +87,23 @@ IdentityController? _identity(
       ),
     ),
     loadDriver: DriversRepository(withSession).findByKeycloakId,
+  );
+}
+
+/// Recorridos del chofer (tarea 3): mismo criterio que [_identity], solo con
+/// KEYCLOAK_ISSUER configurado; sin él siguen en 404.
+OperationsController? _operations(
+  Map<String, String> env,
+  Future<T> Function<T>(Future<T> Function(Session) action) withSession,
+) {
+  final identity = _identity(env, withSession);
+  if (identity == null) return null;
+  return OperationsController(
+    verifier: identity.verifier,
+    loadDriver: identity.loadDriver,
+    repository: OperationsRepository(
+      withSession,
+      timeZone: env['MUNICIPALITY_TZ'] ?? 'America/Mexico_City',
+    ),
   );
 }
