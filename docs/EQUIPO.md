@@ -1,32 +1,21 @@
 # Cinco tareas y un orden común
 
-Cada integrante implementa su pantalla, parte de API, pruebas y documentación.
-Se mantiene el reparto solicitado: uno administración, dos chofer y dos ciudadano.
-Asignar nombres reales en los issues; todos usan su propia cuenta GitHub.
+El reparto vigente y los pendientes concretos están en [PLAN_CIERRE_EQUIPO.md](PLAN_CIERRE_EQUIPO.md). No rehacer módulos ya integrados.
 
-**Coordinador y aprobador final: JB-GM.** Ningún agente fusiona cambios. Cada PR
-se entrega para su revisión; CI verde y revisión de un compañero no autorizan merge.
-Las especificaciones individuales y sus issues están en docs/INICIO_AGENTES.md.
+Responsables confirmados por sus PR y colaboradores de GitHub:
 
-1. **Tú · administrador web y catálogo.** Camiones, rutas dibujadas, puntos,
-   programación/asignación y contacto municipal. API catálogo y migraciones propias.
-   Coordinar contrato e integración; no cargar con toda la API del equipo.
-2. **Chofer A · acceso y perfiles.** Middleware JWT Keycloak primero, /me, creación
-   de chofer desde admin y sesión móvil/web. Integra openid_client web y fija los
-   paquetes acordados verificando compatibilidad. Entrega pantalla/recurso para que admin lo integre.
-3. **Chofer B · operación y seguimiento.** Ruta asignada, iniciar/pausar/reanudar/
-   finalizar, GPS cada minuto, puntos atendidos y API de recorridos/posición.
-4. **Ciudadano A · mapa y rutas.** Mapa móvil, GPS opcional/búsqueda manual, camiones,
-   gris/verde y API pública de rutas. Integra también dibujo de mapa reutilizable
-   con admin mediante contrato acordado; no edita su módulo sin coordinación.
-5. **Ciudadano B · avisos, ETA y comunicación.** ETA por punto, avisos y contacto
-   en móvil; API de avisos/chat/imágenes. Entrega componentes de chat para integrar
-   en móvil chofer y web admin. Coordina esa integración con 1 y 3.
+- **Tarea 1 · JB-GM · issue #2:** Administrador web e integración final. Ver [spec 10](../specs/10-admin.md).
+- **Tarea 2 · AnahiTrejoG · issue #3:** Chofer A: acceso y perfiles. Ver [spec 20](../specs/20-identidad.md).
+- **Tarea 3 · alelylira1-bit · issue #4:** Chofer B: recorrido y GPS. Ver [spec 30](../specs/30-recorridos.md).
+- **Tarea 4 · SandraCrz09 · issue #5:** Ciudadano A: mapa y rutas públicas. Ver [spec 40](../specs/40-mapa.md).
+- **Tarea 5 · oswaldoaguilar12 · issue #6:** Ciudadano B: ETA, avisos y chat. Ver [spec 50](../specs/50-comunicacion.md).
+
+**Coordinador y aprobador final: JB-GM.** Solo él aprueba y fusiona PR.
 
 ## Orden actual de integración
 
-- JB-GM revisa el PR #47, que incluye el commit de choferes de AnahiTrejoG (#46).
-  Ningún agente aprueba o fusiona PR. Después de aprobar, todos actualizan main.
+- #46/#47 ya están fusionados en main. Todos actualizan main antes de abrir una nueva rama.
+  #48 sigue en conflicto y lo atiende alelylira1-bit con revisión de JB-GM.
 - Cada integrante ejecuta el arranque común del README; no crea otra API ni cambia
   contratos o dependencias por su cuenta. La implementación integrada está en TEAM_HANDOFF.
 - Ejecutar la demostración de specs/01-alcance y repartir sus fallos por módulo.

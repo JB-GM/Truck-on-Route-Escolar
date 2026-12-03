@@ -14,8 +14,8 @@ demostración de specs/01-alcance.md. El ciudadano no tiene cuenta; chofer y adm
 usan Keycloak. No crear otra app, API, base de negocio ni repositorio por persona.
 
 **Estado actual:** API y base de datos implementadas; APK y panel conectados.
-La integración final se revisa en el PR #47 e incluye el aporte de choferes del
-PR #46, con autoría conservada. No crear otra API ni rehacer pantallas existentes.
+La integración final #47 y el aporte de choferes #46 ya están fusionados en main,
+con autoría conservada. Leer PLAN_CIERRE_EQUIPO.md y el bloque de pendientes de la spec propia. No crear otra API ni rehacer pantallas existentes.
 Consultar docs/TEAM_HANDOFF.md y docs/VALIDACION_INTEGRACION.md para las pruebas
 realizadas y la aceptación física pendiente. Solo JB-GM fusiona en main.
 
@@ -53,7 +53,7 @@ pequeños; no intentar implementar toda la aplicación en uno.
 
 ## Orden actual para continuar
 
-1. Revisar y aprobar la integración #47; después actualizar main y crear rama propia.
+1. Actualizar main (integración #47 ya fusionada), leer el plan de cierre y crear rama propia.
 2. Ejecutar tools/start_local.ps1 según README y comprobar la IP común del servidor.
 3. Leer el módulo ya implementado y su spec; corregir un criterio concreto que
    falle durante la aceptación, sin sustituirlo por datos ficticios ni otra API.

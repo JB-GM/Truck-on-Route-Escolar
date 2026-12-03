@@ -1,6 +1,41 @@
 # Tarea 4 · ciudadano A, mapa y rutas públicas · issue #5
 
-Estado: implementación integrada en revisión; ver docs/VALIDACION_INTEGRACION.md. Aprobador: JB-GM. Depende de catálogo y posición para HTTP real.
+## Pendientes asignados para el cierre · 2026-12-03
+
+Responsable: **SandraCrz09**. Tarea 4, issue **#5**.
+Base revisada: `origin/main` en `2f0e10f`, con #46/#47 fusionados.
+Estado: implementación integrada; cierre y aceptación pendientes. No volver a empezar el módulo.
+
+### Ya implementado
+
+Consulta anónima, API pública, geolocalización opcional/buscador, mapa gris/verde y acceso a avisos/contacto ya están integrados. Se comprobó lectura real en Android; esa evidencia no acredita por sí sola teselas con calles ni seguimiento físico completo. No crear tablas, autenticación ciudadana ni otro cálculo ETA.
+
+### Archivos de trabajo
+
+apps/mobile/lib/features/citizen_map/ y api/lib/src/modules/public_routes/; cambios puntuales de alertas se coordinan con Oswaldo. No editar el mapa/editor del administrador sin acuerdo con JB-GM.
+
+### Trabajo pendiente (en orden)
+
+- [ ] **M1 · P1 · Validar teselas reales de OpenStreetMap.** En teléfono real y con red: comprobar que aparecen calles/teselas y la atribución, no únicamente el fondo, la polilínea y los marcadores. Si no cargan, reproducir y registrar el error de red/proveedor antes de corregir; no se declara un fallo del proveedor solo por una captura. Mostrar estado comprensible ante fallo, mantener atribución/enlace y no añadir proveedor de pago, descarga masiva ni otra biblioteca.
+
+- [ ] **M2 · P1 · Aceptar ubicación, estados y colores.** Sin login: GPS aceptado/rechazado/bloqueado/apagado, búsqueda manual, varias rutas y selección de otra activa. Con Alely, comparar avance 0/0.5/1 en segmentos desiguales, pausa, GPS antiguo, sin posición, sin red y desaparición por finalización/cancelación. No dibujar posición falsa ni exponer identidad/teléfono del chofer.
+
+- [ ] **M3 · P1 · Comprobar ciclo de vida del mapa.** Verificar consultas cada 60 s solo en pantalla visible, suspensión al abrir avisos/contacto o salir/ocultar y reanudación sin timers duplicados. Coordinar C3: una respuesta que termina con la app oculta no debe consumir silenciosamente el aviso de cercanía. Sandra es responsable de los cambios de UI/ciclo de vida en citizen_map_screen.dart; Oswaldo define y prueba la regla de aviso.
+
+### Dependencias y coordinación
+
+M1 puede comenzar con una ruta de prueba activa. M2 físico depende de I1/R2/A3. M3 se acuerda con C3 antes de tocar citizen_map_screen.dart. No modificar autenticación o escritura GPS.
+
+### Entrega y condición de cierre
+
+Crear una rama propia desde main actualizado, por ejemplo `fix/5-aceptacion-mapa`. Leer `docs/PLAN_CIERRE_EQUIPO.md` antes de editar. Cada corrección debe incluir reproducción, prueba y evidencia real; si un caso funciona, documentarlo sin fabricar cambios. Entregar informe `docs/evidencias/tarea-4.md` con commit, dispositivo/entorno, pasos, resultado observado y pendientes; no incluir contraseñas, tokens, fotos privadas ni coordenadas personales.
+
+Ejecutar análisis/pruebas de cada módulo modificado; si se modifica API, probar con PostgreSQL cuando corresponda y mantener YAML/JSON coherentes. Build web o APK según el cambio. PR con `Refs #5`; no usar `Closes` mientras queden criterios pendientes. Solo JB-GM acepta la evidencia y cierra el issue/fusiona.
+
+---
+
+
+Estado: implementación integrada en main; aceptación de cierre pendiente; ver docs/VALIDACION_INTEGRACION.md. Aprobador: JB-GM. Depende de catálogo y posición para HTTP real.
 
 ## Archivos propios
 

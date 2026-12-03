@@ -1,6 +1,8 @@
 # Evidencia de integración · 2026-12-03
 
-Estado: implementación integrada en revisión. No se declara aceptación total solo
+Estado actualizado: #46/#47 fusionados en main; checks de #47 verificados verdes.
+Plan de aceptación por integrante: docs/PLAN_CIERRE_EQUIPO.md.
+No se declara aceptación total solo
 por compilar. La aprobación y fusión corresponden exclusivamente a JB-GM.
 
 ## Verificado
@@ -59,3 +61,8 @@ Se integra el componente de choferes del PR #46 (commit 1d711c0 de AnahiTrejoG)
 en la rama de integración, preservando su autoría. Se resuelven los callbacks
 de autenticación y se reutiliza ese componente en el panel real; no se fusiona
 ningún PR en main ni se aprueba en nombre del coordinador.
+
+Auditoría de cierre: lectura de main 2f0e10f, PR/CI, especificaciones y código.
+No se ejecutó una nueva prueba física ni se volvieron a correr las 449 pruebas
+en esta auditoría documental. Ver el plan para distinguir hallazgos por inspección
+y verificaciones pendientes; no dar por resueltos los casos nuevos por el CI previo.
