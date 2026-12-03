@@ -9,7 +9,7 @@ por compilar. La aprobación y fusión corresponden exclusivamente a JB-GM.
   esquemas aislados; formato y análisis sin problemas. JWT inválido/ausente, roles,
   acceso ajeno al chat/imágenes, perfil inactivo, conflictos simultáneos, rollback,
   transiciones, GPS, incidentes, contacto, avisos, cargas y contratos incluidos.
-- Flutter móvil: 142 pruebas correctas. Panel: 76 pruebas correctas. Incluyen HTTP
+- Flutter móvil: 142 pruebas correctas. Panel: 87 pruebas correctas. Incluyen HTTP
   simulado de bearer/JSON/multipart, chat que conserva borrador ante fallo y reintenta,
   panel que conserva formulario ante 409 y recorrido que detiene GPS al pausar.
 - Compilaciones APK debug y web correctas. El APK se instaló y abrió en un teléfono
@@ -54,3 +54,8 @@ Se crearon registros ficticios locales de prueba; no son datos del municipio. La
 cuenta chofer.demo y su contraseña temporal están únicamente en .local/CHOFER_DEMO.txt.
 No compartir ese archivo. Elegir contraseña propia al entrar; no guardar passwords
 ni tokens de usuarios en PostgreSQL ni en archivos versionados.
+
+Se integra el componente de choferes del PR #46 (commit 1d711c0 de AnahiTrejoG)
+en la rama de integración, preservando su autoría. Se resuelven los callbacks
+de autenticación y se reutiliza ese componente en el panel real; no se fusiona
+ningún PR en main ni se aprueba en nombre del coordinador.

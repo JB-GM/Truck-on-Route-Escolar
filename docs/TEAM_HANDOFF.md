@@ -46,3 +46,7 @@ Consultar `docs/VALIDACION_INTEGRACION.md` para la evidencia exacta y lo pendien
 Los tests con HTTP simulado prueban UI y control de errores; no reemplazan GPS,
 permisos, cambio de contraseña ni aplicaciones externas en un teléfono real.
 El servidor requiere estar encendido y accesible para la demostración conjunta.
+
+La sección Choferes del panel real reutiliza features/drivers del aporte PR #46
+de AnahiTrejoG. No volver a crear otro formulario/cliente para esa funcionalidad.
+Los cambios notifican al panel para actualizar los choferes disponibles al programar.

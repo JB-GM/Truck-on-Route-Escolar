@@ -9,6 +9,8 @@ import '../../catalog/routes/admin_route.dart';
 import '../../catalog/routes/route_editor_screen.dart';
 import '../../chat/connected_chat.dart';
 import '../../scheduling/service_map.dart';
+import '../../drivers/drivers_api.dart';
+import '../../drivers/drivers_screen.dart';
 import '../preview/preview_data.dart' show DashboardSection;
 import '../preview/preview_widgets.dart';
 
@@ -29,13 +31,19 @@ class _LiveAdminDashboardState extends State<LiveAdminDashboard> {
           defaultValue: 'http://localhost:8090',
         ),
         token: widget.session.auth.accessToken,
-        onExpired: () {
-          if (!mounted) return;
-          Navigator.of(context).popUntil((route) => route.isFirst);
-          widget.session.auth.clearLocalSession();
-          widget.session.retry();
-        },
+        onExpired: _expire,
       );
+  late final DriversApi _driversApi = DriversApi.fromEnvironment(
+    widget.session.auth.accessToken,
+    onExpired: _expire,
+  );
+  void _expire() {
+    if (!mounted) return;
+    Navigator.of(context).popUntil((r) => r.isFirst);
+    widget.session.auth.clearLocalSession();
+    widget.session.retry();
+  }
+
   DashboardSection _section = DashboardSection.overview;
   List<Map<String, dynamic>> _trucks = [],
       _routes = [],
@@ -107,6 +115,7 @@ class _LiveAdminDashboardState extends State<LiveAdminDashboard> {
     _lifecycle.dispose();
     _day.dispose();
     _api.close();
+    _driversApi.close();
     super.dispose();
   }
 
@@ -158,60 +167,6 @@ class _LiveAdminDashboardState extends State<LiveAdminDashboard> {
       ),
     );
     if (result != null) await _load();
-  }
-
-  Future<void> _driver([Map<String, dynamic>? item]) async {
-    final result = await _form(
-      item == null ? 'Crear chofer' : 'Editar chofer',
-      {
-        if (item == null) 'username': 'Nombre de usuario',
-        'name': 'Nombre completo',
-        'phone': 'Teléfono',
-      },
-      initial: item ?? {},
-      limits: {'username': 50, 'name': 100, 'phone': 30},
-      active: item != null,
-      save: (data) => _api.request(
-        item == null ? 'POST' : 'PATCH',
-        item == null ? '/drivers' : '/drivers/${item['id']}',
-        data,
-      ),
-    );
-    if (result == null || !mounted) return;
-    await _load();
-    if (result['temporary_password'] != null && mounted) {
-      await showDialog<void>(
-        context: context,
-        builder: (context) => AlertDialog(
-          title: const Text('Acceso del nuevo chofer'),
-          content: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text(
-                  'Entrega esta contraseña temporal al chofer. Se muestra una sola vez y deberá cambiarla en Keycloak.',
-                ),
-                const SizedBox(height: 12),
-                SelectableText(
-                  result['temporary_password'],
-                  style: const TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: const Text('Ya la guardé'),
-            ),
-          ],
-        ),
-      );
-    }
   }
 
   Future<void> _route([Map<String, dynamic>? item]) async {
@@ -541,32 +496,9 @@ class _LiveAdminDashboardState extends State<LiveAdminDashboard> {
           ),
       ],
     ),
-    DashboardSection.drivers => Column(
-      children: [
-        Align(
-          alignment: Alignment.centerLeft,
-          child: FilledButton.icon(
-            onPressed: () => _driver(),
-            icon: const Icon(Icons.person_add),
-            label: const Text('Crear chofer'),
-          ),
-        ),
-        const SizedBox(height: 12),
-        for (final d in _drivers)
-          _card(
-            ListTile(
-              title: Text(d['name']),
-              subtitle: Text(
-                '${d['phone']} · ${d['active'] ? 'Activo' : 'Inactivo'}',
-              ),
-              trailing: IconButton(
-                tooltip: 'Editar chofer',
-                onPressed: () => _driver(d),
-                icon: const Icon(Icons.edit_outlined),
-              ),
-            ),
-          ),
-      ],
+    DashboardSection.drivers => DriversScreen(
+      api: _driversApi,
+      onChanged: _load,
     ),
     DashboardSection.schedule => _servicesView(),
     DashboardSection.monitoring => _monitor(),

@@ -7,6 +7,7 @@ typedef SignedInBuilder = Widget Function(
   BuildContext context,
   AdminIdentity identity,
   VoidCallback onSignOut,
+  Future<String?> Function() accessToken,
 );
 
 /// Protege el panel: solo muestra [builder] con un administrador confirmado
@@ -63,8 +64,12 @@ class _AdminAuthGateState extends State<AdminAuthGate> {
         AdminSessionStatus.authenticated => AdminSessionScope(
           session: session,
           child: Builder(
-            builder: (context) =>
-                widget.builder(context, session.identity!, session.signOut),
+            builder: (context) => widget.builder(
+              context,
+              session.identity!,
+              session.signOut,
+              session.auth.accessToken,
+            ),
           ),
         ),
         AdminSessionStatus.denied => AdminAccessScreen(

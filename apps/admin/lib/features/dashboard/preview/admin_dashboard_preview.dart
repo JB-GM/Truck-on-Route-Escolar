@@ -15,8 +15,16 @@ import 'preview_data.dart';
 import 'preview_widgets.dart';
 
 class AdminDashboardPreview extends StatefulWidget {
-  const AdminDashboardPreview({super.key, this.loadMapTiles = true});
+  const AdminDashboardPreview({
+    super.key,
+    this.loadMapTiles = true,
+    this.driversPage,
+  });
   final bool loadMapTiles;
+
+  /// Pantalla real de choferes (tarea 2) cuando hay sesión de administrador;
+  /// sin ella se mantiene la vista de ejemplo.
+  final Widget? driversPage;
   @override
   State<AdminDashboardPreview> createState() => _AdminDashboardPreviewState();
 }
@@ -54,11 +62,13 @@ class _AdminDashboardPreviewState extends State<AdminDashboardPreview> {
       catalog: _routes,
       loadMapTiles: widget.loadMapTiles,
     ),
-    DashboardSection.drivers => DashboardCatalogPage(
-      key: ValueKey(_section),
-      section: _section,
-      loadTiles: widget.loadMapTiles,
-    ),
+    DashboardSection.drivers =>
+      widget.driversPage ??
+          DashboardCatalogPage(
+            key: ValueKey(_section),
+            section: _section,
+            loadTiles: widget.loadMapTiles,
+          ),
     DashboardSection.schedule => SchedulePage(schedule: _schedule),
     DashboardSection.monitoring => DashboardMonitoring(
       loadTiles: widget.loadMapTiles,

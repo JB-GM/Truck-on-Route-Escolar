@@ -42,7 +42,7 @@ class TruckAdminApp extends StatelessWidget {
     home: requireLogin
         ? AdminAuthGate(
             createSession: AdminSession.fromEnvironment,
-            builder: (context, identity, onSignOut) => AdminSessionFrame(
+            builder: (context, identity, onSignOut, _) => AdminSessionFrame(
               identity: identity,
               onSignOut: onSignOut,
               child: _panel(context),
