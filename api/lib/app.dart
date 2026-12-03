@@ -4,7 +4,9 @@ import 'package:shelf/shelf.dart';
 
 import 'src/modules/catalog/catalog_controller.dart';
 import 'src/modules/communication/communication_controller.dart';
+import 'src/modules/identity/drivers_controller.dart';
 import 'src/modules/identity/identity_controller.dart';
+import 'src/modules/operations/operations_controller.dart';
 import 'src/modules/public_routes/public_routes_controller.dart';
 
 Handler createHandler({
@@ -13,6 +15,8 @@ Handler createHandler({
   CommunicationController? communication,
   IdentityController? identity,
   CatalogController? catalog,
+  OperationsController? operations,
+  DriversController? drivers,
 }) {
   return (Request request) async {
     if (request.method == 'GET' && request.url.path == 'health') {
@@ -42,6 +46,12 @@ Handler createHandler({
     // Identidad autenticada con JWT (tarea 2 · chofer A, issue #3).
     final identityResponse = await identity?.handle(request);
     if (identityResponse != null) return identityResponse;
+    // Recorridos del chofer con JWT (tarea 3 · chofer B, issue #4).
+    final operationsResponse = await operations?.handle(request);
+    if (operationsResponse != null) return operationsResponse;
+    // Gestión de choferes por administración (tarea 2 · chofer A, issue #3).
+    final driversResponse = await drivers?.handle(request);
+    if (driversResponse != null) return driversResponse;
     final catalogResponse = await catalog?.handle(request);
     if (catalogResponse != null) return catalogResponse;
     return _json(404, {

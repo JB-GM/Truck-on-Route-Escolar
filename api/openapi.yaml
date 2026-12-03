@@ -617,7 +617,6 @@ components:
           "maxLength": 20
         "active":
           "type": "boolean"
-      "required": []
       "additionalProperties": false
       "minProperties": 1
     "CollectionPointCreate":
@@ -782,7 +781,6 @@ components:
           "minItems": 1
         "active":
           "type": "boolean"
-      "required": []
       "additionalProperties": false
       "minProperties": 1
     "ServiceCreate":
@@ -820,7 +818,6 @@ components:
             "service_date":
               "type": "string"
               "format": "date"
-          "required": []
           "additionalProperties": false
           "minProperties": 1
         -

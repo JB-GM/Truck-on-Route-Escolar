@@ -252,3 +252,11 @@ entrada 400, inexistente 404, conflicto 409. No registro público ni otro backen
 
 El SDK de tarea 2 se entrega en #41. Cuenta/perfiles/Keycloak y operación/GPS
 siguen con sus autores. No confundir endpoints reales con web aún en demo.
+
+Verificación integrada de 2b: formato/análisis correctos y 215 pruebas API
+aprobadas sin omisiones con PostgreSQL 17.12 aislado, después de integrar main
+con login/perfiles/operación. Flujo completo de programación→asignación→inicio→
+GPS→pausa→cancelación y carrera de reasignación/inicio correctos. OpenAPI YAML
+parseado y referencias verificadas. Guía: docs/ADMIN_API_HANDOFF.md, enlazada en
+INICIO_AGENTES. La web aún requiere conectar sus catálogos HTTP; no se afirma
+login real contra Keycloak ni prueba manual en teléfono por esta entrega.
