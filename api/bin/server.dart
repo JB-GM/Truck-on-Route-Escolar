@@ -1,11 +1,16 @@
 import 'dart:io';
 
 import 'package:postgres/postgres.dart';
+import 'package:shelf/shelf.dart';
 import 'package:shelf/shelf_io.dart' as io;
 import 'package:truck_on_route_api/app.dart';
+import 'package:truck_on_route_api/src/core/auth.dart';
+import 'package:truck_on_route_api/src/core/cors.dart';
 import 'package:truck_on_route_api/src/modules/communication/communication_controller.dart';
 import 'package:truck_on_route_api/src/modules/communication/communication_postgres_repository.dart';
 import 'package:truck_on_route_api/src/modules/communication/communication_service.dart';
+import 'package:truck_on_route_api/src/modules/identity/drivers_repository.dart';
+import 'package:truck_on_route_api/src/modules/identity/identity_controller.dart';
 import 'package:truck_on_route_api/src/modules/public_routes/public_routes_controller.dart';
 import 'package:truck_on_route_api/src/modules/public_routes/public_routes_repository.dart';
 
@@ -46,11 +51,38 @@ Future<void> main() async {
     communication: CommunicationController(
       CommunicationService(PostgresCommunicationRepository(withSession)),
     ),
+    identity: _identity(env, withSession),
   );
   final server = await io.serve(
-    handler,
+    const Pipeline().addMiddleware(cors(env['WEB_ORIGIN'])).addHandler(handler),
     InternetAddress.anyIPv4,
     int.parse(env['PORT'] ?? '8080'),
   );
   stdout.writeln('API escuchando en puerto ${server.port}');
+}
+
+/// Endpoints privados solo con KEYCLOAK_ISSUER; sin él siguen en 404.
+///
+/// KEYCLOAK_ISSUER es el `iss` exacto de los tokens. KEYCLOAK_JWKS_URL
+/// permite leer las claves por la red interna de compose.
+IdentityController? _identity(
+  Map<String, String> env,
+  Future<T> Function<T>(Future<T> Function(Session) action) withSession,
+) {
+  final issuer = env['KEYCLOAK_ISSUER'] ?? '';
+  if (issuer.isEmpty) {
+    stdout.writeln('KEYCLOAK_ISSUER no configurado: endpoints privados off.');
+    return null;
+  }
+  final jwksUrl = env['KEYCLOAK_JWKS_URL'] ?? '';
+  return IdentityController(
+    verifier: JwtVerifier.fromJwksUrl(
+      issuer: issuer,
+      audience: 'truck-api',
+      jwksUrl: Uri.parse(
+        jwksUrl.isNotEmpty ? jwksUrl : '$issuer/protocol/openid-connect/certs',
+      ),
+    ),
+    loadDriver: DriversRepository(withSession).findByKeycloakId,
+  );
 }
