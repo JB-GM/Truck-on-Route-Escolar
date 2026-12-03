@@ -26,7 +26,14 @@ Auth y chat se integran desde tareas 2/5. Coordinar main.dart/router con sus aut
 - Configurar contacto municipal consumiendo GET/PATCH contact de tarea 5;
   no duplicar su repositorio ni tabla. Mensajería se integra con su componente.
 
-## Entregar primero
+## Historial de entregas anteriores
+
+Los siguientes apartados conservan el alcance y la evidencia de cada etapa previa.
+Sus pendientes describen esos snapshots, no el estado actual. La integración
+real de todas las pantallas, API y DB se registra en docs/TEAM_HANDOFF.md y
+docs/VALIDACION_INTEGRACION.md. Mantener los criterios de aceptación de esta spec.
+
+### Orden inicial de entrega
 
 **Prioridad actual de JB-GM:** [panel visual completo](11-admin-visual.md), dejando
 funciones de programación e integración pendientes. Esta solicitud amplía las

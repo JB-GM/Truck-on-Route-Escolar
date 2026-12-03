@@ -13,24 +13,22 @@ pgAdmin 9.19 y Keycloak 26.8.2 mediante compose. APK Android y web en Chrome;
 iOS y publicación en tiendas quedan fuera de esta entrega.
 
 API con Shelf y postgres; SQL directo parametrizado, sin ORM. Un solo servidor,
-una base de negocio y un volumen de archivos para imágenes del chat cuando se
-implemente. Sin microservicios, Redis, Kubernetes ni múltiples municipios todavía.
+una base de negocio y el volumen privado chat_images para las imágenes. Sin microservicios, Redis, Kubernetes ni múltiples municipios todavía.
 Keycloak administra las contraseñas en su propia base.
 
 Flutter usa Material 3 y ChangeNotifier/Listenable de Flutter para el estado.
 Una pantalla consume un servicio HTTP y modelos sencillos. No agregar Riverpod,
 Bloc, Firebase, generación de código ni repositorios abstractos por defecto.
-Paquetes acordados para instalar al implementar sus tareas: http 1.6.0 (HTTP),
+Paquetes acordados e instalados en sus módulos: http 1.6.0 (HTTP),
 flutter_map 8.4.0 (mapa), geolocator 14.1.2 (GPS), flutter_appauth 13.1.0 (login
 móvil), openid_client 0.4.10+2 (OIDC web con PKCE), image_picker 1.2.4 (fotos),
 jose 0.3.5+2 (verificación JWT en API). Para el editor admin, pub resolvió
 flutter_map 8.4.0 con latlong2 0.10.1; ambas dependencias quedan fijadas
 explícitamente en apps/admin/pubspec.yaml y lockfile.
-Estas versiones son el punto de partida acordado; la compatibilidad conjunta de
-estos paquetes se verificará en un único PR antes de incorporarlos con sus lockfiles.
-Salvo los dos paquetes de mapa del editor admin, siguen pendientes de instalar e
-integrar. La compatibilidad conjunta de todos los paquetes aún está pendiente.
-No cambiar de biblioteca por persona; chofer A coordina los restantes y el móvil.
+Las versiones y los lockfiles están integrados y verificados con análisis, pruebas
+y builds. Añadidos para la integración: image 4.13.1 y mime 2.0.0 en API,
+yaml 3.1.4 solo para exportación/pruebas de contrato, url_launcher 6.3.3 en ambas
+apps. No actualizar paquetes ni cambiar biblioteca por persona sin coordinarlo.
 Referencias: [http](https://pub.dev/packages/http),
 [flutter_map](https://pub.dev/packages/flutter_map),
 [geolocator](https://pub.dev/packages/geolocator),
@@ -76,13 +74,13 @@ Consultar posición desde clientes cada 60 segundos; sin WebSocket en esta entre
 ## Acceso y configuración
 
 Ciudadano anónimo solo lectura pública. Login Keycloak Authorization Code + PKCE;
-roles exactos `administrador` y `chofer`. La API verificará firma, issuer, audience
+roles exactos `administrador` y `chofer`. La API verifica firma, issuer, audience
 `truck-api`, caducidad y rol. El rol no se decide en Flutter. No publicar endpoints
 privados antes de verificar el middleware y pruebas 401/403.
 
 Las cuentas de chofer las crea el administrador mediante la API integrada con
 Keycloak (tarea 2); no existe registro público. La primera cuenta administradora
-se configura manualmente en el realm, no se incluye en Git.
+se crea con tools/start_local.ps1 (o manualmente en el realm), nunca en Git.
 
 Configurar URL con `--dart-define=API_BASE_URL=...` al integrar HTTP. Secretos solo
 en el .env de la raíz; nunca `dart-define`, JavaScript, APK o repositorio. Keycloak móvil
@@ -105,8 +103,9 @@ lista de avisos y aviso local mientras se utiliza la app. Push con la app cerrad
 se evaluará después; no afirmar que está implementado. Chat privado admin/chofer
 con texto e imágenes JPEG/PNG de hasta 5 MB; validar tipo/tamaño y proteger lectura.
 
-## Preparación SDK para integración
+## SDK e integración vigentes
 
-Los paquetes acordados quedan instalados en sus apps correspondientes con locks
-actualizados sobre main. Los clientes features/auth son base técnica, sin UI
-conectada; usar docs/ISSUE_3_CONTINUIDAD.md para continuar. La API conserva JWT.
+Los clientes features/auth están conectados mediante PKCE y sesión en memoria.
+LiveAdminDashboard reutiliza features/drivers del PR #46; LiveDriverScreen integra
+perfil, asignación y operación. No sustituirlos por los probes SDK o previews.
+Leer TEAM_HANDOFF y VALIDACION_INTEGRACION para continuar desde el estado real.

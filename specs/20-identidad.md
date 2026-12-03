@@ -1,6 +1,6 @@
 # Tarea 2 · chofer A, acceso y perfiles · issue #3
 
-Estado: implementación integrada en revisión; ver docs/VALIDACION_INTEGRACION.md. Aprobador: JB-GM. Es el primer bloqueo técnico que debe resolverse.
+Estado: implementación integrada en revisión; ver docs/VALIDACION_INTEGRACION.md. Aprobador: JB-GM. Identidad implementada; completar aceptación física documentada.
 
 ## Archivos propios
 
@@ -64,7 +64,9 @@ anteriores; /me/operaciones verifican perfil activo además de JWT.
 
 No implementar catálogo, recorridos ni chat. Entregar PR y esperar aprobación de JB-GM.
 
-## Preparación SDK publicada
+## Historial de preparación SDK
+
+Este apartado describe una etapa anterior. Estado vigente: docs/TEAM_HANDOFF.md.
 
 Se incorporan clientes SDK móvil/web y paquetes acordados sobre main actual.
 Mantener el contrato de /me: Cuenta usa nombre y rol; no ampliar campos.
