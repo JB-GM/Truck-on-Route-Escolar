@@ -48,11 +48,10 @@ class JwtVerifier implements TokenVerifier {
   JwtVerifier({
     required this.issuer,
     required this.audience,
-    required JsonWebKeyStore keyStore,
+    required this._keyStore,
     DateTime Function()? clock,
     this.clockSkew = const Duration(seconds: 30),
-  }) : _keyStore = keyStore,
-       _clock = clock ?? DateTime.now;
+  }) : _clock = clock ?? DateTime.now;
 
   /// Descarga las claves públicas de [jwksUrl] cuando las necesita.
   factory JwtVerifier.fromJwksUrl({

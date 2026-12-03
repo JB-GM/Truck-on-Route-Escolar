@@ -11,7 +11,7 @@ void main() {
   Request request(String method, {String? origin}) => Request(
     method,
     Uri.parse('http://localhost/api/v1/me'),
-    headers: {if (origin != null) 'origin': origin},
+    headers: {'origin': ?origin},
   );
 
   test('preflight de WEB_ORIGIN responde 204 con cabeceras CORS', () async {
