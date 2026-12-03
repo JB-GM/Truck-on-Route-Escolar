@@ -31,7 +31,7 @@ class CatalogRepository {
     'points',COALESCE((SELECT jsonb_agg(jsonb_build_object('id',p.id,'name',p.name,'latitude',p.latitude,
       'longitude',p.longitude,'sequence',p.sequence) ORDER BY p.sequence) FROM collection_points p WHERE p.route_id=r.id),'[]'::jsonb)) FROM routes r''';
   static const _services = '''SELECT jsonb_build_object('id',s.id,'route_id',s.route_id,'truck_id',s.truck_id,
-    'driver_id',s.driver_id,'service_date',to_char(s.service_date,'YYYY-MM-DD'),'status',s.status,'path',s.path,'revision',s.revision,
+    'route_name',(SELECT name FROM routes WHERE id=s.route_id),'truck_label',(SELECT label FROM trucks WHERE id=s.truck_id),'driver_id',s.driver_id,'service_date',to_char(s.service_date,'YYYY-MM-DD'),'status',s.status,'path',s.path,'revision',s.revision,
     'points',COALESCE((SELECT jsonb_agg(jsonb_build_object('id',p.id,'name',p.name,'latitude',p.latitude,'longitude',p.longitude,
       'sequence',p.sequence,'status',p.status,'reason',p.reason) ORDER BY p.sequence) FROM service_points p WHERE p.service_id=s.id),'[]'::jsonb),
     'position',(SELECT jsonb_build_object('latitude',c.latitude,'longitude',c.longitude,'recorded_at',
@@ -212,6 +212,34 @@ class CatalogRepository {
         '''INSERT INTO notices (route_id,message,event_key)
       SELECT s.route_id,'Se canceló el recorrido de la ruta '||r.name||'.','service:'||s.id::text||':cancelled'
       FROM services s JOIN routes r ON r.id=s.route_id WHERE s.id=@id::uuid ON CONFLICT (event_key) DO NOTHING''',
+      ),
+      parameters: {'id': id},
+    );
+    return service(db, id);
+  }
+
+  Future<Map<String, dynamic>> detour(
+    Session db,
+    String id,
+    List<List<double>> path,
+    double progress,
+    int revision,
+  ) async {
+    await db.execute(
+      Sql.named(
+        'UPDATE services SET path=@path::jsonb,revision=@revision WHERE id=@id::uuid',
+      ),
+      parameters: {'path': jsonEncode(path), 'revision': revision, 'id': id},
+    );
+    await db.execute(
+      Sql.named(
+        'UPDATE current_positions SET progress=@progress WHERE service_id=@id::uuid',
+      ),
+      parameters: {'progress': progress, 'id': id},
+    );
+    await db.execute(
+      Sql.named(
+        "INSERT INTO notices(route_id,message,event_key) SELECT route_id,'Se actualizó el tramo pendiente del recorrido.','service:'||id::text||':detour:'||revision::text FROM services WHERE id=@id::uuid ON CONFLICT(event_key) DO NOTHING",
       ),
       parameters: {'id': id},
     );

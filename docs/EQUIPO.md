@@ -23,19 +23,17 @@ Las especificaciones individuales y sus issues están en docs/INICIO_AGENTES.md.
    en móvil; API de avisos/chat/imágenes. Entrega componentes de chat para integrar
    en móvil chofer y web admin. Coordina esa integración con 1 y 3.
 
-## Orden para no bloquearse
+## Orden actual de integración
 
-- **Base:** revisar/fusionar este PR, clonar main y comprobar Docker y ambos clientes.
-- **Primero:** acordar JSON exactos y datos ficticios; tarea 2 prepara auth y
-  migraciones mínimas mientras los demás avanzan en pantallas con datos de ejemplo.
-  Los datos de ejemplo deben estar marcados; no confundirlos con integración real.
-- **Después:** catálogo (1) → recorridos/posición (3) → consulta pública (4) y
-  ETA/avisos/chat (5). Cada familia se integra al estar autenticación lista.
-- **Cierre:** todos prueban la demostración completa de specs/01-alcance.md.
-
-Día 1: base, contrato, login y catálogo. Día 2: recorrido y mapa, primera prueba de
-punta a punta. Día 3: comunicación, pruebas, APK/web y correcciones. Es una meta
-ajustada, no una garantía: si falta tiempo se simplifica UI antes de añadir extras.
+- JB-GM revisa el PR #47, que incluye el commit de choferes de AnahiTrejoG (#46).
+  Ningún agente aprueba o fusiona PR. Después de aprobar, todos actualizan main.
+- Cada integrante ejecuta el arranque común del README; no crea otra API ni cambia
+  contratos o dependencias por su cuenta. La implementación integrada está en TEAM_HANDOFF.
+- Ejecutar la demostración de specs/01-alcance y repartir sus fallos por módulo.
+  Cada corrección va en una rama y PR propios, con pruebas y evidencia verificable.
+- Ver VALIDACION_INTEGRACION para distinguir código probado y pasos físicos aún
+  pendientes. El trabajo se atribuye a quien realmente lo realizó, sin repartir
+  commits ni porcentajes artificialmente.
 
 Revisiones técnicas opcionales en círculo: 2 revisa a 1, 3 a 2, 4 a 3, 5 a 4 y
 1 a 5. La aprobación final siempre corresponde a JB-GM. Los cambios de contrato,

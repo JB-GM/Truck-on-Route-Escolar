@@ -1,160 +1,177 @@
-openapi: 3.0.3
-info:
-  title: Truck on Route - API
-  version: 0.3.0
-  description: >-
-    Comprobaciones técnicas, rutas públicas y catálogo/programación administrativa.
-    Escrituras administrativas protegidas por JWT; operaciones pendientes en specs/02-contrato.md.
-paths:
-  /health:
-    get:
-      operationId: health
-      summary: Proceso disponible
-      responses:
-        '200':
-          description: Proceso disponible
-          content:
-            application/json:
-              schema:
-                type: object
-                required: [status]
-                properties:
-                  status:
-                    type: string
-                    enum: [ok]
-  /ready:
-    get:
-      operationId: ready
-      summary: Comprueba conexión a PostgreSQL
-      responses:
-        '200':
-          description: PostgreSQL disponible
-          content:
-            application/json:
-              schema:
-                type: object
-                required: [status]
-                properties:
-                  status:
-                    type: string
-                    enum: [ready]
-        '503':
-          description: PostgreSQL no disponible
-          content:
-            application/json:
-              schema:
-                type: object
-                required: [error]
-                properties:
-                  error:
-                    type: object
-                    required: [code, message]
-                    properties:
-                      code:
-                        type: string
-                        enum: [database_unavailable]
-                      message:
-                        type: string
-  /api/v1/public/routes:
-    get:
-      operationId: listPublicRoutes
-      summary: Rutas con recorrido activo o en pausa (sin sesión)
-      description: >-
-        Solo servicios active/paused. Con latitude y longitude se calcula la
-        distancia al trazado y se ordena de la más cercana a la más lejana;
-        sin coordenadas, por nombre.
-      tags: [public]
-      parameters:
-        - name: search
-          in: query
-          required: false
-          description: >-
-            Filtra por nombre de ruta que contenga el texto, sin distinguir
-            mayúsculas. Hasta 100 caracteres.
-          schema:
-            type: string
-            maxLength: 100
-        - name: latitude
-          in: query
-          required: false
-          description: Debe enviarse junto con longitude.
-          schema:
-            type: number
-            minimum: -90
-            maximum: 90
-        - name: longitude
-          in: query
-          required: false
-          description: Debe enviarse junto con latitude.
-          schema:
-            type: number
-            minimum: -180
-            maximum: 180
-      responses:
-        '200':
-          description: Lista (puede estar vacía)
-          headers:
-            Cache-Control:
-              schema:
-                type: string
-                enum: [no-store]
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/PublicRouteList'
-        '400':
-          description: Coordenadas incompletas o fuera de rango, o search demasiado largo
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-        '503':
-          description: Base no disponible (dependency_unavailable)
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-  /api/v1/public/routes/{id}:
-    get:
-      operationId: getPublicRoute
-      summary: Detalle público del recorrido activo o en pausa de una ruta
-      description: >-
-        Trazado, puntos, estado del camión y ETA calculada por el servidor.
-        No incluye datos del chofer.
-      tags: [public]
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: string
-            format: uuid
-      responses:
-        '200':
-          description: Detalle del recorrido
-          headers:
-            Cache-Control:
-              schema:
-                type: string
-                enum: [no-store]
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/PublicRouteDetail'
-        '404':
-          description: >-
-            Id no UUID, ruta inexistente o sin recorrido active/paused
-            (not_found)
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-        '503':
-          description: Base no disponible (dependency_unavailable)
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
+"openapi": "3.0.3"
+"info":
+  "title": "Truck on Route - API"
+  "version": "1.0.0"
+  "description": "API implementada: identidad, catálogos, programación, operación/GPS, mapa/ETA, avisos, contacto y chat privado. JWT verificado. Sin registro público ni historial GPS."
+"paths":
+  "/openapi.json":
+    "get":
+      "operationId": "openapi_document"
+      "summary": "Contrato implementado público"
+      "security": []
+      "responses":
+        "200":
+          "description": "Documento OpenAPI 3.0.3"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+  "/health":
+    "get":
+      "operationId": "health"
+      "summary": "Proceso disponible"
+      "responses":
+        "200":
+          "description": "Proceso disponible"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "required":
+                  - "status"
+                "properties":
+                  "status":
+                    "type": "string"
+                    "enum":
+                      - "ok"
+  "/ready":
+    "get":
+      "operationId": "ready"
+      "summary": "Comprueba conexión a PostgreSQL"
+      "responses":
+        "200":
+          "description": "PostgreSQL disponible"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "required":
+                  - "status"
+                "properties":
+                  "status":
+                    "type": "string"
+                    "enum":
+                      - "ready"
+        "503":
+          "description": "PostgreSQL no disponible"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "required":
+                  - "error"
+                "properties":
+                  "error":
+                    "type": "object"
+                    "required":
+                      - "code"
+                      - "message"
+                    "properties":
+                      "code":
+                        "type": "string"
+                        "enum":
+                          - "database_unavailable"
+                      "message":
+                        "type": "string"
+  "/api/v1/public/routes":
+    "get":
+      "operationId": "listPublicRoutes"
+      "summary": "Rutas con recorrido activo o en pausa (sin sesión)"
+      "description": "Solo servicios active/paused. Con latitude y longitude se calcula la distancia al trazado y se ordena de la más cercana a la más lejana; sin coordenadas, por nombre."
+      "tags":
+        - "public"
+      "parameters":
+        -
+          "name": "search"
+          "in": "query"
+          "required": false
+          "description": "Filtra por nombre de ruta que contenga el texto, sin distinguir mayúsculas. Hasta 100 caracteres."
+          "schema":
+            "type": "string"
+            "maxLength": 100
+        -
+          "name": "latitude"
+          "in": "query"
+          "required": false
+          "description": "Debe enviarse junto con longitude."
+          "schema":
+            "type": "number"
+            "minimum": -90
+            "maximum": 90
+        -
+          "name": "longitude"
+          "in": "query"
+          "required": false
+          "description": "Debe enviarse junto con latitude."
+          "schema":
+            "type": "number"
+            "minimum": -180
+            "maximum": 180
+      "responses":
+        "200":
+          "description": "Lista (puede estar vacía)"
+          "headers":
+            "Cache-Control":
+              "schema":
+                "type": "string"
+                "enum":
+                  - "no-store"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/PublicRouteList"
+        "400":
+          "description": "Coordenadas incompletas o fuera de rango, o search demasiado largo"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+        "503":
+          "description": "Base no disponible (dependency_unavailable)"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+  "/api/v1/public/routes/{id}":
+    "get":
+      "operationId": "getPublicRoute"
+      "summary": "Detalle público del recorrido activo o en pausa de una ruta"
+      "description": "Trazado, puntos, estado del camión y ETA calculada por el servidor. No incluye datos del chofer."
+      "tags":
+        - "public"
+      "parameters":
+        -
+          "name": "id"
+          "in": "path"
+          "required": true
+          "schema":
+            "type": "string"
+            "format": "uuid"
+      "responses":
+        "200":
+          "description": "Detalle del recorrido"
+          "headers":
+            "Cache-Control":
+              "schema":
+                "type": "string"
+                "enum":
+                  - "no-store"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/PublicRouteDetail"
+        "404":
+          "description": "Id no UUID, ruta inexistente o sin recorrido active/paused (not_found)"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+        "503":
+          "description": "Base no disponible (dependency_unavailable)"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
   "/api/v1/trucks":
     "get":
       "operationId": "list_trucks"
@@ -508,7 +525,1306 @@ paths:
           "$ref": "#/components/responses/Catalog409"
         "503":
           "$ref": "#/components/responses/Catalog503"
-components:
+  "/api/v1/me":
+    "get":
+      "operationId": "me"
+      "summary": "Identidad; administrador o chofer activo"
+      "security":
+        -
+          "Bearer": []
+      "responses":
+        "200":
+          "description": "Respuesta correcta"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Me"
+        "400":
+          "description": "Entrada inválida"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/CatalogError"
+        "401":
+          "description": "JWT ausente/inválido"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/CatalogError"
+        "403":
+          "description": "Rol/asignación no autorizada o perfil inactivo"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/CatalogError"
+        "404":
+          "description": "Recurso inexistente"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/CatalogError"
+        "409":
+          "description": "Estado incompatible"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/CatalogError"
+        "413":
+          "description": "Carga demasiado grande"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/CatalogError"
+        "415":
+          "description": "Imagen no compatible"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/CatalogError"
+        "503":
+          "description": "Dependencia no disponible"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/CatalogError"
+  "/api/v1/drivers":
+    "get":
+      "operationId": "drivers"
+      "summary": "Listar choferes; administrador"
+      "security":
+        -
+          "Bearer": []
+      "responses":
+        "200":
+          "description": "Respuesta correcta"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "properties":
+                  "items":
+                    "type": "array"
+                    "items":
+                      "$ref": "#/components/schemas/Driver"
+                "required":
+                  - "items"
+        "400":
+          "description": "Entrada inválida"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/CatalogError"
+        "401":
+          "description": "JWT ausente/inválido"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/CatalogError"
+        "403":
+          "description": "Rol/asignación no autorizada o perfil inactivo"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/CatalogError"
+        "404":
+          "description": "Recurso inexistente"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/CatalogError"
+        "409":
+          "description": "Estado incompatible"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/CatalogError"
+        "413":
+          "description": "Carga demasiado grande"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/CatalogError"
+        "415":
+          "description": "Imagen no compatible"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/CatalogError"
+        "503":
+          "description": "Dependencia no disponible"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/CatalogError"
+    "post":
+      "operationId": "create_driver"
+      "summary": "Crear chofer en Keycloak y PostgreSQL; administrador"
+      "security":
+        -
+          "Bearer": []
+      "requestBody":
+        "required": true
+        "content":
+          "application/json":
+            "schema":
+              "$ref": "#/components/schemas/DriverCreate"
+      "responses":
+        "201":
+          "description": "Respuesta correcta"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/DriverCreated"
+        "400":
+          "description": "Entrada inválida"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/CatalogError"
+        "401":
+          "description": "JWT ausente/inválido"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/CatalogError"
+        "403":
+          "description": "Rol/asignación no autorizada o perfil inactivo"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/CatalogError"
+        "404":
+          "description": "Recurso inexistente"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/CatalogError"
+        "409":
+          "description": "Estado incompatible"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/CatalogError"
+        "413":
+          "description": "Carga demasiado grande"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/CatalogError"
+        "415":
+          "description": "Imagen no compatible"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/CatalogError"
+        "503":
+          "description": "Dependencia no disponible"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/CatalogError"
+  "/api/v1/drivers/{id}":
+    "patch":
+      "operationId": "update_driver"
+      "summary": "Editar/desactivar identidad y perfil; administrador"
+      "security":
+        -
+          "Bearer": []
+      "parameters":
+        -
+          "name": "id"
+          "in": "path"
+          "required": true
+          "schema":
+            "type": "string"
+            "format": "uuid"
+      "requestBody":
+        "required": true
+        "content":
+          "application/json":
+            "schema":
+              "$ref": "#/components/schemas/DriverPatch"
+      "responses":
+        "200":
+          "description": "Respuesta correcta"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Driver"
+        "400":
+          "description": "Entrada inválida"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/CatalogError"
+        "401":
+          "description": "JWT ausente/inválido"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/CatalogError"
+        "403":
+          "description": "Rol/asignación no autorizada o perfil inactivo"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/CatalogError"
+        "404":
+          "description": "Recurso inexistente"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/CatalogError"
+        "409":
+          "description": "Estado incompatible"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/CatalogError"
+        "413":
+          "description": "Carga demasiado grande"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/CatalogError"
+        "415":
+          "description": "Imagen no compatible"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/CatalogError"
+        "503":
+          "description": "Dependencia no disponible"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/CatalogError"
+  "/api/v1/driver/assignment":
+    "get":
+      "operationId": "assignment"
+      "summary": "Asignación no cancelada del día del municipio; null si no existe. Solo chofer."
+      "security":
+        -
+          "Bearer": []
+      "responses":
+        "200":
+          "description": "Respuesta correcta"
+          "content":
+            "application/json":
+              "schema":
+                "allOf":
+                  -
+                    "$ref": "#/components/schemas/AdminService"
+                "nullable": true
+        "400":
+          "description": "Entrada inválida"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/CatalogError"
+        "401":
+          "description": "JWT ausente/inválido"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/CatalogError"
+        "403":
+          "description": "Rol/asignación no autorizada o perfil inactivo"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/CatalogError"
+        "404":
+          "description": "Recurso inexistente"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/CatalogError"
+        "409":
+          "description": "Estado incompatible"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/CatalogError"
+        "413":
+          "description": "Carga demasiado grande"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/CatalogError"
+        "415":
+          "description": "Imagen no compatible"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/CatalogError"
+        "503":
+          "description": "Dependencia no disponible"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/CatalogError"
+  "/api/v1/public/contact":
+    "get":
+      "operationId": "contact"
+      "summary": "Contacto público; campos null si no configurado"
+      "security": []
+      "responses":
+        "200":
+          "description": "Respuesta correcta"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Contact"
+        "400":
+          "description": "Entrada inválida"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/CatalogError"
+        "401":
+          "description": "JWT ausente/inválido"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/CatalogError"
+        "403":
+          "description": "Rol/asignación no autorizada o perfil inactivo"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/CatalogError"
+        "404":
+          "description": "Recurso inexistente"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/CatalogError"
+        "409":
+          "description": "Estado incompatible"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/CatalogError"
+        "413":
+          "description": "Carga demasiado grande"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/CatalogError"
+        "415":
+          "description": "Imagen no compatible"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/CatalogError"
+        "503":
+          "description": "Dependencia no disponible"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/CatalogError"
+  "/api/v1/contact":
+    "patch":
+      "operationId": "update_contact"
+      "summary": "Configurar contacto; administrador. null limpia campo."
+      "security":
+        -
+          "Bearer": []
+      "requestBody":
+        "required": true
+        "content":
+          "application/json":
+            "schema":
+              "$ref": "#/components/schemas/ContactPatch"
+      "responses":
+        "200":
+          "description": "Respuesta correcta"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Contact"
+        "400":
+          "description": "Entrada inválida"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/CatalogError"
+        "401":
+          "description": "JWT ausente/inválido"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/CatalogError"
+        "403":
+          "description": "Rol/asignación no autorizada o perfil inactivo"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/CatalogError"
+        "404":
+          "description": "Recurso inexistente"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/CatalogError"
+        "409":
+          "description": "Estado incompatible"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/CatalogError"
+        "413":
+          "description": "Carga demasiado grande"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/CatalogError"
+        "415":
+          "description": "Imagen no compatible"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/CatalogError"
+        "503":
+          "description": "Dependencia no disponible"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/CatalogError"
+  "/api/v1/notices":
+    "post":
+      "operationId": "create_notice"
+      "summary": "Publicar aviso por ruta; administrador"
+      "security":
+        -
+          "Bearer": []
+      "requestBody":
+        "required": true
+        "content":
+          "application/json":
+            "schema":
+              "$ref": "#/components/schemas/NoticeCreate"
+      "responses":
+        "201":
+          "description": "Respuesta correcta"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Notice"
+        "400":
+          "description": "Entrada inválida"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/CatalogError"
+        "401":
+          "description": "JWT ausente/inválido"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/CatalogError"
+        "403":
+          "description": "Rol/asignación no autorizada o perfil inactivo"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/CatalogError"
+        "404":
+          "description": "Recurso inexistente"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/CatalogError"
+        "409":
+          "description": "Estado incompatible"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/CatalogError"
+        "413":
+          "description": "Carga demasiado grande"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/CatalogError"
+        "415":
+          "description": "Imagen no compatible"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/CatalogError"
+        "503":
+          "description": "Dependencia no disponible"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/CatalogError"
+  "/api/v1/public/notices":
+    "get":
+      "operationId": "notices"
+      "summary": "Últimos 100 avisos públicos"
+      "security": []
+      "responses":
+        "200":
+          "description": "Respuesta correcta"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "properties":
+                  "items":
+                    "type": "array"
+                    "items":
+                      "$ref": "#/components/schemas/Notice"
+                "required":
+                  - "items"
+        "400":
+          "description": "Entrada inválida"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/CatalogError"
+        "401":
+          "description": "JWT ausente/inválido"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/CatalogError"
+        "403":
+          "description": "Rol/asignación no autorizada o perfil inactivo"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/CatalogError"
+        "404":
+          "description": "Recurso inexistente"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/CatalogError"
+        "409":
+          "description": "Estado incompatible"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/CatalogError"
+        "413":
+          "description": "Carga demasiado grande"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/CatalogError"
+        "415":
+          "description": "Imagen no compatible"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/CatalogError"
+        "503":
+          "description": "Dependencia no disponible"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/CatalogError"
+      "parameters":
+        -
+          "name": "route_id"
+          "in": "query"
+          "schema":
+            "type": "string"
+            "format": "uuid"
+  "/api/v1/services/{id}/start":
+    "post":
+      "operationId": "start_service"
+      "summary": "Iniciar programado; chofer asignado. Acción ya aplicada es idempotente; otras transiciones 409."
+      "security":
+        -
+          "Bearer": []
+      "parameters":
+        -
+          "name": "id"
+          "in": "path"
+          "required": true
+          "schema":
+            "type": "string"
+            "format": "uuid"
+      "requestBody":
+        "required": true
+        "content":
+          "application/json":
+            "schema":
+              "$ref": "#/components/schemas/EmptyInput"
+      "responses":
+        "200":
+          "description": "Respuesta correcta"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/AdminService"
+        "400":
+          "description": "Entrada inválida"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/CatalogError"
+        "401":
+          "description": "JWT ausente/inválido"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/CatalogError"
+        "403":
+          "description": "Rol/asignación no autorizada o perfil inactivo"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/CatalogError"
+        "404":
+          "description": "Recurso inexistente"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/CatalogError"
+        "409":
+          "description": "Estado incompatible"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/CatalogError"
+        "413":
+          "description": "Carga demasiado grande"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/CatalogError"
+        "415":
+          "description": "Imagen no compatible"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/CatalogError"
+        "503":
+          "description": "Dependencia no disponible"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/CatalogError"
+  "/api/v1/services/{id}/pause":
+    "post":
+      "operationId": "pause_service"
+      "summary": "Pausar activo con motivo; chofer asignado o admin. Acción ya aplicada es idempotente; otras transiciones 409."
+      "security":
+        -
+          "Bearer": []
+      "parameters":
+        -
+          "name": "id"
+          "in": "path"
+          "required": true
+          "schema":
+            "type": "string"
+            "format": "uuid"
+      "requestBody":
+        "required": true
+        "content":
+          "application/json":
+            "schema":
+              "$ref": "#/components/schemas/PauseInput"
+      "responses":
+        "200":
+          "description": "Respuesta correcta"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/AdminService"
+        "400":
+          "description": "Entrada inválida"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/CatalogError"
+        "401":
+          "description": "JWT ausente/inválido"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/CatalogError"
+        "403":
+          "description": "Rol/asignación no autorizada o perfil inactivo"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/CatalogError"
+        "404":
+          "description": "Recurso inexistente"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/CatalogError"
+        "409":
+          "description": "Estado incompatible"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/CatalogError"
+        "413":
+          "description": "Carga demasiado grande"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/CatalogError"
+        "415":
+          "description": "Imagen no compatible"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/CatalogError"
+        "503":
+          "description": "Dependencia no disponible"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/CatalogError"
+  "/api/v1/services/{id}/resume":
+    "post":
+      "operationId": "resume_service"
+      "summary": "Reanudar pausado; chofer asignado o admin. Acción ya aplicada es idempotente; otras transiciones 409."
+      "security":
+        -
+          "Bearer": []
+      "parameters":
+        -
+          "name": "id"
+          "in": "path"
+          "required": true
+          "schema":
+            "type": "string"
+            "format": "uuid"
+      "requestBody":
+        "required": true
+        "content":
+          "application/json":
+            "schema":
+              "$ref": "#/components/schemas/EmptyInput"
+      "responses":
+        "200":
+          "description": "Respuesta correcta"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/AdminService"
+        "400":
+          "description": "Entrada inválida"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/CatalogError"
+        "401":
+          "description": "JWT ausente/inválido"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/CatalogError"
+        "403":
+          "description": "Rol/asignación no autorizada o perfil inactivo"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/CatalogError"
+        "404":
+          "description": "Recurso inexistente"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/CatalogError"
+        "409":
+          "description": "Estado incompatible"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/CatalogError"
+        "413":
+          "description": "Carga demasiado grande"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/CatalogError"
+        "415":
+          "description": "Imagen no compatible"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/CatalogError"
+        "503":
+          "description": "Dependencia no disponible"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/CatalogError"
+  "/api/v1/services/{id}/complete":
+    "post":
+      "operationId": "complete_service"
+      "summary": "Finalizar activo/pausado; chofer asignado. Acción ya aplicada es idempotente; otras transiciones 409."
+      "security":
+        -
+          "Bearer": []
+      "parameters":
+        -
+          "name": "id"
+          "in": "path"
+          "required": true
+          "schema":
+            "type": "string"
+            "format": "uuid"
+      "requestBody":
+        "required": true
+        "content":
+          "application/json":
+            "schema":
+              "$ref": "#/components/schemas/EmptyInput"
+      "responses":
+        "200":
+          "description": "Respuesta correcta"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/AdminService"
+        "400":
+          "description": "Entrada inválida"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/CatalogError"
+        "401":
+          "description": "JWT ausente/inválido"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/CatalogError"
+        "403":
+          "description": "Rol/asignación no autorizada o perfil inactivo"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/CatalogError"
+        "404":
+          "description": "Recurso inexistente"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/CatalogError"
+        "409":
+          "description": "Estado incompatible"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/CatalogError"
+        "413":
+          "description": "Carga demasiado grande"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/CatalogError"
+        "415":
+          "description": "Imagen no compatible"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/CatalogError"
+        "503":
+          "description": "Dependencia no disponible"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/CatalogError"
+  "/api/v1/services/{id}/position":
+    "put":
+      "operationId": "position"
+      "summary": "Guardar última posición del chofer asignado activo. Sin historial."
+      "security":
+        -
+          "Bearer": []
+      "parameters":
+        -
+          "name": "id"
+          "in": "path"
+          "required": true
+          "schema":
+            "type": "string"
+            "format": "uuid"
+      "requestBody":
+        "required": true
+        "content":
+          "application/json":
+            "schema":
+              "$ref": "#/components/schemas/PositionInput"
+      "responses":
+        "200":
+          "description": "Respuesta correcta"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Position"
+        "400":
+          "description": "Entrada inválida"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/CatalogError"
+        "401":
+          "description": "JWT ausente/inválido"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/CatalogError"
+        "403":
+          "description": "Rol/asignación no autorizada o perfil inactivo"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/CatalogError"
+        "404":
+          "description": "Recurso inexistente"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/CatalogError"
+        "409":
+          "description": "Estado incompatible"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/CatalogError"
+        "413":
+          "description": "Carga demasiado grande"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/CatalogError"
+        "415":
+          "description": "Imagen no compatible"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/CatalogError"
+        "503":
+          "description": "Dependencia no disponible"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/CatalogError"
+  "/api/v1/services/{id}/points/{point_id}":
+    "patch":
+      "operationId": "point"
+      "summary": "Atender/omitir punto propio durante recorrido activo. skipped requiere reason."
+      "security":
+        -
+          "Bearer": []
+      "parameters":
+        -
+          "name": "id"
+          "in": "path"
+          "required": true
+          "schema":
+            "type": "string"
+            "format": "uuid"
+        -
+          "name": "point_id"
+          "in": "path"
+          "required": true
+          "schema":
+            "type": "string"
+            "format": "uuid"
+      "requestBody":
+        "required": true
+        "content":
+          "application/json":
+            "schema":
+              "$ref": "#/components/schemas/PointPatch"
+      "responses":
+        "200":
+          "description": "Respuesta correcta"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/AdminService"
+        "400":
+          "description": "Entrada inválida"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/CatalogError"
+        "401":
+          "description": "JWT ausente/inválido"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/CatalogError"
+        "403":
+          "description": "Rol/asignación no autorizada o perfil inactivo"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/CatalogError"
+        "404":
+          "description": "Recurso inexistente"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/CatalogError"
+        "409":
+          "description": "Estado incompatible"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/CatalogError"
+        "413":
+          "description": "Carga demasiado grande"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/CatalogError"
+        "415":
+          "description": "Imagen no compatible"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/CatalogError"
+        "503":
+          "description": "Dependencia no disponible"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/CatalogError"
+  "/api/v1/services/{id}/messages":
+    "get":
+      "operationId": "messages"
+      "summary": "Últimos 100 mensajes cronológicos; admin o chofer asignado, también cerrado"
+      "security":
+        -
+          "Bearer": []
+      "parameters":
+        -
+          "name": "id"
+          "in": "path"
+          "required": true
+          "schema":
+            "type": "string"
+            "format": "uuid"
+      "responses":
+        "200":
+          "description": "Respuesta correcta"
+          "content":
+            "application/json":
+              "schema":
+                "type": "object"
+                "properties":
+                  "items":
+                    "type": "array"
+                    "items":
+                      "$ref": "#/components/schemas/Message"
+                "required":
+                  - "items"
+        "400":
+          "description": "Entrada inválida"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/CatalogError"
+        "401":
+          "description": "JWT ausente/inválido"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/CatalogError"
+        "403":
+          "description": "Rol/asignación no autorizada o perfil inactivo"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/CatalogError"
+        "404":
+          "description": "Recurso inexistente"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/CatalogError"
+        "409":
+          "description": "Estado incompatible"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/CatalogError"
+        "413":
+          "description": "Carga demasiado grande"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/CatalogError"
+        "415":
+          "description": "Imagen no compatible"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/CatalogError"
+        "503":
+          "description": "Dependencia no disponible"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/CatalogError"
+    "post":
+      "operationId": "send_message"
+      "summary": "Texto y/o imagen; participantes. Cerrado devuelve 409."
+      "security":
+        -
+          "Bearer": []
+      "parameters":
+        -
+          "name": "id"
+          "in": "path"
+          "required": true
+          "schema":
+            "type": "string"
+            "format": "uuid"
+      "requestBody":
+        "required": true
+        "content":
+          "multipart/form-data":
+            "schema":
+              "$ref": "#/components/schemas/MessageCreate"
+      "responses":
+        "201":
+          "description": "Respuesta correcta"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Message"
+        "400":
+          "description": "Entrada inválida"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/CatalogError"
+        "401":
+          "description": "JWT ausente/inválido"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/CatalogError"
+        "403":
+          "description": "Rol/asignación no autorizada o perfil inactivo"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/CatalogError"
+        "404":
+          "description": "Recurso inexistente"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/CatalogError"
+        "409":
+          "description": "Estado incompatible"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/CatalogError"
+        "413":
+          "description": "Carga demasiado grande"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/CatalogError"
+        "415":
+          "description": "Imagen no compatible"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/CatalogError"
+        "503":
+          "description": "Dependencia no disponible"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/CatalogError"
+  "/api/v1/images/{id}":
+    "get":
+      "operationId": "image"
+      "summary": "Imagen privada, id del mensaje; admin o chofer asignado"
+      "security":
+        -
+          "Bearer": []
+      "parameters":
+        -
+          "name": "id"
+          "in": "path"
+          "required": true
+          "schema":
+            "type": "string"
+            "format": "uuid"
+      "responses":
+        "200":
+          "description": "Bytes protegidos; no-store y nosniff."
+          "content":
+            "image/png":
+              "schema":
+                "type": "string"
+                "format": "binary"
+            "image/jpeg":
+              "schema":
+                "type": "string"
+                "format": "binary"
+        "400":
+          "description": "Entrada inválida"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/CatalogError"
+        "401":
+          "description": "JWT ausente/inválido"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/CatalogError"
+        "403":
+          "description": "Rol/asignación no autorizada o perfil inactivo"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/CatalogError"
+        "404":
+          "description": "Recurso inexistente"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/CatalogError"
+        "409":
+          "description": "Estado incompatible"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/CatalogError"
+        "413":
+          "description": "Carga demasiado grande"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/CatalogError"
+        "415":
+          "description": "Imagen no compatible"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/CatalogError"
+        "503":
+          "description": "Dependencia no disponible"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/CatalogError"
+"components":
   "responses":
     "Catalog400":
       "description": "Entrada inválida"
@@ -552,7 +1868,12 @@ components:
       "scheme": "bearer"
       "bearerFormat": "JWT"
       "description": "Token Keycloak verificado; requiere rol administrador."
-  schemas:
+    "Bearer":
+      "type": "http"
+      "scheme": "bearer"
+      "bearerFormat": "JWT"
+      "description": "Keycloak realm truck, aud truck-api. Servidor comprueba rol y propiedad de servicio."
+  "schemas":
     "CatalogError":
       "type": "object"
       "properties":
@@ -830,6 +2151,23 @@ components:
           "required":
             - "status"
           "additionalProperties": false
+        -
+          "type": "object"
+          "properties":
+            "remaining_path":
+              "type": "array"
+              "minItems": 2
+              "maxItems": 2000
+              "description": "Pares ordenados [longitud, latitud], sin vértices consecutivos idénticos."
+              "items":
+                "type": "array"
+                "minItems": 2
+                "maxItems": 2
+                "items":
+                  "type": "number"
+          "required":
+            - "remaining_path"
+          "additionalProperties": false
     "AdminService":
       "type": "object"
       "properties":
@@ -930,6 +2268,10 @@ components:
             - "recorded_at"
             - "progress"
           "nullable": true
+        "route_name":
+          "type": "string"
+        "truck_label":
+          "type": "string"
       "required":
         - "id"
         - "route_id"
@@ -941,139 +2283,478 @@ components:
         - "path"
         - "points"
         - "position"
-    Error:
-      type: object
-      required: [error]
-      properties:
-        error:
-          type: object
-          required: [code, message]
-          properties:
-            code:
-              type: string
-              enum: [validation_error, not_found, dependency_unavailable]
-            message:
-              type: string
-    ServiceStatus:
-      type: string
-      enum: [active, paused]
-    PublicServiceSummary:
-      type: object
-      required: [id, status, truck_label]
-      properties:
-        id:
-          type: string
-          format: uuid
-        status:
-          $ref: '#/components/schemas/ServiceStatus'
-        truck_label:
-          type: string
-    PublicRouteList:
-      type: object
-      required: [items]
-      properties:
-        items:
-          type: array
-          items:
-            type: object
-            required: [id, name, distance_m, service]
-            properties:
-              id:
-                type: string
-                format: uuid
-              name:
-                type: string
-              distance_m:
-                type: number
-                nullable: true
-                description: Metros al trazado; null sin coordenadas.
-              service:
-                $ref: '#/components/schemas/PublicServiceSummary'
-    PublicRouteDetail:
-      type: object
-      required: [id, name, path, points, service]
-      properties:
-        id:
-          type: string
-          format: uuid
-        name:
-          type: string
-        path:
-          type: array
-          minItems: 2
-          description: Trazado ordenado como pares [longitude, latitude].
-          items:
-            type: array
-            minItems: 2
-            maxItems: 2
-            items:
-              type: number
-        points:
-          type: array
-          description: Puntos de recolección ordenados por sequence.
-          items:
-            type: object
-            required: [id, name, latitude, longitude, sequence, status]
-            properties:
-              id:
-                type: string
-                format: uuid
-              name:
-                type: string
-              latitude:
-                type: number
-              longitude:
-                type: number
-              sequence:
-                type: integer
-                minimum: 1
-              status:
-                type: string
-                enum: [pending, attended, skipped]
-        service:
-          type: object
-          required: [id, status, truck_label, revision, position, stale, eta_by_point]
-          properties:
-            id:
-              type: string
-              format: uuid
-            status:
-              $ref: '#/components/schemas/ServiceStatus'
-            truck_label:
-              type: string
-            revision:
-              type: integer
-            position:
-              type: object
-              nullable: true
-              description: Null si el camión no ha enviado ubicación.
-              required: [latitude, longitude, recorded_at, progress]
-              properties:
-                latitude:
-                  type: number
-                longitude:
-                  type: number
-                recorded_at:
-                  type: string
-                  format: date-time
-                progress:
-                  type: number
-                  minimum: 0
-                  maximum: 1
-                  description: Fracción del trazado recorrida (gris hasta aquí).
-            stale:
-              type: boolean
-              description: Posición con más de 120 s o ausente.
-            eta_by_point:
-              type: array
-              items:
-                type: object
-                required: [point_id, eta_minutes]
-                properties:
-                  point_id:
-                    type: string
-                    format: uuid
-                  eta_minutes:
-                    type: integer
-                    nullable: true
-                    description: Null en pausa, sin posición, datos antiguos o punto no pendiente.
+    "Error":
+      "type": "object"
+      "required":
+        - "error"
+      "properties":
+        "error":
+          "type": "object"
+          "required":
+            - "code"
+            - "message"
+          "properties":
+            "code":
+              "type": "string"
+              "enum":
+                - "validation_error"
+                - "not_found"
+                - "dependency_unavailable"
+            "message":
+              "type": "string"
+    "ServiceStatus":
+      "type": "string"
+      "enum":
+        - "active"
+        - "paused"
+    "PublicServiceSummary":
+      "type": "object"
+      "required":
+        - "id"
+        - "status"
+        - "truck_label"
+      "properties":
+        "id":
+          "type": "string"
+          "format": "uuid"
+        "status":
+          "$ref": "#/components/schemas/ServiceStatus"
+        "truck_label":
+          "type": "string"
+    "PublicRouteList":
+      "type": "object"
+      "required":
+        - "items"
+      "properties":
+        "items":
+          "type": "array"
+          "items":
+            "type": "object"
+            "required":
+              - "id"
+              - "name"
+              - "distance_m"
+              - "service"
+            "properties":
+              "id":
+                "type": "string"
+                "format": "uuid"
+              "name":
+                "type": "string"
+              "distance_m":
+                "type": "number"
+                "nullable": true
+                "description": "Metros al trazado; null sin coordenadas."
+              "service":
+                "$ref": "#/components/schemas/PublicServiceSummary"
+    "PublicRouteDetail":
+      "type": "object"
+      "required":
+        - "id"
+        - "name"
+        - "path"
+        - "points"
+        - "service"
+      "properties":
+        "id":
+          "type": "string"
+          "format": "uuid"
+        "name":
+          "type": "string"
+        "path":
+          "type": "array"
+          "minItems": 2
+          "description": "Trazado ordenado como pares [longitude, latitude]."
+          "items":
+            "type": "array"
+            "minItems": 2
+            "maxItems": 2
+            "items":
+              "type": "number"
+        "points":
+          "type": "array"
+          "description": "Puntos de recolección ordenados por sequence."
+          "items":
+            "type": "object"
+            "required":
+              - "id"
+              - "name"
+              - "latitude"
+              - "longitude"
+              - "sequence"
+              - "status"
+            "properties":
+              "id":
+                "type": "string"
+                "format": "uuid"
+              "name":
+                "type": "string"
+              "latitude":
+                "type": "number"
+              "longitude":
+                "type": "number"
+              "sequence":
+                "type": "integer"
+                "minimum": 1
+              "status":
+                "type": "string"
+                "enum":
+                  - "pending"
+                  - "attended"
+                  - "skipped"
+        "service":
+          "type": "object"
+          "required":
+            - "id"
+            - "status"
+            - "truck_label"
+            - "revision"
+            - "position"
+            - "stale"
+            - "eta_by_point"
+          "properties":
+            "id":
+              "type": "string"
+              "format": "uuid"
+            "status":
+              "$ref": "#/components/schemas/ServiceStatus"
+            "truck_label":
+              "type": "string"
+            "revision":
+              "type": "integer"
+            "position":
+              "type": "object"
+              "nullable": true
+              "description": "Null si el camión no ha enviado ubicación."
+              "required":
+                - "latitude"
+                - "longitude"
+                - "recorded_at"
+                - "progress"
+              "properties":
+                "latitude":
+                  "type": "number"
+                "longitude":
+                  "type": "number"
+                "recorded_at":
+                  "type": "string"
+                  "format": "date-time"
+                "progress":
+                  "type": "number"
+                  "minimum": 0
+                  "maximum": 1
+                  "description": "Fracción del trazado recorrida (gris hasta aquí)."
+            "stale":
+              "type": "boolean"
+              "description": "Posición con más de 120 s o ausente."
+            "eta_by_point":
+              "type": "array"
+              "items":
+                "type": "object"
+                "required":
+                  - "point_id"
+                  - "eta_minutes"
+                "properties":
+                  "point_id":
+                    "type": "string"
+                    "format": "uuid"
+                  "eta_minutes":
+                    "type": "integer"
+                    "nullable": true
+                    "description": "Null en pausa, sin posición, datos antiguos o punto no pendiente."
+    "Me":
+      "type": "object"
+      "properties":
+        "id":
+          "type": "string"
+        "name":
+          "type": "string"
+        "role":
+          "type": "string"
+          "enum":
+            - "administrador"
+            - "chofer"
+        "driver_id":
+          "type": "string"
+          "format": "uuid"
+          "nullable": true
+      "required":
+        - "id"
+        - "name"
+        - "role"
+        - "driver_id"
+    "Driver":
+      "type": "object"
+      "properties":
+        "id":
+          "type": "string"
+          "format": "uuid"
+        "keycloak_id":
+          "type": "string"
+        "name":
+          "type": "string"
+          "minLength": 1
+          "maxLength": 100
+        "phone":
+          "type": "string"
+          "minLength": 1
+          "maxLength": 30
+        "active":
+          "type": "boolean"
+      "required":
+        - "id"
+        - "keycloak_id"
+        - "name"
+        - "phone"
+        - "active"
+    "DriverCreate":
+      "type": "object"
+      "properties":
+        "username":
+          "type": "string"
+          "minLength": 3
+          "maxLength": 50
+          "pattern": "^[a-zA-Z0-9._-]+$"
+        "name":
+          "type": "string"
+          "minLength": 1
+          "maxLength": 100
+        "phone":
+          "type": "string"
+          "minLength": 1
+          "maxLength": 30
+      "required":
+        - "username"
+        - "name"
+        - "phone"
+      "additionalProperties": false
+    "DriverPatch":
+      "type": "object"
+      "properties":
+        "name":
+          "type": "string"
+          "minLength": 1
+          "maxLength": 100
+        "phone":
+          "type": "string"
+          "minLength": 1
+          "maxLength": 30
+        "active":
+          "type": "boolean"
+      "required": []
+      "additionalProperties": false
+      "minProperties": 1
+    "DriverCreated":
+      "type": "object"
+      "properties":
+        "driver":
+          "$ref": "#/components/schemas/Driver"
+        "temporary_password":
+          "type": "string"
+          "description": "Credencial temporal mostrada una vez; Keycloak obliga cambio al entrar. No almacenar."
+      "required":
+        - "driver"
+        - "temporary_password"
+    "Contact":
+      "type": "object"
+      "properties":
+        "name":
+          "type": "string"
+          "minLength": 1
+          "maxLength": 100
+          "nullable": true
+        "email":
+          "type": "string"
+          "format": "email"
+          "minLength": 1
+          "maxLength": 254
+          "nullable": true
+        "phone":
+          "type": "string"
+          "minLength": 1
+          "maxLength": 30
+          "nullable": true
+        "whatsapp":
+          "type": "string"
+          "minLength": 1
+          "maxLength": 30
+          "nullable": true
+      "required":
+        - "name"
+        - "email"
+        - "phone"
+        - "whatsapp"
+    "ContactPatch":
+      "type": "object"
+      "properties":
+        "name":
+          "type": "string"
+          "minLength": 1
+          "maxLength": 100
+          "nullable": true
+        "email":
+          "type": "string"
+          "format": "email"
+          "minLength": 1
+          "maxLength": 254
+          "nullable": true
+        "phone":
+          "type": "string"
+          "minLength": 1
+          "maxLength": 30
+          "nullable": true
+        "whatsapp":
+          "type": "string"
+          "minLength": 1
+          "maxLength": 30
+          "nullable": true
+      "required": []
+      "additionalProperties": false
+      "minProperties": 1
+    "Notice":
+      "type": "object"
+      "properties":
+        "id":
+          "type": "string"
+          "format": "uuid"
+        "route_id":
+          "type": "string"
+          "format": "uuid"
+        "message":
+          "type": "string"
+          "minLength": 1
+          "maxLength": 500
+        "created_at":
+          "type": "string"
+          "format": "date-time"
+      "required":
+        - "id"
+        - "route_id"
+        - "message"
+        - "created_at"
+    "NoticeCreate":
+      "type": "object"
+      "properties":
+        "route_id":
+          "type": "string"
+          "format": "uuid"
+        "message":
+          "type": "string"
+          "minLength": 1
+          "maxLength": 500
+      "required":
+        - "route_id"
+        - "message"
+      "additionalProperties": false
+    "Message":
+      "type": "object"
+      "properties":
+        "id":
+          "type": "string"
+          "format": "uuid"
+        "service_id":
+          "type": "string"
+          "format": "uuid"
+        "sender_id":
+          "type": "string"
+        "text":
+          "type": "string"
+          "minLength": 1
+          "maxLength": 2000
+          "nullable": true
+        "image_id":
+          "type": "string"
+          "format": "uuid"
+          "nullable": true
+        "created_at":
+          "type": "string"
+          "format": "date-time"
+      "required":
+        - "id"
+        - "service_id"
+        - "sender_id"
+        - "text"
+        - "image_id"
+        - "created_at"
+    "MessageCreate":
+      "type": "object"
+      "properties":
+        "text":
+          "type": "string"
+          "minLength": 1
+          "maxLength": 2000
+        "image":
+          "type": "string"
+          "format": "binary"
+          "description": "PNG/JPEG decodificable, máximo 5 MB/36 megapíxeles. Total hasta 5 MB+64 KB."
+      "required": []
+      "additionalProperties": false
+      "minProperties": 1
+    "PositionInput":
+      "type": "object"
+      "properties":
+        "latitude":
+          "type": "number"
+          "minimum": -90
+          "maximum": 90
+        "longitude":
+          "type": "number"
+          "minimum": -180
+          "maximum": 180
+        "recorded_at":
+          "type": "string"
+          "format": "date-time"
+      "required":
+        - "latitude"
+        - "longitude"
+        - "recorded_at"
+      "additionalProperties": false
+    "Position":
+      "type": "object"
+      "properties":
+        "latitude":
+          "type": "number"
+        "longitude":
+          "type": "number"
+        "recorded_at":
+          "type": "string"
+          "format": "date-time"
+        "progress":
+          "type": "number"
+          "minimum": 0
+          "maximum": 1
+      "required":
+        - "latitude"
+        - "longitude"
+        - "recorded_at"
+        - "progress"
+    "PointPatch":
+      "type": "object"
+      "properties":
+        "status":
+          "type": "string"
+          "enum":
+            - "attended"
+            - "skipped"
+        "reason":
+          "type": "string"
+          "minLength": 1
+          "maxLength": 300
+      "required":
+        - "status"
+      "additionalProperties": false
+    "PauseInput":
+      "type": "object"
+      "properties":
+        "reason":
+          "type": "string"
+          "minLength": 1
+          "maxLength": 300
+      "required":
+        - "reason"
+      "additionalProperties": false
+    "EmptyInput":
+      "type": "object"
+      "properties": {}
+      "required": []
+      "additionalProperties": false

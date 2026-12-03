@@ -5,6 +5,8 @@ import '../contact/demo_contact.dart';
 import '../contact/municipality_contact.dart';
 import '../notices/demo_notices.dart';
 import '../notices/notice.dart';
+import '../notices/proximity_alert.dart';
+
 import '../notices/notices_screen.dart';
 import 'citizen_location.dart';
 import 'citizen_map_controller.dart';
@@ -13,6 +15,8 @@ import 'demo_public_routes.dart';
 import 'map_view_data.dart';
 import 'public_route_models.dart';
 import 'public_routes_api.dart';
+
+final _sessionAlerts = ProximityAlertTracker();
 
 /// Avisos públicos, opcionalmente de una ruta (`?route_id=`).
 typedef RouteNoticesLoader = Future<List<Notice>> Function({String? routeId});
@@ -74,6 +78,31 @@ class _CitizenMapScreenState extends State<CitizenMapScreen> {
   PublicRoutesApi? _api;
   CitizenLocation? _location;
   bool _locating = false;
+  String? _alertPoint;
+  void _checkAlert() {
+    final detail = _controller.detail;
+    if (!mounted || _covered || detail == null || _alertPoint == null) return;
+    for (final p in detail.points) {
+      if (p.id != _alertPoint) continue;
+      final eta = _controller.etaMinutesFor(p.id);
+      if (_sessionAlerts.shouldAlert(
+        serviceId: detail.service.id,
+        pointId: p.id,
+        etaMinutes: eta,
+      )) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted && !_covered) {
+            showProximityAlert(context, pointName: p.name, minutes: eta!);
+          }
+        });
+      }
+    }
+  }
+
+  void _selectAlert(String point) {
+    setState(() => _alertPoint = point);
+    _checkAlert();
+  }
 
   /// Avisos o contacto están encima: el mapa no consulta.
   bool _covered = false;
@@ -97,6 +126,7 @@ class _CitizenMapScreenState extends State<CitizenMapScreen> {
         loadDetail: api.loadDetail,
       );
     }
+    _controller.addListener(_checkAlert);
     _lifecycle = AppLifecycleListener(
       onShow: () {
         if (!_covered) _controller.startPolling();
@@ -171,6 +201,7 @@ class _CitizenMapScreenState extends State<CitizenMapScreen> {
 
   @override
   void dispose() {
+    _controller.removeListener(_checkAlert);
     _lifecycle.dispose();
     _controller.stopPolling();
     if (_ownsController) _controller.dispose();
@@ -225,6 +256,8 @@ class _CitizenMapScreenState extends State<CitizenMapScreen> {
                         ? _RouteDetailView(
                             controller: _controller,
                             loadTiles: widget.loadTiles,
+                            selectedPoint: _alertPoint,
+                            onSelectPoint: _selectAlert,
                           )
                         : _RouteListView(
                             controller: _controller,
@@ -484,7 +517,14 @@ class _RouteListView extends StatelessWidget {
 }
 
 class _RouteDetailView extends StatelessWidget {
-  const _RouteDetailView({required this.controller, required this.loadTiles});
+  const _RouteDetailView({
+    required this.controller,
+    required this.loadTiles,
+    required this.selectedPoint,
+    required this.onSelectPoint,
+  });
+  final String? selectedPoint;
+  final ValueChanged<String> onSelectPoint;
 
   final CitizenMapController controller;
   final bool loadTiles;
@@ -543,6 +583,16 @@ class _RouteDetailView extends StatelessWidget {
               leading: CircleAvatar(child: Text('${point.sequence}')),
               title: Text(point.name),
               subtitle: Text(_pointText(point)),
+              onTap: () => onSelectPoint(point.id),
+              trailing: IconButton(
+                tooltip: 'Avisarme al acercarse (con la app abierta)',
+                onPressed: () => onSelectPoint(point.id),
+                icon: Icon(
+                  selectedPoint == point.id
+                      ? Icons.notifications_active
+                      : Icons.notifications_none,
+                ),
+              ),
             ),
         ],
       ),

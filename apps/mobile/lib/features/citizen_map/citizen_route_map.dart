@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import 'citizen_map_controller.dart';
 import 'map_view_data.dart';
@@ -97,15 +98,17 @@ class CitizenRouteMap extends StatelessWidget {
                   ),
               ],
             ),
-            const Align(
+            Align(
               alignment: Alignment.bottomRight,
               child: ColoredBox(
-                color: Color(0xDDFFFFFF),
-                child: Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                  child: Text(
-                    osmAttribution,
-                    style: TextStyle(fontSize: 11, color: Colors.black87),
+                color: const Color(0xDDFFFFFF),
+                child: TextButton(
+                  onPressed: () => launchUrl(
+                    Uri.parse('https://www.openstreetmap.org/copyright'),
+                  ),
+                  child: const Text(
+                    '© OpenStreetMap contributors',
+                    style: TextStyle(fontSize: 11),
                   ),
                 ),
               ),

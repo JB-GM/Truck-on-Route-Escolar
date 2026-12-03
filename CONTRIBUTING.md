@@ -21,6 +21,3 @@ Kanban sencillo: Pendiente → En desarrollo → En revisión → Terminado. Reu
 10 minutos al empezar y prueba conjunta al terminar cada día. Se recomienda
 proteger main con aprobación del propietario del código y CI obligatorio si el plan
 de GitHub lo permite. CODEOWNERS identifica a JB-GM; por sí solo no bloquea merges.
-
-Mientras el PR de esta base esté abierto, clonar su rama `chore/project-base`.
-Comenzar tareas después de revisar y fusionar la base; entonces todos parten de main.

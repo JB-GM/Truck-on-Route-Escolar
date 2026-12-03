@@ -130,4 +130,22 @@ void main() {
     );
     expect(RouteProgress.maxAdvanceFor(const Duration(seconds: -5)), 0);
   });
+  test('ruido GPS no salta a una calle paralela futura', () {
+    final route = RouteProgress([
+      [0.0, 0.0],
+      [.001, 0.0],
+      [.001, .001],
+      [0.0, .001],
+      [0.0, .00009],
+      [.001, .00009],
+    ]);
+    final result = route.update(
+      previousProgress: 0,
+      latitude: .00009,
+      longitude: .0003,
+      maxAdvanceMeters: RouteProgress.maxAdvanceFor(const Duration(minutes: 1)),
+    );
+    expect(result.progress, lessThan(.1));
+    expect(result.onRoute, true);
+  });
 }

@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:shelf/shelf.dart';
 
 import 'src/modules/catalog/catalog_controller.dart';
+import 'src/modules/communication/private_communication_controller.dart';
 import 'src/modules/communication/communication_controller.dart';
 import 'src/modules/identity/drivers_controller.dart';
 import 'src/modules/identity/identity_controller.dart';
@@ -11,14 +12,21 @@ import 'src/modules/public_routes/public_routes_controller.dart';
 
 Handler createHandler({
   required Future<bool> Function() checkDatabase,
+  Map<String, dynamic>? openApi,
   PublicRoutesController? publicRoutes,
   CommunicationController? communication,
   IdentityController? identity,
   CatalogController? catalog,
+  PrivateCommunicationController? privateCommunication,
   OperationsController? operations,
   DriversController? drivers,
 }) {
   return (Request request) async {
+    if (request.method == 'GET' &&
+        request.url.path == 'openapi.json' &&
+        openApi != null) {
+      return _json(200, openApi);
+    }
     if (request.method == 'GET' && request.url.path == 'health') {
       return _json(200, {'status': 'ok'});
     }
@@ -52,6 +60,8 @@ Handler createHandler({
     // Gestión de choferes por administración (tarea 2 · chofer A, issue #3).
     final driversResponse = await drivers?.handle(request);
     if (driversResponse != null) return driversResponse;
+    final privateResponse = await privateCommunication?.handle(request);
+    if (privateResponse != null) return privateResponse;
     final catalogResponse = await catalog?.handle(request);
     if (catalogResponse != null) return catalogResponse;
     return _json(404, {
@@ -60,7 +70,7 @@ Handler createHandler({
   };
 }
 
-Response _json(int status, Map<String, Object> body) => Response(
+Response _json(int status, Object body) => Response(
   status,
   body: jsonEncode(body),
   headers: {'content-type': 'application/json; charset=utf-8'},

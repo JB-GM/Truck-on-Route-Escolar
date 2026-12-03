@@ -43,4 +43,6 @@ historial GPS, registro ciudadano, navegación giro a giro ni publicación en ti
 7. API rechaza acceso privado anónimo y acceso de chofer a administración.
 8. Se entrega APK instalable, build web, API/DB ejecutables, README y PR por integrante.
 
-Actualmente solo existe la base técnica. Estos criterios todavía no están cumplidos.
+La integración implementa estos flujos. La evidencia y las comprobaciones manuales
+pendientes se registran en docs/VALIDACION_INTEGRACION.md; no confundir builds o
+GPS simulado con una prueba completa en teléfono real.

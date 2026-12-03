@@ -11,7 +11,7 @@ void main() {
   Widget app(AdminSession Function() create) => MaterialApp(
     home: AdminAuthGate(
       createSession: create,
-      builder: (context, identity, onSignOut) => AdminSessionFrame(
+      builder: (context, identity, onSignOut, _) => AdminSessionFrame(
         identity: identity,
         onSignOut: onSignOut,
         child: const Text('Panel protegido'),

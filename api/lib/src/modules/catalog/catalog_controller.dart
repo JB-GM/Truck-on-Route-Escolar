@@ -6,6 +6,7 @@ import 'package:shelf/shelf.dart';
 import '../../core/auth.dart';
 import '../../core/json_response.dart';
 import 'catalog_service.dart';
+import '../operations/service_rules.dart';
 import 'catalog_validation.dart';
 
 class CatalogController {
@@ -51,6 +52,8 @@ class CatalogController {
         return jsonResponse(request.method == 'POST' ? 201 : 200, result);
       } on CatalogError catch (error) {
         return errorResponse(error.status, error.code, error.message);
+      } on ServiceRuleException catch (e) {
+        return errorResponse(e.statusCode, e.code, e.message);
       } on FormatException {
         return errorResponse(400, 'validation_error', 'JSON inválido.');
       } on ServerException catch (error) {

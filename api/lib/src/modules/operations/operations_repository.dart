@@ -24,6 +24,8 @@ class OperationsRepository {
   static const _select = '''
 SELECT
   s.id::text AS id,
+  r.name AS route_name,
+  t.label AS truck_label,
   s.route_id::text AS route_id,
   s.truck_id::text AS truck_id,
   s.driver_id::text AS driver_id,
@@ -55,6 +57,8 @@ SELECT
     '[]'::jsonb
   ) AS points
 FROM services s
+JOIN routes r ON r.id=s.route_id
+JOIN trucks t ON t.id=s.truck_id
 LEFT JOIN current_positions cp ON cp.service_id = s.id
 ''';
 
@@ -186,6 +190,8 @@ ServiceRecord serviceFromRow(Map<String, dynamic> row) {
   return ServiceRecord(
     id: row['id'] as String,
     routeId: row['route_id'] as String,
+    routeName: row['route_name'] as String?,
+    truckLabel: row['truck_label'] as String?,
     truckId: row['truck_id'] as String,
     driverId: row['driver_id'] as String,
     serviceDate: row['service_date'] as String,
