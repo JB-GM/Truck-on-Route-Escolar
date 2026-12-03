@@ -115,4 +115,20 @@ void main() {
     apply();
     expect(original, copy);
   });
+
+  test('no repite el vértice de unión (021 lo rechaza)', () {
+    final result = applyDetour(
+      status: ServiceStatus.paused,
+      path: original,
+      progress: 0,
+      revision: 1,
+      remainingPath: [original.first, _at(200, 0), _at(200, 1000)],
+      pendingPoints: const [],
+      lastPosition: original.first,
+    );
+    expect(result.path, hasLength(3));
+    for (var i = 1; i < result.path.length; i++) {
+      expect(result.path[i], isNot(equals(result.path[i - 1])));
+    }
+  });
 }
