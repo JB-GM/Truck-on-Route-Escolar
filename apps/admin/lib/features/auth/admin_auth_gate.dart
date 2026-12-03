@@ -60,10 +60,12 @@ class _AdminAuthGateState extends State<AdminAuthGate> {
       builder: (context, _) => switch (session.status) {
         AdminSessionStatus.starting ||
         AdminSessionStatus.working => const AdminAccessScreen(busy: true),
-        AdminSessionStatus.authenticated => widget.builder(
-          context,
-          session.identity!,
-          session.signOut,
+        AdminSessionStatus.authenticated => AdminSessionScope(
+          session: session,
+          child: Builder(
+            builder: (context) =>
+                widget.builder(context, session.identity!, session.signOut),
+          ),
         ),
         AdminSessionStatus.denied => AdminAccessScreen(
           denied: true,
@@ -222,4 +224,18 @@ class AdminSessionFrame extends StatelessWidget {
       Expanded(child: child),
     ],
   );
+}
+
+class AdminSessionScope extends InheritedWidget {
+  const AdminSessionScope({
+    super.key,
+    required this.session,
+    required super.child,
+  });
+  final AdminSession session;
+  static AdminSession of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<AdminSessionScope>()!.session;
+  @override
+  bool updateShouldNotify(AdminSessionScope oldWidget) =>
+      oldWidget.session != session;
 }

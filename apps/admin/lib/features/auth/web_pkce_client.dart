@@ -178,8 +178,17 @@ class WebPkceClient extends ChangeNotifier {
     }
   });
 
-  Future<String?> accessToken() async =>
-      (await _credential?.getTokenResponse())?.accessToken;
+  Future<String?> accessToken() async {
+    try {
+      return (await _credential?.getTokenResponse())?.accessToken;
+    } on oidc.OpenIdException catch (e) {
+      if (e.code == 'invalid_grant' || e.code == 'invalid_token') {
+        clearLocalSession();
+        return null;
+      }
+      rethrow;
+    }
+  }
 
   Future<void> signOut() => _run(() async {
     final credential = _credential;
