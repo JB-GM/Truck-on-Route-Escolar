@@ -9,8 +9,11 @@ import 'package:truck_on_route_api/src/core/cors.dart';
 import 'package:truck_on_route_api/src/modules/communication/communication_controller.dart';
 import 'package:truck_on_route_api/src/modules/communication/communication_postgres_repository.dart';
 import 'package:truck_on_route_api/src/modules/communication/communication_service.dart';
+import 'package:truck_on_route_api/src/modules/identity/drivers_controller.dart';
 import 'package:truck_on_route_api/src/modules/identity/drivers_repository.dart';
+import 'package:truck_on_route_api/src/modules/identity/drivers_service.dart';
 import 'package:truck_on_route_api/src/modules/identity/identity_controller.dart';
+import 'package:truck_on_route_api/src/modules/identity/keycloak_admin_client.dart';
 import 'package:truck_on_route_api/src/modules/operations/operations_controller.dart';
 import 'package:truck_on_route_api/src/modules/operations/operations_repository.dart';
 import 'package:truck_on_route_api/src/modules/public_routes/public_routes_controller.dart';
@@ -41,6 +44,7 @@ Future<void> main() async {
   }
 
   final publicRoutesRepository = PublicRoutesRepository(withSession);
+  final identity = _identity(env, withSession);
   final handler = createHandler(
     checkDatabase: () => withSession((session) async {
       await session.execute('SELECT 1');
@@ -53,8 +57,9 @@ Future<void> main() async {
     communication: CommunicationController(
       CommunicationService(PostgresCommunicationRepository(withSession)),
     ),
-    identity: _identity(env, withSession),
+    identity: identity,
     operations: _operations(env, withSession),
+    drivers: _drivers(env, identity?.verifier, DriversRepository(withSession)),
   );
   final server = await io.serve(
     const Pipeline().addMiddleware(cors(env['WEB_ORIGIN'])).addHandler(handler),
@@ -104,6 +109,37 @@ OperationsController? _operations(
     repository: OperationsRepository(
       withSession,
       timeZone: env['MUNICIPALITY_TZ'] ?? 'America/Mexico_City',
+    ),
+  );
+}
+
+/// Gestión de choferes solo con el cliente de servicio configurado.
+///
+/// El secreto llega por KEYCLOAK_SERVICE_CLIENT_SECRET desde el .env local;
+/// nunca se escribe en logs ni se envía a Flutter.
+DriversController? _drivers(
+  Map<String, String> env,
+  TokenVerifier? verifier,
+  DriversStore store,
+) {
+  final secret = env['KEYCLOAK_SERVICE_CLIENT_SECRET'] ?? '';
+  if (verifier == null || secret.isEmpty) {
+    stdout.writeln(
+      'Cliente de servicio Keycloak sin configurar: /drivers off.',
+    );
+    return null;
+  }
+  return DriversController(
+    verifier: verifier,
+    service: DriversService(
+      store: store,
+      identity: KeycloakAdminClient(
+        baseUrl: Uri.parse(env['KEYCLOAK_ADMIN_URL'] ?? 'http://keycloak:8080'),
+        realm: env['KEYCLOAK_REALM'] ?? 'truck',
+        clientId: env['KEYCLOAK_SERVICE_CLIENT_ID'] ?? 'truck-api-service',
+        clientSecret: secret,
+      ),
+      log: stderr.writeln,
     ),
   );
 }

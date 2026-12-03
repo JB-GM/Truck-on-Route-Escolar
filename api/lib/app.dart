@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:shelf/shelf.dart';
 
 import 'src/modules/communication/communication_controller.dart';
+import 'src/modules/identity/drivers_controller.dart';
 import 'src/modules/identity/identity_controller.dart';
 import 'src/modules/operations/operations_controller.dart';
 import 'src/modules/public_routes/public_routes_controller.dart';
@@ -13,6 +14,7 @@ Handler createHandler({
   CommunicationController? communication,
   IdentityController? identity,
   OperationsController? operations,
+  DriversController? drivers,
 }) {
   return (Request request) async {
     if (request.method == 'GET' && request.url.path == 'health') {
@@ -45,6 +47,9 @@ Handler createHandler({
     // Recorridos del chofer con JWT (tarea 3 · chofer B, issue #4).
     final operationsResponse = await operations?.handle(request);
     if (operationsResponse != null) return operationsResponse;
+    // Gestión de choferes por administración (tarea 2 · chofer A, issue #3).
+    final driversResponse = await drivers?.handle(request);
+    if (driversResponse != null) return driversResponse;
     return _json(404, {
       'error': {'code': 'not_found', 'message': 'Recurso no disponible'},
     });
