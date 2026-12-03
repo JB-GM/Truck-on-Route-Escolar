@@ -98,3 +98,9 @@ Avisos: inicio, pausa, reanudación, cancelación y cambios de ruta. Primera ent
 lista de avisos y aviso local mientras se utiliza la app. Push con la app cerrada
 se evaluará después; no afirmar que está implementado. Chat privado admin/chofer
 con texto e imágenes JPEG/PNG de hasta 5 MB; validar tipo/tamaño y proteger lectura.
+
+## Preparación SDK para integración
+
+Los paquetes acordados quedan instalados en sus apps correspondientes con locks
+actualizados sobre main. Los clientes features/auth son base técnica, sin UI
+conectada; usar docs/ISSUE_3_CONTINUIDAD.md para continuar. La API conserva JWT.

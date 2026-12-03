@@ -43,6 +43,8 @@ jobs:
       - run: flutter test
       - if: matrix.app == 'admin'
         run: flutter build web
+      - if: matrix.app == 'admin'
+        run: flutter build web --target tool/auth_sdk_probe.dart --output build/auth-sdk-probe
       - if: matrix.app == 'mobile'
         run: flutter build apk --debug
       - if: matrix.app == 'mobile'
