@@ -157,3 +157,41 @@ cubren creación y validación desde dashboard a 1440/390 px, puntos, filtros,
 conservación al navegar y cancelación; la edición conserva IDs y confirma
 la desactivación. Sin descargas de teselas en las pruebas. Revisión visual en
 navegador, teselas reales y conexión API/persistencia pendientes.
+
+## Entrega 1e · Programación en memoria
+
+Continuación autorizada tras Camiones/Rutas. Solo DEMO_ADMIN, sin contrato nuevo,
+API, SQL, paquetes ni modificación de identidad. Usa los catálogos locales del
+shell y opciones ficticias de chofer (solo id/nombre/activo para la demostración,
+no otro DTO de identidad ni cuentas Keycloak).
+
+- Crear recorrido con fecha estricta YYYY-MM-DD del municipio, ruta/camión/chofer
+  activos. Sin hora inventada; estado inicial scheduled, no iniciar desde admin.
+- Mostrar faltantes y deshabilitar alta si no hay recursos activos; elegir rutas
+  y camiones creados en sus catálogos, sin listas desconectadas.
+- Impedir recursos repetidos en servicios no cancelados del mismo día, incluidos
+  completed; active/paused impiden reutilización en otros días (spec 02).
+- Copia inmutable local de trazado y puntos al crear; editar catálogo no la altera.
+  Es una vista de demostración, no un DTO Service ni IDs de puntos de servicio.
+- Editar fecha/camión/chofer solo en scheduled, conservando ruta/copia e ID;
+  revalidar disponibilidad/conflictos al guardar, sin contar el propio registro.
+- Cancelar scheduled con confirmación; mantenerlo visible como cancelado y liberar
+  reservas. Cancelar formulario o confirmación no altera registros.
+- Filtrar por fecha, conservar asignaciones al navegar y mostrar estado, recursos,
+  puntos copiados y ubicación pendiente; ninguna posición ficticia en estos datos.
+- Avisos permanentes: datos ficticios, choferes de ejemplo, cambios solo en memoria
+  que se pierden al recargar. Resumen/monitoreo continúan como ejemplos aparte.
+- Pruebas de fechas, conflictos, inactivos, copias, cancelación/edición y UI en
+  ancho pequeño; formato, análisis y build web antes de PR. Visual separado.
+
+Validaciones locales orientan al administrador; la integración deberá validar
+los mismos conflictos en servidor/transacción y mostrar HTTP 409. No afirmar
+que existen endpoints de servicios o persistencia por esta entrega.
+
+Verificación de 1e (2026-12-03): formato correcto, flutter analyze sin problemas,
+41 pruebas admin aprobadas y build web DEMO_ADMIN=true correcto. Incluye fechas
+imposibles/bisiestos, conflictos separados por recurso, active/paused entre días,
+completed no reutilizable ese día, inactivos, copia inmutable, edición/cancelación,
+recorrido creado desde los catálogos y jornada conservada al navegar a 1440/390 px.
+Pruebas sin teselas. Revisión visual en navegador, API/Keycloak/PostgreSQL reales,
+restricciones transaccionales y estado real del chofer pendientes de integración.

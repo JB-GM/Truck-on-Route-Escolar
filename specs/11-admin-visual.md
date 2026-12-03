@@ -90,3 +90,9 @@ asignaciones ilustrativas no se sincronizan con este catálogo.
 La entrega 1d habilita el editor de rutas en memoria desde el dashboard,
 con búsqueda, filtros, puntos y confirmación de desactivación. Mantener avisos
 de demostración; no afecta recorridos programados ni los ejemplos del resumen.
+
+## Excepción autorizada · Programación
+
+La entrega 1e sustituye la maqueta por programación exclusivamente en memoria,
+con catálogos locales y choferes ficticios. No inicia recorridos, no envía avisos
+ni modifica el resumen o monitoreo de ejemplo. Sin API ni persistencia.
