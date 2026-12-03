@@ -77,3 +77,10 @@ Entregar PR visual parcial, sin cerrar el issue #2 ni afirmar producto completo.
 Recomendación de plataforma: conservar web. Flutter soporta aplicaciones con
 contenido gráfico e interacción en navegador:
 https://docs.flutter.dev/platform-integration/web
+
+## Excepción autorizada · Camiones
+
+La entrega 1c de specs/10-admin.md habilita altas y ediciones exclusivamente
+en memoria en Camiones, con confirmación de desactivación y aviso local.
+Las otras secciones conservan las acciones pendientes. El resumen y las
+asignaciones ilustrativas no se sincronizan con este catálogo.

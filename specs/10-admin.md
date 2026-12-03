@@ -108,3 +108,27 @@ mientras auth se fusiona; no montar endpoints privados públicamente.
 
 No tocar features móviles, middleware JWT ni ETA. Cambios compartidos solo
 coordinados en el issue. PR termina esperando aprobación explícita de JB-GM.
+
+## Entrega 1c · Camiones dentro del dashboard
+
+Autorización actual: completar únicamente Camiones con interacción local. Esta
+sección sustituye su ficha visual por el catálogo de demostración reutilizando
+sus modelos y validaciones. No modifica contrato HTTP ni añade dependencias.
+
+- Nombre obligatorio de 1–60 y matrícula de 1–20; recortar espacios, guardar
+  matrícula en mayúsculas y rechazar duplicados sin distinguir mayúsculas.
+- Alta/edición en memoria; conservar ID al editar y datos al cambiar de sección.
+- Buscar por nombre/matrícula y filtrar todos/activos/inactivos; distinguir
+  catálogo vacío de búsqueda sin coincidencias.
+- Desactivar un camión activo requiere confirmación; cancelarla no cambia datos.
+- Formularios y confirmaciones indican demostración sin conexión a API.
+- Probar alta, validación, duplicado, cancelación, desactivación y navegación;
+  ejecutar formato, análisis, pruebas y build web. Revisión visual separada.
+
+El resto del dashboard sigue siendo visual. Resumen, programación y monitoreo
+muestran ejemplos independientes; no representan las altas de este catálogo.
+
+Verificación de 1c (2026-12-03): formato sin diferencias, flutter analyze sin
+problemas, 28 pruebas admin aprobadas y build web DEMO_ADMIN=true correcto.
+Incluye regresiones de navegación a 1440/390 px y formulario de 360 px.
+Revisión visual en navegador, conexión a API y persistencia pendientes.
