@@ -226,3 +226,37 @@ aprobadas sin omisiones con PostgreSQL 17.12 temporal aislado. Se probó además
 compatibilidad de 010/020/021/030 propuesto (#36)/050 y lectura por los repositorios
 reales de rutas/posición/contacto/avisos. Base del equipo sin cambios. Guía y
 límites: docs/admin-database.md. Sin login web ni persistencia HTTP desde Flutter.
+
+## Entrega 2b · API administrativa para desbloquear tareas 2 y 3
+
+Implementar las operaciones de trucks/routes/services existentes en spec 02,
+protegidas por withUser (administrador). Sin sesión 401, chofer 403, error de
+entrada 400, inexistente 404, conflicto 409. No registro público ni otro backend.
+
+- Database.write es el punto común de escrituras: transacción y advisory lock
+  7301004. Catálogo y futuras acciones/GPS deben usarlo para revalidar estado y
+  pertenencia al modificar servicios; no basta una comprobación fuera del bloqueo.
+- CRUD parcial acordado: listar/crear/editar camiones y rutas (detalle de ruta);
+  listar por fecha/crear/editar asignaciones scheduled y cancelar servicios.
+- Copia path/puntos atómicamente con IDs de servicio propios. Rutas editadas no
+  alteran copias; preservar IDs de puntos de catálogo al editar y rechazar ajenos.
+- Recursos activos, fecha ISO real y conflictos por día o active/paused de otro
+  día revalidados bajo bloqueo. Una escritura concurrente incompatible da 409.
+- Cancelación de scheduled/active/paused conserva historial de asignación, deja
+  de publicarla y genera aviso una vez dentro de la misma transacción.
+- GET servicios usa fecha municipal America/Mexico_City si no hay date. PATCH de
+  esta entrega no inicia/pausa/reanuda ni cambia remaining_path: tarea 3 ampliará
+  esa operación usando el mismo servicio/bloqueo y el módulo detour ya fusionado.
+- Mantener OpenAPI implementado y guía de integración; probar permisos, entradas,
+  persistencia, copia, límites, inactivos y reservas concurrentes en PostgreSQL.
+
+El SDK de tarea 2 se entrega en #41. Cuenta/perfiles/Keycloak y operación/GPS
+siguen con sus autores. No confundir endpoints reales con web aún en demo.
+
+Verificación integrada de 2b: formato/análisis correctos y 215 pruebas API
+aprobadas sin omisiones con PostgreSQL 17.12 aislado, después de integrar main
+con login/perfiles/operación. Flujo completo de programación→asignación→inicio→
+GPS→pausa→cancelación y carrera de reasignación/inicio correctos. OpenAPI YAML
+parseado y referencias verificadas. Guía: docs/ADMIN_API_HANDOFF.md, enlazada en
+INICIO_AGENTES. La web aún requiere conectar sus catálogos HTTP; no se afirma
+login real contra Keycloak ni prueba manual en teléfono por esta entrega.

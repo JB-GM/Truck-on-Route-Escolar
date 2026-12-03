@@ -1,5 +1,10 @@
 import 'dart:convert';
 
+import 'package:postgres/postgres.dart';
+
+import '../../core/database.dart';
+import '../identity/drivers_repository.dart';
+
 import 'package:shelf/shelf.dart';
 
 import '../../core/auth.dart';
@@ -41,13 +46,37 @@ class OperationsController {
     required this.verifier,
     required this.loadDriver,
     required this.repository,
+    this.database,
     DateTime Function()? clock,
   }) : _clock = clock ?? DateTime.now;
 
   final TokenVerifier verifier;
   final LoadDriverByKeycloakId loadDriver;
   final OperationsRepository repository;
+  final Database? database;
   final DateTime Function() _clock;
+
+  Future<Response> _inWrite(
+    Future<Response> Function(OperationsController) action,
+  ) {
+    final db = database;
+    if (db == null) return action(this);
+    return db.write((session) {
+      Future<T> bound<T>(Future<T> Function(Session) callback) =>
+          callback(session);
+      return action(
+        OperationsController(
+          verifier: verifier,
+          loadDriver: DriversRepository(bound).findByKeycloakId,
+          repository: OperationsRepository(
+            bound,
+            timeZone: repository.timeZone,
+          ),
+          clock: _clock,
+        ),
+      );
+    });
+  }
 
   Future<Response?> handle(Request request) async {
     final path = request.url.path;
@@ -68,11 +97,13 @@ class OperationsController {
         request,
         verifier,
         (user) => _safely(
-          () => _action(
-            request,
-            user,
-            action.group(1)!,
-            ServiceAction.values.byName(action.group(2)!),
+          () => _inWrite(
+            (controller) => controller._action(
+              request,
+              user,
+              action.group(1)!,
+              ServiceAction.values.byName(action.group(2)!),
+            ),
           ),
         ),
         anyOf: const {roleDriver, roleAdmin},
@@ -84,7 +115,12 @@ class OperationsController {
       return withUser(
         request,
         verifier,
-        (user) => _safely(() => _position(request, user, position.group(1)!)),
+        (user) => _safely(
+          () => _inWrite(
+            (controller) =>
+                controller._position(request, user, position.group(1)!),
+          ),
+        ),
         anyOf: const {roleDriver},
       );
     }
@@ -95,7 +131,14 @@ class OperationsController {
         request,
         verifier,
         (user) => _safely(
-          () => _point(request, user, point.group(1)!, point.group(2)!),
+          () => _inWrite(
+            (controller) => controller._point(
+              request,
+              user,
+              point.group(1)!,
+              point.group(2)!,
+            ),
+          ),
         ),
         anyOf: const {roleDriver},
       );

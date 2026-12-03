@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:shelf/shelf.dart';
 
+import 'src/modules/catalog/catalog_controller.dart';
 import 'src/modules/communication/communication_controller.dart';
 import 'src/modules/identity/drivers_controller.dart';
 import 'src/modules/identity/identity_controller.dart';
@@ -13,6 +14,7 @@ Handler createHandler({
   PublicRoutesController? publicRoutes,
   CommunicationController? communication,
   IdentityController? identity,
+  CatalogController? catalog,
   OperationsController? operations,
   DriversController? drivers,
 }) {
@@ -50,6 +52,8 @@ Handler createHandler({
     // Gestión de choferes por administración (tarea 2 · chofer A, issue #3).
     final driversResponse = await drivers?.handle(request);
     if (driversResponse != null) return driversResponse;
+    final catalogResponse = await catalog?.handle(request);
+    if (catalogResponse != null) return catalogResponse;
     return _json(404, {
       'error': {'code': 'not_found', 'message': 'Recurso no disponible'},
     });

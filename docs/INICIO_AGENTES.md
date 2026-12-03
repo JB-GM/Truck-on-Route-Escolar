@@ -70,3 +70,8 @@ en lo que no dependa de ella hasta que el coordinador la resuelva.
 > Confirma el estado del código y las dependencias; implementa un criterio pequeño
 > en una rama propia, prueba y abre un PR. Respeta el contrato y no cambies módulos
 > ajenos sin coordinarlo. JB-GM revisa y aprueba todos los cambios; no fusiones PR.
+
+## Integración reciente de administración
+
+Tareas 2 y 3: leer [ADMIN_API_HANDOFF.md](ADMIN_API_HANDOFF.md) antes de integrar
+perfiles, asignaciones y GPS. Contiene las operaciones reales y el bloqueo común.

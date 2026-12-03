@@ -5,6 +5,9 @@ import 'package:shelf/shelf.dart';
 import 'package:shelf/shelf_io.dart' as io;
 import 'package:truck_on_route_api/app.dart';
 import 'package:truck_on_route_api/src/core/auth.dart';
+import 'package:truck_on_route_api/src/core/database.dart';
+import 'package:truck_on_route_api/src/modules/catalog/catalog_controller.dart';
+import 'package:truck_on_route_api/src/modules/catalog/catalog_service.dart';
 import 'package:truck_on_route_api/src/core/cors.dart';
 import 'package:truck_on_route_api/src/modules/communication/communication_controller.dart';
 import 'package:truck_on_route_api/src/modules/communication/communication_postgres_repository.dart';
@@ -22,7 +25,7 @@ import 'package:truck_on_route_api/src/modules/public_routes/public_routes_repos
 Future<void> main() async {
   final env = Platform.environment;
 
-  Future<T> withSession<T>(Future<T> Function(Session) action) async {
+  Future<T> withConnection<T>(Future<T> Function(Connection) action) async {
     final connection = await Connection.open(
       Endpoint(
         host: env['DB_HOST'] ?? 'localhost',
@@ -43,8 +46,12 @@ Future<void> main() async {
     }
   }
 
-  final publicRoutesRepository = PublicRoutesRepository(withSession);
+  Future<T> withSession<T>(Future<T> Function(Session) action) =>
+      withConnection(action);
   final identity = _identity(env, withSession);
+  final database = Database(withConnection);
+  final publicRoutesRepository = PublicRoutesRepository(withSession);
+
   final handler = createHandler(
     checkDatabase: () => withSession((session) async {
       await session.execute('SELECT 1');
@@ -58,8 +65,18 @@ Future<void> main() async {
       CommunicationService(PostgresCommunicationRepository(withSession)),
     ),
     identity: identity,
-    operations: _operations(env, withSession),
-    drivers: _drivers(env, identity?.verifier, DriversRepository(withSession)),
+    catalog: identity == null
+        ? null
+        : CatalogController(
+            verifier: identity.verifier,
+            service: CatalogService(database),
+          ),
+    operations: _operations(env, withSession, database),
+    drivers: _drivers(
+      env,
+      identity?.verifier,
+      DriversRepository(database.write),
+    ),
   );
   final server = await io.serve(
     const Pipeline().addMiddleware(cors(env['WEB_ORIGIN'])).addHandler(handler),
@@ -100,10 +117,12 @@ IdentityController? _identity(
 OperationsController? _operations(
   Map<String, String> env,
   Future<T> Function<T>(Future<T> Function(Session) action) withSession,
+  Database database,
 ) {
   final identity = _identity(env, withSession);
   if (identity == null) return null;
   return OperationsController(
+    database: database,
     verifier: identity.verifier,
     loadDriver: identity.loadDriver,
     repository: OperationsRepository(
