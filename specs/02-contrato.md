@@ -1,6 +1,7 @@
-# Contrato propuesto · pendiente de implementación
+# Contrato común de integración
 
-Este archivo coordina al equipo; **no significa que los endpoints existan**.
+Este archivo coordina campos y reglas comunes. Para saber qué operaciones existen,
+consultar el contrato implementado y sus pruebas; no reimplementar las ya integradas.
 El contrato HTTP implementado completo está en `api/openapi.yaml`.
 Los campos y reglas siguientes son el acuerdo inicial para generar código.
 Las ampliaciones se proponen en el issue y las aprueba JB-GM; solo después de

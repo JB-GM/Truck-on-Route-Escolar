@@ -10,6 +10,9 @@ separadas por flags explícitos. No usarlas para presentar funciones conectadas.
 
 ## Antes de modificar
 
+**Cada integrante comienza por [su plan de cierre y responsable](docs/PLAN_CIERRE_EQUIPO.md).**
+La integración #47 ya está fusionada; trabajar sobre main actualizado.
+
 Leer [Continuidad del equipo](docs/TEAM_HANDOFF.md), [Inicio para agentes](docs/INICIO_AGENTES.md),
 [alcance](specs/01-alcance.md), [contrato](specs/02-contrato.md),
 [estándares](docs/ESTANDARES.md) y [colaboración](CONTRIBUTING.md).

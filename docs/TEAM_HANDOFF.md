@@ -1,5 +1,9 @@
 # Continuidad del equipo y agentes de IA
 
+Estado actualizado: #46/#47 fusionados en main (base auditada 2f0e10f).
+Pendientes y responsables: [PLAN_CIERRE_EQUIPO.md](PLAN_CIERRE_EQUIPO.md).
+Los módulos existen; continuar con las correcciones/aceptación asignadas.
+
 La entrega incluye API Dart en `api/`, PostgreSQL, Keycloak, APK en `apps/mobile/`
 y panel Flutter web en `apps/admin/`. No crear otro backend ni otro esquema.
 

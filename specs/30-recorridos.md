@@ -1,6 +1,43 @@
 # Tarea 3 · chofer B, operación y GPS · issue #4
 
-Estado: implementación integrada en revisión; ver docs/VALIDACION_INTEGRACION.md. Aprobador: JB-GM. Depende de identidad (2) y programación (1).
+## Pendientes asignados para el cierre · 2026-12-03
+
+Responsable: **alelylira1-bit**. Tarea 3, issue **#4**.
+Base revisada: `origin/main` en `2f0e10f`, con #46/#47 fusionados.
+Estado: implementación integrada; cierre y aceptación pendientes. No volver a empezar el módulo.
+
+### Ya implementado
+
+Endpoints de asignación/acciones/GPS/puntos, cálculo de progreso, desvíos y LiveDriverScreen están implementados en main. Migración 030 aplicada y pruebas PostgreSQL existentes. No crear otra pantalla basada en datos de ejemplo ni duplicar los endpoints.
+
+### Archivos de trabajo
+
+apps/mobile/lib/features/driver/live_driver_screen.dart y service_map.dart; api/lib/src/modules/operations/; api/openapi.yaml y JSON generado únicamente para correcciones de contrato coordinadas.
+
+### Trabajo pendiente (en orden)
+
+- [ ] **R0 · P0 · Actualizar el PR #48 contra main.** El PR #48 está CONFLICTING y propone endpoints que main ya documenta. Comparar su aporte con api/openapi.yaml actual: conservar solo mejoras reales de descripción/ejemplos o validación, sin duplicar rutas/esquemas ni renombrar operationId existentes. Actualizar la rama desde main por merge normal, sin force push; no resolver el conflicto aceptando todo el archivo antiguo. Si no queda aporte necesario, explicarlo a JB-GM para que decida cerrar el PR. Si cambia YAML, ejecutar dart run tool/export_openapi.dart y dart test test/openapi_test.dart; entregar ambos archivos coherentes.
+
+- [ ] **R1 · P1 · Cubrir GPS pendiente al ocultar y volver.** Inspección: onHide detiene timer y cambia _visible, pero no invalida _version; _gps espera una lectura y después comprueba esos valores. Añadir prueba con una lectura GPS pendiente, ocultar y volver a la app, y resolver esa lectura anterior: no debe publicarse como lectura nueva. Corregir generación/cancelación si la prueba lo reproduce; mantener descarte en pausa/logout/finalización. No implementar colas offline ni servicio en segundo plano.
+
+- [ ] **R2 · P1 · Aceptar el recorrido con GPS de dispositivo.** Tras I1: sin asignación, iniciar, al menos dos actualizaciones separadas por 60 s, pausar para descarga, reanudar, atendido/omitido con motivo y finalizar. Probar permiso denegado, GPS apagado, pérdida de conexión, app oculta y cancelación administrativa. Comprobar que no se publican posiciones de descarga ni posteriores al cierre; no confundir coordenadas HTTP sintéticas con recorrido físico.
+
+- [ ] **R3 · P1 · Comprobar incidente coordinado.** Con JB-GM, pausar a mitad de ruta, modificar solo pendiente, recargar revision y revisar antes de reanudar. Comparar prefijo gris, IDs de puntos atendidos y progreso; probar cruce/desvío/ruido sin salto a tramos posteriores. Sandra valida el dibujo y Oswaldo la ETA/avisos. No cambiar la ruta fija para modificar un servicio.
+
+### Dependencias y coordinación
+
+R0 puede resolverse ahora. I1/A3 preceden R2. Coordinar el archivo live_driver_screen.dart con Anahi; el editor administrativo A1 pertenece a JB-GM. OpenAPI es compartido: avisar antes de editarlo.
+
+### Entrega y condición de cierre
+
+Crear una rama propia desde main actualizado, por ejemplo `fix/4-cierre-recorridos`. Leer `docs/PLAN_CIERRE_EQUIPO.md` antes de editar. Cada corrección debe incluir reproducción, prueba y evidencia real; si un caso funciona, documentarlo sin fabricar cambios. Entregar informe `docs/evidencias/tarea-3.md` con commit, dispositivo/entorno, pasos, resultado observado y pendientes; no incluir contraseñas, tokens, fotos privadas ni coordenadas personales.
+
+Ejecutar análisis/pruebas de cada módulo modificado; si se modifica API, probar con PostgreSQL cuando corresponda y mantener YAML/JSON coherentes. Build web o APK según el cambio. PR con `Refs #4`; no usar `Closes` mientras queden criterios pendientes. Solo JB-GM acepta la evidencia y cierra el issue/fusiona.
+
+---
+
+
+Estado: implementación integrada en main; aceptación de cierre pendiente; ver docs/VALIDACION_INTEGRACION.md. Aprobador: JB-GM. Depende de identidad (2) y programación (1).
 
 ## Archivos propios y coordinación
 
