@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:truck_on_route_mobile/features/contact/municipality_contact.dart';
@@ -28,6 +30,7 @@ PublicRouteDetail detail({
   bool withPosition = true,
   bool stale = false,
   int? eta = 5,
+  String serviceId = 's-a',
 }) => PublicRouteDetail.fromJson({
   'id': 'a',
   'name': 'Ruta Centro',
@@ -54,7 +57,7 @@ PublicRouteDetail detail({
     },
   ],
   'service': {
-    'id': 's-a',
+    'id': serviceId,
     'status': status,
     'truck_label': 'Camión a',
     'revision': 1,
@@ -85,6 +88,10 @@ class FakeApi {
   int listCalls = 0;
   String? lastSearch;
   double? lastLatitude;
+  int detailCalls = 0;
+
+  /// Si no es null, el detalle queda pendiente hasta completarlo.
+  Completer<PublicRouteDetail>? pendingDetail;
 
   Future<List<PublicRouteSummary>> loadRoutes({
     String? search,
@@ -99,6 +106,8 @@ class FakeApi {
   }
 
   Future<PublicRouteDetail> loadDetail(String id) async {
+    detailCalls++;
+    if (pendingDetail case final pending?) return pending.future;
     if (failDetail) throw Exception('sin red');
     return routeDetail ?? (throw const PublicRouteNotFound());
   }
@@ -492,6 +501,114 @@ void main() {
       await tester.pump();
       expect(find.textContaining('está apagada'), findsOneWidget);
       expect(find.text('Ruta Centro'), findsOneWidget);
+    });
+  });
+
+  // M3 · ciclo de vida del mapa (spec 40). AppLifecycleListener necesita las
+  // transiciones en orden: resumed ↔ inactive ↔ hidden.
+  group('ciclo de vida (M3)', () {
+    void hideApp(WidgetTester tester) {
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+    }
+
+    void showApp(WidgetTester tester) {
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    }
+
+    testWidgets('ocultar la app suspende la consulta y volver la reanuda', (
+      tester,
+    ) async {
+      await open(tester);
+      expect(controller.isPolling, isTrue);
+
+      hideApp(tester);
+      expect(controller.isPolling, isFalse);
+      final calls = api.listCalls;
+      await tester.pump(const Duration(minutes: 3));
+      expect(api.listCalls, calls);
+
+      showApp(tester);
+      expect(controller.isPolling, isTrue);
+      await tester.pump(const Duration(seconds: 60));
+      expect(api.listCalls, calls + 1);
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('ocultar y volver varias veces no duplica el timer', (
+      tester,
+    ) async {
+      await open(tester);
+      for (var i = 0; i < 3; i++) {
+        hideApp(tester);
+        showApp(tester);
+      }
+      final calls = api.listCalls;
+      await tester.pump(const Duration(seconds: 60));
+      expect(api.listCalls, calls + 1);
+      await tester.pump(const Duration(seconds: 60));
+      expect(api.listCalls, calls + 2);
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('volver a la app con avisos encima no reanuda el mapa', (
+      tester,
+    ) async {
+      await open(tester);
+      await tester.tap(find.byTooltip('Avisos'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 800));
+      expect(controller.isPolling, isFalse);
+
+      hideApp(tester);
+      showApp(tester);
+      expect(controller.isPolling, isFalse);
+      final calls = api.listCalls;
+      await tester.pump(const Duration(minutes: 2));
+      expect(api.listCalls, calls);
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('en el detalle refresca la ruta, no el listado', (
+      tester,
+    ) async {
+      await openRoute(tester);
+      final list = api.listCalls;
+      final details = api.detailCalls;
+      await tester.pump(const Duration(seconds: 60));
+      expect(api.detailCalls, details + 1);
+      expect(api.listCalls, list);
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    // C3 (coordinado con Oswaldo, #6): una respuesta que llega con la app
+    // oculta no debe consumir el aviso de cercanía sin mostrarlo.
+    testWidgets('respuesta en vuelo con la app oculta: el aviso de '
+        'cercanía se muestra al volver', (tester) async {
+      api.routeDetail = detail(eta: 12, serviceId: 's-m3-c3');
+      await openRoute(tester);
+      await tester.tap(
+        find.byTooltip('Avisarme al acercarse (con la app abierta)').last,
+      );
+      await tester.pump();
+      expect(find.textContaining('aproximado'), findsNothing);
+
+      final pending = api.pendingDetail = Completer<PublicRouteDetail>();
+      final refresh = controller.refreshDetail();
+      hideApp(tester);
+      pending.complete(detail(eta: 3, serviceId: 's-m3-c3'));
+      await refresh;
+      // Sin dibujar cuadros mientras está oculta, como en el dispositivo.
+
+      showApp(tester);
+      await tester.pump();
+      await tester.pump();
+      expect(
+        find.text('El camión llegará a Mercado en unos 3 min (aproximado).'),
+        findsOneWidget,
+      );
+      await tester.pumpWidget(const SizedBox());
     });
   });
 }
