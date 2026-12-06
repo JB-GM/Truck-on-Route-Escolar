@@ -147,5 +147,30 @@ regla C3, #6).
 - M3 y C3 en teléfono: ocultar/volver con una respuesta en vuelo, con
   oswaldoaguilar12.
 
+## Guía para quien ejecute la prueba en teléfono
+
+La responsable no hará la prueba física. La hace un compañero en la sesión
+conjunta del paso 5 de `docs/PLAN_CIERRE_EQUIPO.md` (mismo servidor y red,
+entorno A3 de JB-GM, ruta activa iniciada desde la app del chofer según R2).
+Anotar aquí solo lo observado, sin coordenadas personales; si algo falla,
+registrar primero el error y abrir el hallazgo en #5 antes de corregir.
+
+Preparación: `main` actualizado con esta rama fusionada, o esta rama;
+`tools/start_local.ps1 -PublicHost <IPv4 LAN>` en el servidor común y APK con
+`tools/build_mobile.ps1 -PublicHost <la misma IP>` (el APK no se sube a Git).
+
+| # | Paso | Resultado esperado | Observado |
+|---|---|---|---|
+| M1.1 | Abrir como ciudadano una ruta activa con datos móviles o wifi | Calles de OpenStreetMap bajo la ruta gris/verde y los marcadores | |
+| M1.2 | Tocar «© OpenStreetMap contributors» | Abre openstreetmap.org/copyright en el navegador | |
+| M1.3 | Cerrar la app, quitar internet al teléfono pero seguir en la LAN del servidor (o bloquear tile.openstreetmap.org) y abrir la ruta | Aviso «Mapa base no disponible…»; ruta, marcadores y atribución visibles | |
+| M2.1 | Aceptar el permiso de ubicación | Rutas ordenadas por cercanía | |
+| M2.2 | Rechazar el permiso / apagar el GPS | Mensaje claro y búsqueda manual | |
+| M2.3 | Avanzar el chofer por los puntos | Tramo recorrido gris y pendiente verde; ETA y estado del punto cambian | |
+| M2.4 | Pausar el recorrido / dejar de enviar posición más de 2 min | «En pausa» sin ETA / última posición marcada «sin actualización» | |
+| M3.1 | Con la ruta abierta, mandar la app a segundo plano 3 min y volver | Se actualiza al volver; sin consultas repetidas | |
+| M3.2 | Abrir Avisos y volver al mapa | El mapa reanuda la actualización | |
+| C3 | Con oswaldoaguilar12: ocultar la app mientras el camión se acerca a menos de 5 min del punto elegido y volver | El aviso de cercanía aparece al volver | |
+
 Sin credenciales, tokens, `.env`, fotos ni coordenadas personales en este
 informe.
