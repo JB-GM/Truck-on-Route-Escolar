@@ -10,9 +10,9 @@ typedef WithSession = Future<T> Function<T>(Future<T> Function(Session) action);
 /// Solo lee: no crea tablas (spec 40) ni selecciona columnas del chofer.
 /// Usa las tablas de specs/03-datos.md, que crean otras tareas:
 /// `routes`, `trucks`, `services`, `service_points` (020/021, tarea 1) y
-/// `current_positions` (030, tarea 3). **Nombres de columnas a confirmar**
-/// contra esas migraciones cuando se fusionen. Mientras no existan, la
-/// consulta falla y el controlador responde 503 dependency_unavailable.
+/// `current_positions` (030, tarea 3). Columnas comprobadas contra esas
+/// migraciones (evidencia en docs/evidencias/tarea-4.md). Si la base no está
+/// disponible, el controlador responde 503 dependency_unavailable.
 class PublicRoutesRepository {
   PublicRoutesRepository(this._withSession);
 

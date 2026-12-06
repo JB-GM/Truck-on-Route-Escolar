@@ -3,18 +3,47 @@
 Responsable: SandraCrz09. Aprobación y fusión: solo JB-GM.
 Este informe registra únicamente lo ejecutado; los pendientes siguen abiertos.
 
-## Entorno · 2026-12-03
+## Entorno
 
-- Rama: `fix/5-aceptacion-mapa`. Base: `origin/main` **b43e4bf**.
+- Rama: `fix/5-aceptacion-mapa`. Base: `origin/main` **b43e4bf** (sin
+  cambios en main entre 2026-12-03 y 2026-12-05).
 - Equipo: computadora Windows 11 de la integrante. Flutter 3.47.2 /
   Dart 3.13.2 (versiones fijadas por el repositorio).
-- Sin cambios de código de la app, dependencias, lockfiles, contrato, OpenAPI,
-  `main.dart` ni `citizen_map_screen.dart`. Solo se agregan pruebas y este
-  informe.
-- Tipo de evidencia: pruebas de widget con **HTTP simulado** y ciclo de vida
-  simulado con `handleAppLifecycleStateChanged`, más una petición real a una
-  tesela desde la red del equipo. **No hubo prueba en teléfono** en esta
-  entrega.
+- Servidor local: Docker propio con `tools/start_local.ps1 -PublicHost
+  <IPv4 LAN de la computadora>`; migraciones 010, 020, 021, 030 y 050
+  aplicadas. APK debug con `tools/build_mobile.ps1` y la misma IP.
+- Sin cambios de dependencias, lockfiles, contrato, OpenAPI, `main.dart` ni
+  `citizen_map_screen.dart`. Cambio de código solo en `citizen_route_map.dart`
+  (M1) y un comentario de `public_routes_repository.dart`.
+- Tipos de evidencia: pruebas de widget con **HTTP simulado** y ciclo de vida
+  simulado; **HTTP real** contra la API y PostgreSQL locales con datos de
+  prueba; una petición real a una tesela. **No hubo prueba en teléfono**.
+
+## Consulta pública con migraciones reales · 2026-12-05
+
+Pendiente de la entrega anterior: confirmar las columnas de
+`public_routes_repository.dart` contra las migraciones fusionadas.
+
+1. Comparación de la consulta con `020_catalog.sql`,
+   `021_services_points.sql` y `030_current_positions.sql`: todas las
+   columnas usadas existen con el tipo esperado (`routes.name`, `trucks.label`,
+   `services.status/path/revision/service_date`, `service_points.*`,
+   `current_positions.latitude/longitude/recorded_at/progress`). No hizo
+   falta cambiar el SQL; se actualizó el comentario que decía «a confirmar».
+2. Datos de **prueba** insertados solo en el PostgreSQL local (sin cuentas de
+   Keycloak, nombres con «PRUEBA», coordenadas de una plaza pública): una ruta
+   `active` con 3 puntos en segmentos desiguales y posición con progress 0.5, y
+   una ruta `paused`. No se guarda el script en el repositorio.
+3. Peticiones HTTP reales desde la computadora a la IP LAN:
+
+| Petición | Resultado observado |
+|---|---|
+| `GET /api/v1/public/routes` (base vacía) | 200 `{"items":[]}` |
+| `GET /api/v1/public/routes?latitude=…&longitude=…` | 200, dos rutas ordenadas por distancia (11.1 m y 227.3 m), `active` y `paused` |
+| `GET /api/v1/public/routes/{id}` ruta activa | 200, `Cache-Control: no-store`, path, 3 puntos por `sequence`, posición, `stale: false`, ETA del servidor (`null` en punto atendido) |
+| `GET /api/v1/public/routes/{id}` ruta en pausa | 200, `eta_minutes: null` |
+| Búsqueda de `driver`, nombre o teléfono del chofer en el detalle | No aparece |
+| `GET /api/v1/public/notices` y `/public/contact` (base vacía) | 200, lista vacía y campos `null` |
 
 ## M1 · Teselas reales de OpenStreetMap
 
@@ -34,11 +63,27 @@ Lo ejecutado:
 3. Prueba de widget existente «muestra mapa, atribución OSM y leyenda
    gris/verde» (con teselas desactivadas en pruebas) → pasa.
 
+### Estado comprensible ante fallo de teselas · 2026-12-05
+
+La spec pide mostrar un estado comprensible si las teselas fallan.
+
+1. Reproducción: nueva prueba `test/citizen_map/citizen_route_map_test.dart`
+   con un proveedor de teselas que siempre falla (simula sin red o proveedor
+   caído). Para inyectarlo se agregó el parámetro opcional `tileProvider` a
+   `CitizenRouteMap` (null = proveedor de red de siempre). Con el código
+   anterior: **`+1 -1: Some tests failed`**; se pedían teselas, fallaban y no
+   aparecía ningún aviso, solo el fondo.
+2. Corrección en `citizen_route_map.dart`: `errorTileCallback` marca el fallo
+   y se muestra sobre el mapa «Mapa base no disponible. La ruta y los puntos
+   se muestran sin calles.». Ruta, marcadores y la atribución con su enlace se
+   mantienen. Al cambiar de ruta se vuelve a intentar sin el aviso. Sin otro
+   proveedor ni biblioteca.
+3. Después: **`+2: All tests passed!`** (también comprueba que con teselas
+   correctas no aparece el aviso).
+
 Pendiente en teléfono real con red: abrir una ruta activa, comprobar calles
-y atribución (no solo fondo, polilínea y marcadores) y tocar la atribución.
-Observación de código, sin corregir todavía porque primero hay que
-reproducirlo: si las teselas fallan, `TileLayer` no muestra ningún mensaje;
-solo queda el fondo. Se corregirá solo si la prueba física lo confirma.
+y atribución (no solo fondo, polilínea y marcadores), tocar la atribución, y
+ver el aviso con el teléfono sin datos.
 
 ## M2 · Ubicación, estados y colores
 
@@ -78,19 +123,25 @@ app está oculta. **No se reprodujo una pérdida del aviso**, así que no se
 cambió código. Falta confirmarlo en el teléfono con Oswaldo (dueño de la
 regla C3, #6).
 
-## Comandos y resultados (apps/mobile, en esta rama)
+## Comandos y resultados (en esta rama)
 
-| Comando | Resultado observado |
-|---|---|
-| `dart format --output=none --set-exit-if-changed lib test` | 52 archivos, 0 cambios |
-| `flutter analyze` | No issues found! |
-| `flutter test test/citizen_map/citizen_map_screen_test.dart` | `+28: All tests passed!` (23 previas + 5 nuevas) |
-| `flutter test` | `+151: All tests passed!` |
+| Módulo | Comando | Resultado observado |
+|---|---|---|
+| mobile | `dart format --output=none --set-exit-if-changed lib test` | 53 archivos, 0 cambios |
+| mobile | `flutter analyze` | No issues found! |
+| mobile | `flutter test test/citizen_map/citizen_map_screen_test.dart` | `+28: All tests passed!` (23 previas + 5 de M3) |
+| mobile | `flutter test test/citizen_map/citizen_route_map_test.dart` | antes de corregir `+1 -1`; después `+2: All tests passed!` |
+| mobile | `flutter test` | `+153: All tests passed!` |
+| mobile | `tools/build_mobile.ps1 -PublicHost <IP LAN>` | `Built build\app\outputs\flutter-apk\app-debug.apk` (no versionado) |
+| api | `dart format --output=none --set-exit-if-changed .` | 69 archivos, 0 cambios |
+| api | `dart analyze` | No issues found! |
+| api | `dart test` | `+190 ~30: All tests passed!` (omitidas: integración sin `TEST_DB_HOST`) |
 
 ## Pendiente
 
-- M1 en teléfono real: teselas, atribución y enlace; si fallan, registrar el
-  error antes de corregir.
+- M1 en teléfono real: teselas, atribución y enlace, y el aviso sin datos.
+  El APK debug y la API local con datos de prueba ya están listos; falta que
+  el teléfono, en la misma red, abra la ruta.
 - M2 en teléfono con ruta activa y GPS de dispositivo, junto con
   alelylira1-bit (R2) y el entorno común de JB-GM (A3).
 - M3 y C3 en teléfono: ocultar/volver con una respuesta en vuelo, con

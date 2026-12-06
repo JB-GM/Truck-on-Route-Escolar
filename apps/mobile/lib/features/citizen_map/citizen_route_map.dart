@@ -17,14 +17,16 @@ const pendingColor = Color(0xFF2E7D32);
 ///
 /// Solo representa [CitizenMapViewData]: el corte gris/verde, los marcadores y
 /// el encuadre ya vienen calculados. [loadTiles] es false en pruebas para no
-/// pedir teselas a la red.
-class CitizenRouteMap extends StatelessWidget {
+/// pedir teselas a la red. Si las teselas fallan (sin red o proveedor caído)
+/// se avisa sobre el mapa y se mantienen ruta, marcadores y atribución.
+class CitizenRouteMap extends StatefulWidget {
   const CitizenRouteMap({
     super.key,
     required this.data,
     required this.routeId,
     this.loadTiles = true,
     this.height = 280,
+    this.tileProvider,
   });
 
   final CitizenMapViewData data;
@@ -34,15 +36,43 @@ class CitizenRouteMap extends StatelessWidget {
   final bool loadTiles;
   final double height;
 
+  /// Proveedor de teselas; null usa el de red de flutter_map. Las pruebas
+  /// inyectan uno que falla para comprobar el aviso.
+  final TileProvider? tileProvider;
+
+  @override
+  State<CitizenRouteMap> createState() => _CitizenRouteMapState();
+}
+
+/// Aviso cuando no cargan las teselas de OpenStreetMap.
+const tilesUnavailableText =
+    'Mapa base no disponible. La ruta y los puntos se muestran sin calles.';
+
+class _CitizenRouteMapState extends State<CitizenRouteMap> {
+  bool _tilesFailed = false;
+
+  @override
+  void didUpdateWidget(CitizenRouteMap oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // Otra ruta pide otras teselas: se vuelve a intentar sin el aviso.
+    if (oldWidget.routeId != widget.routeId) _tilesFailed = false;
+  }
+
+  void _onTileError(TileImage tile, Object error, StackTrace? stackTrace) {
+    if (!mounted || _tilesFailed) return;
+    setState(() => _tilesFailed = true);
+  }
+
   @override
   Widget build(BuildContext context) {
+    final data = widget.data;
     final bounds = data.bounds;
     return SizedBox(
-      height: height,
+      height: widget.height,
       child: ClipRRect(
         borderRadius: BorderRadius.circular(12),
         child: FlutterMap(
-          key: ValueKey(routeId),
+          key: ValueKey(widget.routeId),
           options: MapOptions(
             initialCameraFit: CameraFit.bounds(
               bounds: LatLngBounds(
@@ -58,11 +88,13 @@ class CitizenRouteMap extends StatelessWidget {
             ),
           ),
           children: [
-            if (loadTiles)
+            if (widget.loadTiles)
               TileLayer(
                 urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
                 userAgentPackageName: 'com.tuescuela.truck_on_route_mobile',
                 maxNativeZoom: 19,
+                tileProvider: widget.tileProvider,
+                errorTileCallback: _onTileError,
               ),
             PolylineLayer(
               polylines: [
@@ -98,6 +130,39 @@ class CitizenRouteMap extends StatelessWidget {
                   ),
               ],
             ),
+            if (_tilesFailed)
+              const Align(
+                alignment: Alignment.topCenter,
+                child: Padding(
+                  padding: EdgeInsets.all(8),
+                  child: Material(
+                    color: Color(0xEEFFFFFF),
+                    borderRadius: BorderRadius.all(Radius.circular(8)),
+                    child: Padding(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 6,
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(Icons.map_outlined, size: 18),
+                          SizedBox(width: 6),
+                          Flexible(
+                            child: Text(
+                              tilesUnavailableText,
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: Colors.black87,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
             Align(
               alignment: Alignment.bottomRight,
               child: ColoredBox(
