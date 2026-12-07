@@ -69,11 +69,13 @@ jobs:
       - if: matrix.app == 'mobile'
         run: flutter build apk --debug --dart-define=API_BASE_URL=http://${{ vars.TRUCK_PUBLIC_HOST || '192.168.1.50' }}:8090 --dart-define=KEYCLOAK_ISSUER=http://${{ vars.TRUCK_PUBLIC_HOST || '192.168.1.50' }}:8091/realms/truck --dart-define=ALLOW_INSECURE_DEV_AUTH=true
       - if: matrix.app == 'mobile'
+        continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
           name: apk-integrado-debug
           path: apps/mobile/build/app/outputs/flutter-apk/app-debug.apk
       - if: matrix.app == 'admin'
+        continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
           name: web-admin-integrada
