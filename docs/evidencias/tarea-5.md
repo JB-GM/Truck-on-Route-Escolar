@@ -3,6 +3,30 @@
 Responsable: oswaldoaguilar12. Aprobación y fusión: solo JB-GM.
 Este informe registra únicamente lo ejecutado; los pendientes siguen abiertos.
 
+## Hallazgo de C4 · mensajes de validación del contacto · 2026-12-06
+
+- Rama: `fix/6-mensaje-contacto`. Base: `origin/main` **b43e4bf**.
+- Origen: prueba local de C4 (contacto rechazado mostraba el nombre interno
+  del campo). Archivo propio: `api/lib/src/modules/communication/private_communication_service.dart`.
+- Cambio: el mensaje de rechazo usa el nombre visible del campo
+  («teléfono», «WhatsApp») en lugar de la clave JSON (`phone`, `whatsapp`).
+  Mismas reglas de validación y mismo 400 `validation_error`; sin cambios de
+  contrato, OpenAPI, esquema ni clientes.
+- Tipo de evidencia: prueba unitaria del servicio (sin base de datos) y
+  comprobación manual en el panel contra la API real de Docker local.
+
+| Paso | Resultado observado |
+|---|---|
+| `dart test test/communication/contact_validation_test.dart` antes de corregir | `+0 -3: Some tests failed` (`Número de whatsapp inválido.`) |
+| La misma prueba después de corregir | `+3: All tests passed!` |
+| `dart format --output=none --set-exit-if-changed .` | 70 archivos, 0 cambios |
+| `dart analyze` | No issues found! |
+| `dart test` | `+193`, 30 omitidas (integración PostgreSQL sin `TEST_DB_HOST`) |
+| `docker compose up -d --build api` y panel: Teléfono `llamar al municipio` | «Número de teléfono inválido.» |
+| Panel: WhatsApp `https://wa.me/525500000000` | «Número de WhatsApp inválido.» |
+
+En ambos casos se canceló el formulario y el contacto ficticio guardado no cambió.
+
 ## C1 · Evitar pérdida de texto durante envío lento · 2026-12-03
 
 - Rama: `fix/6-c1-borrador-envio-lento`. Base: `origin/main` **d19932e**.
