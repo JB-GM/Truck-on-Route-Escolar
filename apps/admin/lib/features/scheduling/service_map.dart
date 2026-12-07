@@ -227,6 +227,11 @@ class _DetourEditorState extends State<DetourEditor> {
     }
   }
 
+  bool _isDuplicate(LatLng p) =>
+      _path.isNotEmpty &&
+      _path.last.latitude == p.latitude &&
+      _path.last.longitude == p.longitude;
+
   void _addCoord() {
     final a = double.tryParse(_lat.text);
     final b = double.tryParse(_lon.text);
@@ -239,9 +244,14 @@ class _DetourEditorState extends State<DetourEditor> {
       setState(() => _error = 'Coordenadas inválidas.');
       return;
     }
+    final p = LatLng(a, b);
+    if (_isDuplicate(p)) {
+      setState(() => _error = 'Coordenadas inválidas.');
+      return;
+    }
     setState(() {
       _error = null;
-      _path.add(LatLng(a, b));
+      _path.add(p);
     });
   }
 
@@ -274,7 +284,9 @@ class _DetourEditorState extends State<DetourEditor> {
                         : _path.first),
                 initialZoom: 15,
                 onTap: (_, p) {
-                  if (!_saving) setState(() => _path.add(p));
+                  if (!_saving && !_isDuplicate(p)) {
+                    setState(() => _path.add(p));
+                  }
                 },
               ),
               children: [

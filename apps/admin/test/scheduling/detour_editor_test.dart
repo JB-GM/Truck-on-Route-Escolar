@@ -247,4 +247,27 @@ void main() {
       expect(jsonEncode(data), before);
     },
   );
+  testWidgets('rechaza duplicado consecutivo por texto y por toque', (t) async {
+    final api = ApiClient(baseUrl: 'http://api.test');
+    addTearDown(api.close);
+    await open(t, service(null), api);
+    // El borrador ya tiene [LatLng(0,0), LatLng(0,.01), LatLng(0,.04)].
+    // Añadir un punto igual al último debe mostrar error y no extender el borrador.
+    await add(t, '0', '.04');
+    expect(find.text('Coordenadas inválidas.'), findsOneWidget);
+    expect(draft(t), [
+      const LatLng(0, 0),
+      const LatLng(0, .01),
+      const LatLng(0, .04),
+    ]);
+    // Toque en el mapa con mismas coordenadas que el último punto tampoco agrega.
+    await add(t, '0', '.03');
+    expect(draft(t), hasLength(4));
+    t.widget<FlutterMap>(find.byType(FlutterMap)).options.onTap!(
+      const TapPosition(Offset.zero, Offset.zero),
+      const LatLng(0, .03),
+    );
+    await t.pump();
+    expect(draft(t), hasLength(4));
+  });
 }
