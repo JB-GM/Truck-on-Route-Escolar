@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_appauth/flutter_appauth.dart'
+    show FlutterAppAuthUserCancelledException;
 import 'package:geolocator/geolocator.dart';
 
 import '../../core/api_client.dart';
@@ -119,8 +121,17 @@ class _LiveDriverScreenState extends State<LiveDriverScreen> {
         await _api.request('GET', '/me') as Map,
       );
       if (me['role'] != 'chofer') {
-        _auth!.clearLocalSession();
-        throw const ApiError(403, 'Esta entrada es solo para choferes.');
+        // Cerrar también la sesión SSO de Keycloak; si solo se borra la local,
+        // el navegador vuelve a entrar con la misma cuenta (I1, issue #3).
+        try {
+          await _auth!.signOut();
+        } catch (_) {
+          _auth!.clearLocalSession();
+        }
+        throw const ApiError(
+          403,
+          'Esta entrada es solo para choferes. Entra con tu cuenta de chofer.',
+        );
       }
       if (!mounted) return;
       setState(() => _me = me);
@@ -133,6 +144,8 @@ class _LiveDriverScreenState extends State<LiveDriverScreen> {
         );
       } catch (_) {}
       _startPolling();
+    } on FlutterAppAuthUserCancelledException {
+      if (mounted) setState(() => _error = 'Cancelaste el inicio de sesión.');
     } catch (e) {
       if (mounted) {
         setState(
