@@ -1,5 +1,8 @@
-﻿param([string]$PublicHost='localhost')
+﻿param([string]$PublicHost)
 $ErrorActionPreference='Stop'
+. "$PSScriptRoot/environment.ps1"
+$environment = Get-TruckEnvironment -PublicHost $PublicHost
+$PublicHost = $environment.PublicHost
 Set-Location (Split-Path $PSScriptRoot -Parent)
 function Run([string]$program,[string[]]$arguments){
  $previous=$ErrorActionPreference

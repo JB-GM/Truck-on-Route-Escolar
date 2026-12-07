@@ -1,5 +1,8 @@
-﻿param([string]$PublicHost='localhost')
+﻿param([string]$PublicHost)
 $ErrorActionPreference='Stop'
+. "$PSScriptRoot/environment.ps1"
+$environment = Get-TruckEnvironment -PublicHost $PublicHost
+$PublicHost = $environment.PublicHost
 Set-Location (Split-Path $PSScriptRoot -Parent)
 $values=@{}
 Get-Content -LiteralPath '.env' | ForEach-Object {if($_ -match '^([A-Z0-9_]+)=(.*)$'){$values[$Matches[1]]=$Matches[2].Trim('"',"'")}}

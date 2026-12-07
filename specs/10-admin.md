@@ -14,6 +14,13 @@ LiveAdminDashboard ya conecta catálogos, DriversScreen de Anahi, editor de ruta
 
 apps/admin/lib/features/dashboard/live/, features/catalog/, features/scheduling/; tools/; compose.yaml solo si un fallo real lo exige.
 
+### Criterios A3 · entorno compartido
+
+- Arranque, configuración, web y APK reutilizan el host explícito o el issuer de `.env`; localhost solo si todavía no hay configuración.
+- Panel y APK rechazan una dirección incompatible con el servidor configurado. APK rechaza loopback. API 8090, Keycloak 8091 y web 4200: valores incompatibles fallan antes de modificar Keycloak.
+- Verificación de solo lectura: `/ready`, issuer OIDC, claves públicas y CORS. Mostrar SHA local y URLs públicas, nunca secretos.
+- Registrar host/base común y evidencia; repetir el arranque conserva cuentas, base e imágenes. Distinguir comprobación local de otra clonación y acceso físico desde otros equipos.
+
 ### Trabajo pendiente (en orden)
 
 - [ ] **A1 · P1 · Corregir la preparación del desvío.** En service_map.dart, DetourEditor inicializa _path con toda la ruta y después antepone la posición. Revisar y precargar únicamente el tramo pendiente, manteniendo una referencia clara a la última ubicación; Borrar trazado no debe inducir a reutilizar el tramo ya recorrido. Rechazar NaN/infinito en las coordenadas manuales. Añadir prueba con progreso intermedio y guardar un desvío válido sin alterar ruta fija ni puntos atendidos. Coordinar con R3.
