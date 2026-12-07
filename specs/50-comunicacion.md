@@ -1,38 +1,255 @@
 # Tarea 5 · ciudadano B, ETA, avisos y chat · issue #6
 
-## Pendientes asignados para el cierre · 2026-12-03
+## Pendientes asignados para el cierre · 2026-12-07
 
 Responsable: **oswaldoaguilar12**. Tarea 5, issue **#6**.
-Base revisada: `origin/main` en `2f0e10f`, con #46/#47 fusionados.
-Estado: implementación integrada; cierre y aceptación pendientes. No volver a empezar el módulo.
+Base: `origin/main` actualizado (SHA fd1f78f o posterior tras PR de JB-GM).
+Estado: implementación integrada; C2/C3/C4 y mejora de UI pendientes.
 
 ### Ya implementado
 
-ETA en servidor, avisos/contacto públicos y editables, chat real texto/imagen e imágenes autenticadas ya existen. Se probó PNG sintético y persistencia al reiniciar API; galería real y apps externas siguen sin evidencia completa. No rehacer API/tabla de mensajes ni usar el chat demo para la entrega.
+ETA en servidor, avisos/contacto públicos y editables, chat real texto/imagen e imágenes autenticadas. C1 corregido por JB-GM (ver abajo). No rehacer API/tabla de mensajes ni usar el chat demo.
 
 ### Archivos de trabajo
 
-apps/mobile/lib/features/chat/connected_chat.dart y su equivalente en apps/admin; features/notices/, features/contact/; api/lib/src/modules/communication/ y eta/. citizen_map_screen.dart se coordina con Sandra.
+`apps/mobile/lib/features/chat/chat_screen.dart`; `apps/admin/lib/features/chat/` (si aplica); `features/notices/`, `features/contact/`; `api/lib/src/modules/communication/` y `eta/`. `citizen_map_screen.dart` se coordina con Sandra antes de tocar.
 
 ### Trabajo pendiente (en orden)
 
-- [ ] **C1 · P1 · Evitar pérdida de texto durante envío lento.** Inspección: _send envía el texto actual y, al recibir éxito, hace _draft.clear(); el TextField sigue editable durante _sending. Añadir regresión: enviar A, escribir B mientras la petición está pendiente y resolver 201; B no debe perderse. Deshabilitar el editor durante envío o limpiar solo el contenido efectivamente enviado. Resolverlo igual en ambos ConnectedChat; conservar borrador ante error y no afirmar entrega sin confirmación HTTP.
+- [x] **C1 · P1 · Evitar pérdida de texto durante envío lento.** Código corregido por JB-GM en rama `fix/2-spec-cierre` (commit 96e71e2): `_send()` guarda el texto en `text` antes del `await` y solo borra `_draft` si `_draft.text == text` al completar. **Pendiente de Oswaldo**: añadir prueba Flutter de regresión en `test/chat/chat_screen_test.dart` que simule: (1) enviar texto «A», (2) escribir «B» en `_draft` mientras la petición está pendiente, (3) resolver el envío con éxito, (4) verificar que `_draft.text == 'B'`. Usar `ChatController` inyectado con `Future.delayed` para controlar el tiempo. No tocar la lógica corregida ni el chat del panel admin (ya tiene el mismo patrón).
 
-- [ ] **C2 · P1 · Aceptar galería y conversación entre dispositivos.** Tras I1, enviar texto/foto real desde Android y responder desde web; probar solo texto, solo imagen, ambos, fallo de conexión/reintento y servicio cerrado de solo lectura. Confirmar 5 MB/PNG/JPEG y errores 413/415; verificar que lectura requiere participante y que reiniciar conserva archivo/mensaje. No subir fotos privadas a Git ni convertir GET /images en URL pública.
+- [ ] **C2 · P1 · Aceptar galería y conversación entre dispositivos.** Tras I1: enviar texto/foto real desde Android y responder desde web. Probar solo texto, solo imagen, ambos, fallo de conexión/reintento y servicio cerrado. Confirmar 5 MB/PNG/JPEG y errores 413/415; reiniciar conserva archivo/mensaje. No subir fotos privadas a Git ni convertir GET /images en URL pública.
 
-- [ ] **C3 · P1 · Aceptar ETA y aviso único con visibilidad.** Punto elegido: ETA <=5 min muestra aviso una vez por servicio/punto en sesión; pausa/sin GPS/antiguo/atendido/omitido no avisan. Revisar _checkAlert: controla _covered, pero no el estado visible de la app antes de shouldAlert. Probar respuesta en vuelo al ocultar/volver: no marcar aviso como mostrado si no fue visible. Coordinar la corrección de citizen_map_screen.dart con Sandra; no crear otro tracker ni push.
+- [ ] **C3 · P1 · Aceptar ETA y aviso único con visibilidad.** ETA ≤5 min muestra aviso una vez por servicio/punto en sesión; pausa/sin GPS/antiguo/atendido/omitido no avisan. `_checkAlert` controla `_covered`, pero no el estado visible de la app antes de `shouldAlert`. Coordinar con Sandra la corrección en `citizen_map_screen.dart`; no crear otro tracker ni push.
 
-- [ ] **C4 · P1 · Aceptar contacto y avisos públicos.** Con datos configurados por JB-GM: publicar aviso por ruta y comprobarlo sin login; probar teléfono/correo/WhatsApp abriendo las apps adecuadas, estado sin configurar y contactos inválidos. Con Alely, comprobar contacto conservado sin conexión. No llamar ni enviar mensajes a números de demostración; no agregar formulario de reportes ciudadano.
+- [ ] **C4 · P1 · Aceptar contacto y avisos públicos.** Con datos configurados por JB-GM: publicar aviso y comprobarlo sin login; probar teléfono/correo/WhatsApp, estado sin configurar y contactos inválidos. No llamar ni enviar mensajes a números de demostración; no agregar formulario de reportes.
+
+- [ ] **U5 · P2 · Mejorar la pantalla de avisos, contacto y chat móvil.** Ver sección «Mejoras de interfaz móvil» más abajo. Rama sugerida: `ui/5-comunicacion`. PR con `Refs #6 (UI)`. Prerequisito: C2 validado.
 
 ### Dependencias y coordinación
 
-C1 puede empezar ahora. C2 depende de I1/A3 y un servicio asignado; C3 físico depende de R2 y se coordina con M3; C4 requiere contacto acordado con JB-GM. Este integrante mantiene las dos copias del chat juntas.
+C1 (prueba pendiente) puede hacerse ahora. C2 depende de I1/A3; C3 depende de R2 y se coordina con M3; C4 requiere datos de contacto de JB-GM. U5 va después de C2.
 
 ### Entrega y condición de cierre
 
-Crear una rama propia desde main actualizado, por ejemplo `fix/6-cierre-comunicacion`. Leer `docs/PLAN_CIERRE_EQUIPO.md` antes de editar. Cada corrección debe incluir reproducción, prueba y evidencia real; si un caso funciona, documentarlo sin fabricar cambios. Entregar informe `docs/evidencias/tarea-5.md` con commit, dispositivo/entorno, pasos, resultado observado y pendientes; no incluir contraseñas, tokens, fotos privadas ni coordenadas personales.
+Para C1-C4 usar rama `fix/6-cierre-comunicacion`. Para U5 usar `ui/5-comunicacion`. Leer `docs/PLAN_CIERRE_EQUIPO.md`. Entregar informe `docs/evidencias/tarea-5.md`. No incluir contraseñas, tokens, fotos privadas.
 
-Ejecutar análisis/pruebas de cada módulo modificado; si se modifica API, probar con PostgreSQL cuando corresponda y mantener YAML/JSON coherentes. Build web o APK según el cambio. PR con `Refs #6`; no usar `Closes` mientras queden criterios pendientes. Solo JB-GM acepta la evidencia y cierra el issue/fusiona.
+Ejecutar `flutter analyze` y `flutter test apps/mobile` antes de cada PR; si se modifica API, `dart test api/`. Build APK antes de C2 y U5. PR con `Refs #6`; no usar `Closes`. **Solo JB-GM revisa, aprueba y fusiona. Oswaldo no debe usar auto-merge ni solicitar fusión a otra persona.**
+
+---
+
+## Mejoras de interfaz móvil · U5
+
+> **Lectura obligatoria antes de empezar.** Esta sección define todo lo que se puede y no se puede tocar. Cualquier cambio fuera de los archivos autorizados será rechazado en la revisión.
+
+### Objetivo
+
+Mejorar visualmente las pantallas de avisos, contacto y chat del APK: avisos como tarjetas, contacto con avatar por medio y chat con nombres de remitente más legibles.
+
+### Archivos autorizados
+
+| Archivo | Acción |
+|---------|--------|
+| `apps/mobile/lib/features/notices/notices_screen.dart` | Editar |
+| `apps/mobile/lib/features/contact/contact_screen.dart` | Editar |
+| `apps/mobile/lib/features/chat/chat_screen.dart` | Editar |
+
+**Prohibido editar** `notices_controller.dart`, `notice.dart`, `municipality_contact.dart`, `proximity_alert.dart`, `demo_data_banner.dart`, `connected_chat.dart`, `chat_controller.dart`, `chat_message.dart`, ni ningún archivo fuera de los tres listados. No tocar nada en `apps/admin/`.
+
+### Cambios OBLIGATORIOS en `notices_screen.dart`
+
+#### 1. Reemplazar el `ListTile` de cada aviso por una `Card`
+
+En el `for (final notice in notices)` sustituir el `ListTile` suelto por:
+
+```dart
+Card(
+  margin: const EdgeInsets.only(bottom: 8),
+  child: ListTile(
+    leading: Icon(
+      Icons.campaign_outlined,
+      color: Theme.of(context).colorScheme.primary,
+    ),
+    title: Text(notice.message),
+    subtitle: Text(
+      formatLocalDateTime(notice.createdAt),
+      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+        color: Theme.of(context).colorScheme.onSurfaceVariant,
+      ),
+    ),
+  ),
+),
+```
+
+#### 2. Mejorar el estado vacío
+
+Reemplazar el `ListTile(leading: Icon(Icons.notifications_none), title: Text('Sin avisos por ahora.'))` por:
+
+```dart
+Padding(
+  padding: const EdgeInsets.symmetric(vertical: 48),
+  child: Center(
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(
+          Icons.notifications_none_outlined,
+          size: 56,
+          color: Theme.of(context).colorScheme.onSurfaceVariant,
+        ),
+        const SizedBox(height: 12),
+        Text(
+          'Sin avisos por ahora.',
+          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
+        ),
+      ],
+    ),
+  ),
+),
+```
+
+No cambiar el texto de actualización al pie, el `DemoDataBanner` ni la lógica de error.
+
+### Cambios OBLIGATORIOS en `contact_screen.dart`
+
+#### 1. Envolver cada `_ContactTile` en una `Card`
+
+Reemplazar los tres `if (contact.phoneUri != null) _ContactTile(...)`, etc., por:
+
+```dart
+if (contact.phoneUri != null)
+  Card(
+    margin: const EdgeInsets.only(bottom: 8),
+    child: _ContactTile(
+      icon: Icons.phone_outlined,
+      label: 'Teléfono',
+      value: contact.phone!,
+      uri: contact.phoneUri!,
+    ),
+  ),
+if (contact.emailUri != null)
+  Card(
+    margin: const EdgeInsets.only(bottom: 8),
+    child: _ContactTile(
+      icon: Icons.email_outlined,
+      label: 'Correo',
+      value: contact.email!,
+      uri: contact.emailUri!,
+    ),
+  ),
+if (contact.whatsappUri != null)
+  Card(
+    margin: const EdgeInsets.only(bottom: 8),
+    child: _ContactTile(
+      icon: Icons.chat_outlined,
+      label: 'WhatsApp',
+      value: contact.whatsapp!,
+      uri: contact.whatsappUri!,
+    ),
+  ),
+```
+
+No tocar la clase `_ContactTile` ni su lógica de `onTap`/copiar.
+
+#### 2. Mejorar el estado sin configurar
+
+Reemplazar el `ListTile(leading: ..., title: ..., subtitle: ...)` del estado `!contact.isConfigured` por:
+
+```dart
+Padding(
+  padding: const EdgeInsets.symmetric(vertical: 48),
+  child: Center(
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(
+          Icons.contact_support_outlined,
+          size: 56,
+          color: Theme.of(context).colorScheme.onSurfaceVariant,
+        ),
+        const SizedBox(height: 12),
+        Text(
+          'Contacto aún no configurado.',
+          style: Theme.of(context).textTheme.titleSmall,
+        ),
+        const SizedBox(height: 4),
+        Text(
+          'El municipio todavía no registra sus medios de contacto.',
+          textAlign: TextAlign.center,
+          style: Theme.of(context).textTheme.bodySmall?.copyWith(
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
+        ),
+      ],
+    ),
+  ),
+),
+```
+
+### Cambios OBLIGATORIOS en `chat_screen.dart`
+
+#### 1. Nombre del remitente con color
+
+En la clase `_MessageBubble`, en el `Text` que muestra `mine ? 'Tú' : otherPartyLabel`, añadir estilo de color:
+
+```dart
+Text(
+  mine ? 'Tú' : otherPartyLabel,
+  style: theme.textTheme.labelMedium?.copyWith(
+    color: mine
+        ? theme.colorScheme.primary
+        : theme.colorScheme.secondary,
+    fontWeight: FontWeight.bold,
+  ),
+),
+```
+
+#### 2. Tooltip del botón de adjuntar
+
+Cambiar `tooltip: 'Adjuntar imagen (pendiente)'` en el `IconButton` deshabilitado:
+
+```dart
+const IconButton(
+  tooltip: 'Adjuntar imagen (próximamente)',
+  icon: Icon(Icons.add_photo_alternate_outlined),
+  onPressed: null,
+),
+```
+
+No cambiar el `onPressed: null` ni ninguna otra propiedad.
+
+### Restricciones técnicas
+
+- **No agregar imports** nuevos más allá de los ya presentes en cada archivo.
+- **No cambiar** `ChatController`, `NoticesController`, `MunicipalityContact` ni ningún archivo `_controller.dart`.
+- **No cambiar** la firma de constructores de `ChatScreen`, `NoticesScreen` ni `ContactScreen`: sus callers dependen de ellos.
+- **No cambiar** `_send()`, `startAutoRefresh()`, `stopAutoRefresh()` ni `refresh()`.
+- **No tocar** `demo_data_banner.dart` ni `proximity_alert.dart`.
+
+### Verificación antes del PR
+
+```bash
+cd apps/mobile
+flutter analyze
+flutter test
+flutter build apk --debug \
+  --dart-define=API_BASE_URL=http://192.168.1.81:8090 \
+  --dart-define=KEYCLOAK_ISSUER=http://192.168.1.81:8091/realms/truck \
+  --dart-define=KEYCLOAK_CLIENT_ID=truck-mobile \
+  --dart-define=ALLOW_INSECURE_DEV_AUTH=true
+```
+
+Adjuntar capturas: (a) lista de avisos con tarjetas, (b) contacto con tarjetas por medio, (c) chat con nombres de remitente en color. No afirmar que el APK funcionó sin instalarlo.
+
+### Criterio de aceptación visual
+
+- Avisos como tarjetas con icono verde y fecha en gris claro.
+- Estado vacío de avisos y contacto con icono grande centrado.
+- Contacto: cada medio en tarjeta separada.
+- Chat: nombre del remitente en azul/verde según emisor.
+- Sin texto cortado a 360 dp ni desbordamiento.
 
 ---
 
