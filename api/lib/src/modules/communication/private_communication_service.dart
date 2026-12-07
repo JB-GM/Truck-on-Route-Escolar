@@ -111,7 +111,11 @@ class PrivateCommunicationService {
       final pattern = key == 'phone'
           ? RegExp(r'^\+?\d{7,15}$')
           : RegExp(r'^\+?\d{10,15}$');
-      if (!pattern.hasMatch(compact)) invalid('Número de $key inválido.');
+      if (!pattern.hasMatch(compact)) {
+        // Nombre visible del campo, no el nombre interno del JSON.
+        final label = key == 'phone' ? 'teléfono' : 'WhatsApp';
+        invalid('Número de $label inválido.');
+      }
     }
     return database.write((db) => repository.updateContact(db, data));
   }

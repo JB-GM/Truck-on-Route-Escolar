@@ -31,6 +31,13 @@ apps/admin/lib/features/dashboard/live/, features/catalog/, features/scheduling/
 
 - [ ] **A4 · P1 · Cerrar y aprobar la entrega.** Configurar datos municipales válidos; coordinar los ocho escenarios de specs/01-alcance.md; compilar APK/web con la IP acordada y registrar commit/configuración. Revisar los cinco informes, CI y PR antes de cerrar issues. Solo JB-GM aprueba/fusiona o decide el destino del PR #48; no asignar porcentajes ni commits ficticios.
 
+### Criterios A1 · borrador de desvío
+
+- Con posición, iniciar en la última coordenada y conservar solo los vértices posteriores al avance por distancia, usando la proyección local del servidor. Sin posición se copia todo el trazado.
+- Borrar y Deshacer conservan la última posición como ancla visible. No enviar menos de dos vértices ni duplicados consecutivos. Rechazar NaN, infinito y valores fuera de rango.
+- Durante guardado se bloquea toda edición y el reenvío. Los errores conservan el borrador. PATCH envía solo remaining_path; no modifica el objeto recibido, ruta fija ni puntos atendidos.
+- Pruebas: segmentos desiguales, progreso 0/intermedio/1, sin posición, cancelar, borrar/deshacer, entrada inválida y petición lenta/error/reintento. La aceptación física coordinada R3 queda pendiente.
+
 ### Dependencias y coordinación
 
 Puede empezar A1/A3 ahora. A2 necesita I1 y R2 para el flujo móvil; A4 requiere la evidencia de las cinco tareas. JB-GM mantiene el editor web; Alely mantiene la operación del chofer.

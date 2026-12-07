@@ -2320,6 +2320,7 @@
       "put": {
         "operationId": "position",
         "summary": "Guardar última posición del chofer asignado activo. Sin historial.",
+        "description": "Solo con el recorrido active. El servidor calcula progress sobre el trazado del servicio (no retrocede por ruido ni salta tramos en cruces; fuera del corredor de 100 m conserva el avance). recorded_at no puede estar a más de 2 minutos en el futuro (400). En pausa u otro estado, o con recorded_at anterior/igual a la última posición, responde 409.",
         "security": [
           {
             "Bearer": []
@@ -2443,7 +2444,7 @@
     "/api/v1/services/{id}/points/{point_id}": {
       "patch": {
         "operationId": "point",
-        "summary": "Atender/omitir punto propio durante recorrido activo. skipped requiere reason.",
+        "summary": "Atender/omitir punto propio con el recorrido active o paused (409 en otro estado). skipped requiere reason.",
         "security": [
           {
             "Bearer": []
@@ -4173,8 +4174,10 @@
           },
           "reason": {
             "type": "string",
+            "nullable": true,
             "minLength": 1,
-            "maxLength": 300
+            "maxLength": 300,
+            "description": "Obligatorio si status es skipped; ausente o null si es attended."
           }
         },
         "required": [

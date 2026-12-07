@@ -6,6 +6,18 @@ import 'package:image_picker/image_picker.dart';
 
 import '../../core/api_client.dart';
 
+/// Texto que queda en el editor cuando el servidor confirma el envío de [sent].
+///
+/// Solo se quita lo que se envió: si mientras tanto se agregó texto al final se
+/// conserva lo agregado; si se reemplazó, se conserva completo.
+String draftAfterSend(String current, String sent) {
+  if (current == sent) return '';
+  if (sent.isNotEmpty && current.startsWith(sent)) {
+    return current.substring(sent.length).trimLeft();
+  }
+  return current;
+}
+
 /// Conversación real: bytes protegidos con Authorization, nunca URL pública.
 class ConnectedChat extends StatefulWidget {
   const ConnectedChat({
@@ -111,18 +123,28 @@ class _ConnectedChatState extends State<ConnectedChat> {
   Future<void> _send() async {
     if (_sending || _closed) return;
     if (_draft.text.trim().isEmpty && _attachment == null) return;
+    // Lo que se envía queda fijo: lo escrito mientras la petición está
+    // pendiente no se pierde al confirmarse el envío (C1, issue #6).
+    final sentText = _draft.text;
+    final sentImage = _attachment;
     setState(() => _sending = true);
     try {
       await widget.api.message(
         widget.serviceId,
-        text: _draft.text,
-        image: _attachment,
+        text: sentText,
+        image: sentImage,
         filename: _filename,
       );
       if (!mounted) return;
       setState(() {
-        _draft.clear();
-        _attachment = null;
+        final remaining = draftAfterSend(_draft.text, sentText);
+        if (remaining != _draft.text) {
+          _draft.value = TextEditingValue(
+            text: remaining,
+            selection: TextSelection.collapsed(offset: remaining.length),
+          );
+        }
+        if (identical(_attachment, sentImage)) _attachment = null;
         _error = null;
       });
       await _refresh();

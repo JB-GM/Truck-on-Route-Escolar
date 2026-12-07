@@ -1,0 +1,77 @@
+# Evidencia · Tarea 2 · chofer A, acceso y perfiles · issue #3
+
+Responsable: AnahiTrejoG. Aprobación y fusión: solo JB-GM.
+Este informe registra únicamente lo ejecutado; I2 e I3 siguen pendientes.
+
+## I1 · Validar el primer acceso real del chofer · 2026-12-05
+
+- Rama: `fix/3-aceptacion-acceso`. Base: `origin/main` **b43e4bf**.
+- Entorno: computadora Windows de la integrante con Docker Desktop
+  (`tools/start_local.ps1`, host `localhost`), panel con `tools/run_admin.ps1`
+  en Chrome y APK debug en **emulador Android** (AVD Medium Phone API 36.1).
+- Red del emulador: `adb reverse tcp:8091 tcp:8091` y `adb reverse tcp:8090
+  tcp:8090`; la app se ejecutó con
+  `KEYCLOAK_ISSUER=http://localhost:8091/realms/truck`,
+  `API_BASE_URL=http://localhost:8090` y `ALLOW_INSECURE_DEV_AUTH=true`, de modo
+  que el `iss` del token coincide con el que valida la API.
+- Tipo de evidencia: **prueba manual real** con Keycloak 26.8.2, API y
+  PostgreSQL locales (no HTTP simulado), más pruebas de widget con SDK y HTTP
+  simulados para la corrección. **No** se probó en teléfono físico: depende
+  del host común de A3 (#50, aún en borrador).
+- Cuentas: chofer ficticio `chofer.i1` creado para esta prueba y la cuenta
+  administradora local. No se registran contraseñas, tokens ni capturas con
+  credenciales.
+
+### Casos y resultados
+
+| Caso | Pasos | Esperado | Observado |
+|---|---|---|---|
+| 1 | Panel → Choferes → Nuevo chofer `chofer.i1` | Alta con contraseña temporal mostrada una vez | Correcto; se entregó en privado |
+| 2 | APK → Acceso para choferes → Entrar con Keycloak → usuario y contraseña temporal | Keycloak exige cambio y vuelve al APK con el perfil | Keycloak mostró «You need to change your password to activate your account»; tras el cambio la app mostró «chofer uno i · Perfil · Chofer» y «Sin recorrido asignado hoy» |
+| 3 | Entrar con Keycloak y cancelar con Atrás | Mensaje de cancelación y reintento posible | **Antes:** «No se pudo iniciar sesión. Reintenta el acceso de Keycloak.» (genérico). **Después de la corrección:** «Cancelaste el inicio de sesión.» |
+| 4 | Cerrar sesión desde el APK y volver a entrar | Keycloak pide credenciales otra vez | Correcto: tras salir, Keycloak volvió a pedir usuario y contraseña; nueva entrada correcta. El riesgo por inspección sobre `post.logout.redirect.uris` **no se reprodujo** |
+| 5 | Entrar por error con la cuenta administradora y luego volver a pulsar Entrar | Acceso denegado y posibilidad de entrar con otra cuenta | **Antes (fallo reproducido):** «Esta entrada es solo para choferes.» y al volver a pulsar Entrar el SSO del navegador entraba de nuevo como administrador sin pedir credenciales; la usuaria quedaba atrapada. **Después:** «Esta entrada es solo para choferes. Entra con tu cuenta de chofer.» y el siguiente acceso pide usuario y contraseña; se entró como `chofer.i1` |
+| 6 | Panel → Programación para hoy con `chofer.i1`, camión y ruta; APK → Actualizar | La asignación aparece en el APK | Correcto: «2026-12-05 · Programado», mapa con atribución OSM, ruta y camión, botón Iniciar y punto de recolección. No se inició el recorrido (pertenece a R2) |
+
+### Corrección
+
+`apps/mobile/lib/features/driver/live_driver_screen.dart`, solo en `_login`
+(sección de acceso; sin cambios en GPS, recorrido ni chat):
+
+- Con rol distinto de `chofer`, se llama `MobileAuthClient.signOut()` (cierre de
+  sesión de Keycloak con `id_token_hint`) en lugar de solo
+  `clearLocalSession()`. Si Keycloak no responde, se borra la sesión local.
+- `FlutterAppAuthUserCancelledException` se informa como cancelación, según
+  `docs/ISSUE_3_CONTINUIDAD.md`.
+
+Regresiones nuevas en `apps/mobile/test/auth/live_driver_access_test.dart`:
+cierre SSO con rol administrador, borrado local si el cierre falla y mensaje de
+cancelación. Sin cambios en dependencias, lockfiles, contrato, OpenAPI, SQL,
+Keycloak, scripts ni `main.dart`.
+
+### Verificaciones del módulo (apps/mobile)
+
+Ejecutadas en la computadora de la integrante sobre la rama con la corrección:
+
+- `dart format --output=none --set-exit-if-changed lib test`: 53 archivos, 0 cambios.
+- `flutter analyze`: «No issues found!».
+- `flutter test`: «All tests passed!» (149 pruebas, incluidas las 3 nuevas).
+- APK debug compilado e instalado con `flutter run` en el emulador para los
+  casos manuales. No se generó build de release ni se subieron binarios.
+
+### Observaciones fuera de la tarea 2 (solo se reportan)
+
+- `apps/mobile/lib/main.dart` muestra «Consulta la recolecci?n de tu municipio»
+  (acento dañado). Archivo compartido; no se modificó.
+- En la pantalla del recorrido el estado del punto se muestra como «pending»
+  sin traducir (tarea 3).
+- En un emulador recién borrado, Chrome pide configurar una cuenta de Google la
+  primera vez que AppAuth abre el navegador; se omite sin cuenta y luego aparece
+  la página de Keycloak.
+
+### Pendiente
+
+- I1 en teléfono físico con el host común de A3 (#50).
+- I2: renovación con token vencido, sesión invalidada y pérdida de red.
+- I3: crear/editar/desactivar/reactivar con sesión abierta del chofer, con
+  alelylira1-bit.
