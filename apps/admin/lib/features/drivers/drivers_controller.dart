@@ -72,6 +72,9 @@ class DriversListController extends ChangeNotifier {
     return updated;
   }
 
+  /// Lanza [DriversApiException] si falla. Devuelve la contraseña nueva.
+  Future<String> resetPassword(String id) => api.resetPassword(id);
+
   void _replace(Driver driver) {
     final index = _drivers.indexWhere((d) => d.id == driver.id);
     _drivers = [

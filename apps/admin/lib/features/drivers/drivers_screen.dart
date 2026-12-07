@@ -51,6 +51,23 @@ class _DriversScreenState extends State<DriversScreen> {
     );
   }
 
+  Future<void> _detail(Driver driver) async {
+    await showDialog<void>(
+      context: context,
+      builder: (_) => _DriverDetailDialog(
+        driver: driver,
+        onEdit: () async {
+          Navigator.pop(context);
+          await _edit(driver);
+        },
+        onResetPassword: () async {
+          Navigator.pop(context);
+          await _resetPassword(driver);
+        },
+      ),
+    );
+  }
+
   Future<void> _edit(Driver driver) async {
     final updated = await showDialog<Driver>(
       context: context,
@@ -63,6 +80,25 @@ class _DriversScreenState extends State<DriversScreen> {
       widget.onChanged?.call();
       _snack('Datos de ${updated.name} actualizados.');
     }
+  }
+
+  Future<void> _resetPassword(Driver driver) async {
+    final String password;
+    try {
+      password = await _controller.resetPassword(driver.id);
+    } on DriversApiException catch (e) {
+      if (mounted) _snack(e.message);
+      return;
+    }
+    if (!mounted) return;
+    await showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => TemporaryPasswordDialog(
+        created: CreatedDriver(driver, password),
+        isReset: true,
+      ),
+    );
   }
 
   Future<void> _setActive(Driver driver, bool active) async {
@@ -172,6 +208,7 @@ class _DriversScreenState extends State<DriversScreen> {
                     if (driver != drivers.first) const Divider(height: 1),
                     _DriverTile(
                       driver: driver,
+                      onTap: () => _detail(driver),
                       onEdit: () => _edit(driver),
                       onToggle: () => _setActive(driver, !driver.active),
                     ),
@@ -188,11 +225,13 @@ class _DriversScreenState extends State<DriversScreen> {
 class _DriverTile extends StatelessWidget {
   const _DriverTile({
     required this.driver,
+    required this.onTap,
     required this.onEdit,
     required this.onToggle,
   });
 
   final Driver driver;
+  final VoidCallback onTap;
   final VoidCallback onEdit;
   final VoidCallback onToggle;
 
@@ -206,6 +245,7 @@ class _DriverTile extends StatelessWidget {
     leading: CircleAvatar(child: Text(_initials(driver.name))),
     title: Text(driver.name),
     subtitle: Text(driver.phone),
+    onTap: onTap,
     trailing: Wrap(
       spacing: 8,
       crossAxisAlignment: WrapCrossAlignment.center,
@@ -222,6 +262,115 @@ class _DriverTile extends StatelessWidget {
         ),
       ],
     ),
+  );
+}
+
+/// Muestra todos los datos del chofer. El administrador puede editar
+/// o generar una nueva contraseña desde aquí.
+class _DriverDetailDialog extends StatelessWidget {
+  const _DriverDetailDialog({
+    required this.driver,
+    required this.onEdit,
+    required this.onResetPassword,
+  });
+
+  final Driver driver;
+  final VoidCallback onEdit;
+  final VoidCallback onResetPassword;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return AlertDialog(
+      title: Row(
+        children: [
+          CircleAvatar(
+            child: Text(
+              driver.name
+                  .trim()
+                  .split(RegExp(r'\s+'))
+                  .take(2)
+                  .map((p) => p.isEmpty ? '' : p[0])
+                  .join()
+                  .toUpperCase(),
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(child: Text(driver.name)),
+        ],
+      ),
+      content: SizedBox(
+        width: 380,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            _DetailRow(
+              label: 'Usuario',
+              value: driver.username.isEmpty ? '—' : driver.username,
+            ),
+            const Divider(height: 24),
+            _DetailRow(label: 'Nombre', value: driver.name),
+            const SizedBox(height: 8),
+            _DetailRow(label: 'Teléfono', value: driver.phone),
+            const SizedBox(height: 8),
+            _DetailRow(
+              label: 'Estado',
+              value: driver.active ? 'Activo' : 'Inactivo',
+              valueColor: driver.active
+                  ? theme.colorScheme.primary
+                  : theme.colorScheme.error,
+            ),
+            const Divider(height: 24),
+            const Text(
+              'Las contraseñas las gestiona el administrador. Usa el botón '
+              '"Cambiar contraseña" para generar una nueva y entregarla al chofer.',
+              style: TextStyle(fontSize: 12),
+            ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Cerrar'),
+        ),
+        OutlinedButton.icon(
+          onPressed: onEdit,
+          icon: const Icon(Icons.edit_outlined),
+          label: const Text('Editar datos'),
+        ),
+        FilledButton.icon(
+          onPressed: onResetPassword,
+          icon: const Icon(Icons.lock_reset),
+          label: const Text('Cambiar contraseña'),
+        ),
+      ],
+    );
+  }
+}
+
+class _DetailRow extends StatelessWidget {
+  const _DetailRow({required this.label, required this.value, this.valueColor});
+  final String label;
+  final String value;
+  final Color? valueColor;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      SizedBox(
+        width: 90,
+        child: Text(
+          label,
+          style: Theme.of(context).textTheme.labelMedium
+              ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
+        ),
+      ),
+      Expanded(
+        child: SelectableText(value, style: TextStyle(color: valueColor)),
+      ),
+    ],
   );
 }
 
@@ -357,13 +506,22 @@ class _DriverFormDialogState extends State<_DriverFormDialog> {
 
 /// Muestra la contraseña temporal una sola vez. Al cerrar se descarta.
 class TemporaryPasswordDialog extends StatelessWidget {
-  const TemporaryPasswordDialog({super.key, required this.created});
+  const TemporaryPasswordDialog({
+    super.key,
+    required this.created,
+    this.isReset = false,
+  });
 
   final CreatedDriver created;
+  final bool isReset;
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-    title: Text('Chofer ${created.driver.name} creado'),
+    title: Text(
+      isReset
+          ? 'Nueva contraseña para ${created.driver.name}'
+          : 'Chofer ${created.driver.name} creado',
+    ),
     content: SizedBox(
       width: 380,
       child: Column(

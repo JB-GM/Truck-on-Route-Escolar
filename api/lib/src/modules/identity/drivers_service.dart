@@ -98,6 +98,7 @@ class DriversService {
     try {
       final driver = await store.insert(
         keycloakId: keycloakId,
+        username: username,
         name: name,
         phone: phone,
       );
@@ -114,6 +115,21 @@ class DriversService {
       }
       throw const DriverDependencyException();
     }
+  }
+
+  /// POST /drivers/{id}/reset-password: genera y establece nueva contraseña.
+  Future<String> resetPassword(String id) async {
+    if (!_uuid.hasMatch(id)) throw const DriverNotFoundException();
+    final current = await _guard(() => store.findById(id));
+    if (current == null) throw const DriverNotFoundException();
+    final password = _newPassword();
+    try {
+      await identity.resetDriverPassword(current.keycloakId, password);
+    } on Object catch (error) {
+      _log('No se restableció la contraseña en Keycloak: ${_cause(error)}');
+      throw const DriverDependencyException();
+    }
+    return password;
   }
 
   /// PATCH /drivers/{id}: `name`, `phone` y/o `active`.

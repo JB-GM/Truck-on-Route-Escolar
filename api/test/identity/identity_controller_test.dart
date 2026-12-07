@@ -19,6 +19,7 @@ void main() {
   const activeDriver = DriverProfile(
     id: '6f1c2a3b-0000-4000-8000-000000000001',
     keycloakId: 'sub-chofer-1',
+    username: 'chofer.prueba',
     name: 'Chofer de Prueba',
     phone: '0000000000',
     active: true,
@@ -87,6 +88,7 @@ void main() {
     const inactive = DriverProfile(
       id: '6f1c2a3b-0000-4000-8000-000000000001',
       keycloakId: 'sub-chofer-1',
+      username: 'chofer.prueba',
       name: 'Chofer de Prueba',
       phone: '0000000000',
       active: false,

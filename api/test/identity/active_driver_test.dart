@@ -17,6 +17,7 @@ void main() {
   DriverProfile profile({bool active = true}) => DriverProfile(
     id: '00000000-0000-4000-8000-000000000001',
     keycloakId: 'sub-chofer-1',
+    username: 'chofer.prueba',
     name: 'Chofer',
     phone: '1',
     active: active,
