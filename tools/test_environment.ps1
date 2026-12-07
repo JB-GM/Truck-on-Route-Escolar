@@ -39,8 +39,5 @@ try {
  $cases++
  Write-Output "OK: $cases casos de configuración aislados."
 } finally {
- Remove-Item -LiteralPath $envFile -ErrorAction SilentlyContinue
- Remove-Item -LiteralPath $helper -ErrorAction SilentlyContinue
- Remove-Item -LiteralPath $tools -ErrorAction SilentlyContinue
- Remove-Item -LiteralPath $fixture -ErrorAction SilentlyContinue
+ Remove-Item -LiteralPath $fixture -Recurse -Force -ErrorAction SilentlyContinue
 }
