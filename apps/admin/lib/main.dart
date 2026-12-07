@@ -30,12 +30,65 @@ class TruckAdminApp extends StatelessWidget {
       ? const CatalogDemoShell()
       : LiveAdminDashboard(session: AdminSessionScope.of(context));
 
+  static ThemeData _buildTheme() {
+    final cs = ColorScheme.fromSeed(
+      seedColor: const Color(0xFF1B6E3C),
+      brightness: Brightness.light,
+    );
+    return ThemeData(
+      colorScheme: cs,
+      useMaterial3: true,
+      cardTheme: CardThemeData(
+        elevation: 0,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: BorderSide(color: cs.outlineVariant.withValues(alpha: 0.5)),
+        ),
+        margin: EdgeInsets.zero,
+      ),
+      appBarTheme: AppBarTheme(
+        centerTitle: false,
+        elevation: 0,
+        scrolledUnderElevation: 2,
+        backgroundColor: cs.surface,
+        foregroundColor: cs.onSurface,
+        surfaceTintColor: cs.primary,
+        titleTextStyle: TextStyle(
+          fontSize: 20,
+          fontWeight: FontWeight.w600,
+          color: cs.onSurface,
+        ),
+      ),
+      navigationRailTheme: NavigationRailThemeData(
+        backgroundColor: cs.surfaceContainerLow,
+        indicatorColor: cs.primaryContainer,
+      ),
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(10),
+          ),
+        ),
+      ),
+      chipTheme: ChipThemeData(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+      ),
+      inputDecorationTheme: InputDecorationTheme(
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+        filled: true,
+        fillColor: cs.surfaceContainerLowest,
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 16,
+          vertical: 12,
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) => MaterialApp(
     title: 'Truck on Route · Administración',
-    theme: demoAdmin
-        ? adminPreviewTheme()
-        : ThemeData(colorSchemeSeed: Colors.green, useMaterial3: true),
+    theme: demoAdmin ? adminPreviewTheme() : _buildTheme(),
     // El retorno de Keycloak llega a /auth/callback; la app siempre parte
     // de la raíz y AdminSession procesa el código.
     initialRoute: requireLogin ? '/' : null,

@@ -63,8 +63,9 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   }
 
   Future<void> _send() async {
-    final sent = await _chat.sendText(_draft.text);
-    if (sent && mounted) _draft.clear();
+    final text = _draft.text;
+    final sent = await _chat.sendText(text);
+    if (sent && mounted && _draft.text == text) _draft.clear();
   }
 
   @override

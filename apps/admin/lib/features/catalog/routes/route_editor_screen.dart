@@ -6,6 +6,7 @@ import 'admin_route.dart';
 import 'copyright_link_stub.dart'
     if (dart.library.js_interop) 'copyright_link_web.dart';
 import 'demo_route_catalog.dart';
+import 'place_search_field.dart';
 import 'point_name_dialog.dart';
 
 enum _EditorMode { path, collectionPoint }
@@ -253,6 +254,29 @@ class _RouteEditorScreenState extends State<RouteEditorScreen> {
     if (mounted) Navigator.pop(context, true);
   }
 
+  Widget _searchAndMap() => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      PlaceSearchField(
+        onSelected: (result) {
+          _mapController.move(result.position, 15);
+          ScaffoldMessenger.of(context)
+            ..hideCurrentSnackBar()
+            ..showSnackBar(
+              SnackBar(
+                content: Text(
+                  'Mapa centrado en ${result.displayName.split(',').first}',
+                ),
+                duration: const Duration(seconds: 2),
+              ),
+            );
+        },
+      ),
+      const SizedBox(height: 8),
+      _map(),
+    ],
+  );
+
   Widget _map() => SizedBox(
     height: 430,
     child: ClipRRect(
@@ -455,10 +479,11 @@ class _RouteEditorScreenState extends State<RouteEditorScreen> {
                     'No se pudo cargar el fondo del mapa. El borrador se conserva; puedes usar coordenadas.',
                   ),
                 ),
-              _map(),
-              const SizedBox(height: 8),
+              _searchAndMap(),
+              const SizedBox(height: 4),
               const Text(
-                'Vista inicial de ejemplo en Ciudad de México. Desplázate a tu municipio o añade coordenadas.',
+                'Busca un lugar para centrar el mapa. Luego haz clic para ir dibujando los vértices de la ruta.',
+                style: TextStyle(fontSize: 12),
               ),
               const SizedBox(height: 16),
               Form(

@@ -10,7 +10,9 @@ class FakeIdentityProvider implements IdentityProvider {
   bool failCreate = false;
   bool failUpdate = false;
   bool failDelete = false;
+  bool failResetPassword = false;
   String? lastPassword;
+  String? lastResetPassword;
   var _next = 0;
 
   @override
@@ -45,6 +47,15 @@ class FakeIdentityProvider implements IdentityProvider {
     deleted.add(userId);
     accounts.remove(userId);
   }
+
+  @override
+  Future<void> resetDriverPassword(
+    String userId,
+    String newPassword,
+  ) async {
+    if (failResetPassword) throw const IdentityProviderException('caída');
+    lastResetPassword = newPassword;
+  }
 }
 
 /// Tabla drivers en memoria.
@@ -63,6 +74,7 @@ class FakeDriversStore implements DriversStore {
   @override
   Future<DriverProfile> insert({
     required String keycloakId,
+    required String username,
     required String name,
     required String phone,
   }) async {
@@ -72,6 +84,7 @@ class FakeDriversStore implements DriversStore {
     return rows[id] = DriverProfile(
       id: id,
       keycloakId: keycloakId,
+      username: username,
       name: name,
       phone: phone,
       active: true,
@@ -91,6 +104,7 @@ class FakeDriversStore implements DriversStore {
     return rows[id] = DriverProfile(
       id: id,
       keycloakId: current.keycloakId,
+      username: current.username,
       name: name ?? current.name,
       phone: phone ?? current.phone,
       active: active ?? current.active,

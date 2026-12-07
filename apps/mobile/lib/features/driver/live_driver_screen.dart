@@ -65,6 +65,7 @@ class _LiveDriverScreenState extends State<LiveDriverScreen> {
     _lifecycle = AppLifecycleListener(
       onHide: () {
         _visible = false;
+        _version++;
         _timer?.cancel();
       },
       onShow: () {

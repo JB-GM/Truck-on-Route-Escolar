@@ -177,6 +177,7 @@ void main() {
         'sub-chofer-1' => const DriverProfile(
           id: _driverId,
           keycloakId: 'sub-chofer-1',
+          username: 'chofer.prueba1',
           name: 'Chofer de prueba',
           phone: '0000000000',
           active: true,
@@ -184,6 +185,7 @@ void main() {
         'sub-chofer-2' => const DriverProfile(
           id: _otherDriverId,
           keycloakId: 'sub-chofer-2',
+          username: 'chofer.prueba2',
           name: 'Otro chofer de prueba',
           phone: '0000000000',
           active: true,
