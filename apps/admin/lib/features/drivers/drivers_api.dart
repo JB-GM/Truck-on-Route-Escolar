@@ -9,6 +9,7 @@ class Driver {
   const Driver({
     required this.id,
     required this.keycloakId,
+    required this.username,
     required this.name,
     required this.phone,
     required this.active,
@@ -17,6 +18,7 @@ class Driver {
   factory Driver.fromJson(Map<String, Object?> json) => Driver(
     id: json['id']! as String,
     keycloakId: json['keycloak_id']! as String,
+    username: (json['username'] as String?) ?? '',
     name: json['name']! as String,
     phone: json['phone']! as String,
     active: json['active']! as bool,
@@ -24,6 +26,7 @@ class Driver {
 
   final String id;
   final String keycloakId;
+  final String username;
   final String name;
   final String phone;
   final bool active;
@@ -104,6 +107,15 @@ class DriversApi {
       Driver.fromJson(body['driver']! as Map<String, Object?>),
       body['temporary_password']! as String,
     );
+  }
+
+  /// Genera y establece una nueva contraseña; la devuelve una sola vez.
+  Future<String> resetPassword(String id) async {
+    final body = await _send(
+      'POST',
+      '/api/v1/drivers/${Uri.encodeComponent(id)}/reset-password',
+    ) as Map<String, Object?>;
+    return body['temporary_password']! as String;
   }
 
   /// Solo los campos no nulos; `active: false` desactiva perfil y cuenta.

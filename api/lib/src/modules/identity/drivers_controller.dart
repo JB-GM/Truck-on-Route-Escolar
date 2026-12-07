@@ -11,6 +11,7 @@ import 'drivers_service.dart';
 /// - `GET /api/v1/drivers`
 /// - `POST /api/v1/drivers`: crea la cuenta en Keycloak y el perfil.
 /// - `PATCH /api/v1/drivers/{id}`: name, phone o active.
+/// - `POST /api/v1/drivers/{id}/reset-password`: genera nueva contraseña.
 ///
 /// No existe DELETE ni registro público. [handle] devuelve null si la
 /// petición no le corresponde.
@@ -26,20 +27,29 @@ class DriversController {
         .toList();
     final isOwn =
         segments.length >= 3 &&
-        segments.length <= 4 &&
+        segments.length <= 5 &&
         segments[0] == 'api' &&
         segments[1] == 'v1' &&
         segments[2] == 'drivers';
     if (!isOwn) return null;
-    final id = segments.length == 4 ? segments[3] : null;
+    final id = segments.length >= 4 ? segments[3] : null;
+    final action = segments.length == 5 ? segments[4] : null;
     final method = request.method;
     final allowed = id == null
         ? (method == 'GET' || method == 'POST')
-        : method == 'PATCH';
+        : action == null
+        ? method == 'PATCH'
+        : action == 'reset-password' && method == 'POST';
     if (!allowed) return null;
 
     return withUser(request, verifier, (_) async {
       try {
+        if (id != null && action == 'reset-password') {
+          final password = await service.resetPassword(id);
+          return jsonResponse(200, {'temporary_password': password}).change(
+            headers: {'cache-control': 'no-store', 'pragma': 'no-cache'},
+          );
+        }
         if (id != null) {
           final updated = await service.update(id, await _body(request));
           return jsonResponse(200, updated.toJson());

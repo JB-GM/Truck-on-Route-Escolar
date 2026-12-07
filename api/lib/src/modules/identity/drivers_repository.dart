@@ -13,6 +13,7 @@ abstract interface class DriversStore {
 
   Future<DriverProfile> insert({
     required String keycloakId,
+    required String username,
     required String name,
     required String phone,
   });
@@ -32,7 +33,8 @@ class DriversRepository implements DriversStore {
 
   final WithSession _withSession;
 
-  static const _columns = 'id::text, keycloak_id, name, phone, active';
+  static const _columns =
+      'id::text, keycloak_id, username, name, phone, active';
 
   Future<DriverProfile?> findByKeycloakId(String keycloakId) =>
       _withSession((session) async {
@@ -65,15 +67,21 @@ class DriversRepository implements DriversStore {
   @override
   Future<DriverProfile> insert({
     required String keycloakId,
+    required String username,
     required String name,
     required String phone,
   }) => _withSession((session) async {
     final rows = await session.execute(
       Sql.named(
-        'INSERT INTO drivers (keycloak_id, name, phone) '
-        'VALUES (@keycloak_id, @name, @phone) RETURNING $_columns',
+        'INSERT INTO drivers (keycloak_id, username, name, phone) '
+        'VALUES (@keycloak_id, @username, @name, @phone) RETURNING $_columns',
       ),
-      parameters: {'keycloak_id': keycloakId, 'name': name, 'phone': phone},
+      parameters: {
+        'keycloak_id': keycloakId,
+        'username': username,
+        'name': name,
+        'phone': phone,
+      },
     );
     return _profile(rows.single);
   });
@@ -101,8 +109,9 @@ class DriversRepository implements DriversStore {
   static DriverProfile _profile(ResultRow row) => DriverProfile(
     id: row[0]! as String,
     keycloakId: row[1]! as String,
-    name: row[2]! as String,
-    phone: row[3]! as String,
-    active: row[4]! as bool,
+    username: row[2]! as String,
+    name: row[3]! as String,
+    phone: row[4]! as String,
+    active: row[5]! as bool,
   );
 }
