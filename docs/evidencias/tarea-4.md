@@ -81,6 +81,25 @@ La spec pide mostrar un estado comprensible si las teselas fallan.
 3. Después: **`+2: All tests passed!`** (también comprueba que con teselas
    correctas no aparece el aviso).
 
+### Aviso que no se quitaba al volver la red · 2026-12-08
+
+Observación de oswaldoaguilar12 en la revisión de #52: el aviso solo se
+reiniciaba al cambiar de ruta; si volvía la red en la misma ruta, las calles
+cargaban pero el aviso seguía encima.
+
+1. Reproducción: prueba «si vuelve la red en la misma ruta se quita el aviso»
+   (teselas que fallan, luego vuelven y el mapa se arrastra para pedir
+   teselas nuevas). Con el código de `main` ea8841e: **`+0 -1`**, el aviso
+   seguía visible.
+2. Corrección en `citizen_route_map.dart`: se guarda el momento del último
+   fallo y el `tileBuilder` de flutter_map quita el aviso cuando una tesela
+   termina de cargar después de ese momento. Los dos cambios de estado se
+   aplican al terminar el cuadro, porque flutter_map puede informar el error
+   de una tesela ya fallida mientras construye el mapa (en la prueba eso
+   lanzaba «setState() called during build»). Sin dependencias nuevas.
+3. Después: **`+3: All tests passed!`**. Sin el cambio en
+   `citizen_route_map.dart`, la prueba nueva vuelve a fallar.
+
 Pendiente en teléfono real con red: abrir una ruta activa, comprobar calles
 y atribución (no solo fondo, polilínea y marcadores), tocar la atribución, y
 ver el aviso con el teléfono sin datos.
@@ -130,8 +149,8 @@ regla C3, #6).
 | mobile | `dart format --output=none --set-exit-if-changed lib test` | 53 archivos, 0 cambios |
 | mobile | `flutter analyze` | No issues found! |
 | mobile | `flutter test test/citizen_map/citizen_map_screen_test.dart` | `+28: All tests passed!` (23 previas + 5 de M3) |
-| mobile | `flutter test test/citizen_map/citizen_route_map_test.dart` | antes de corregir `+1 -1`; después `+2: All tests passed!` |
-| mobile | `flutter test` | `+153: All tests passed!` |
+| mobile | `flutter test test/citizen_map/citizen_route_map_test.dart` | antes de corregir `+1 -1`; después `+2: All tests passed!`. Aviso al volver la red (2026-12-08): antes `+0 -1`; después `+3: All tests passed!` |
+| mobile | `flutter test` | `+153: All tests passed!`; el 2026-12-08, sobre `main` ea8841e: `+157: All tests passed!` (format 54 archivos, 0 cambios; analyze sin issues) |
 | mobile | `tools/build_mobile.ps1 -PublicHost <IP LAN>` | `Built build\app\outputs\flutter-apk\app-debug.apk` (no versionado) |
 | api | `dart format --output=none --set-exit-if-changed .` | 69 archivos, 0 cambios |
 | api | `dart analyze` | No issues found! |
@@ -164,6 +183,7 @@ Preparación: `main` actualizado con esta rama fusionada, o esta rama;
 | M1.1 | Abrir como ciudadano una ruta activa con datos móviles o wifi | Calles de OpenStreetMap bajo la ruta gris/verde y los marcadores | |
 | M1.2 | Tocar «© OpenStreetMap contributors» | Abre openstreetmap.org/copyright en el navegador | |
 | M1.3 | Cerrar la app, quitar internet al teléfono pero seguir en la LAN del servidor (o bloquear tile.openstreetmap.org) y abrir la ruta | Aviso «Mapa base no disponible…»; ruta, marcadores y atribución visibles | |
+| M1.4 | Sin salir de la ruta, devolver internet y mover el mapa | Cargan las calles y desaparece el aviso | |
 | M2.1 | Aceptar el permiso de ubicación | Rutas ordenadas por cercanía | |
 | M2.2 | Rechazar el permiso / apagar el GPS | Mensaje claro y búsqueda manual | |
 | M2.3 | Avanzar el chofer por los puntos | Tramo recorrido gris y pendiente verde; ETA y estado del punto cambian | |
