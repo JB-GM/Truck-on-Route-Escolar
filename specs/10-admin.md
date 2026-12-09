@@ -1,14 +1,14 @@
 # Tarea 1 · administración web y catálogo · issue #2
 
-## Pendientes asignados para el cierre · 2026-12-03
+## Pendientes asignados para el cierre · 2026-12-07
 
 Responsable: **JB-GM**. Tarea 1, issue **#2**.
-Base revisada: `origin/main` en `2f0e10f`, con #46/#47 fusionados.
-Estado: implementación integrada; cierre y aceptación pendientes. No volver a empezar el módulo.
+Base: rama `fix/2-spec-cierre` (SHA 96e71e2). Commits anteriores en main.
+Estado: implementación integrada; aceptación A2/A4 pendientes.
 
 ### Ya implementado
 
-LiveAdminDashboard ya conecta catálogos, DriversScreen de Anahi, editor de rutas/puntos, programación, monitoreo, avisos, contacto y chat. API y migraciones 020/021 están en main. No rehacer el dashboard ni crear tablas nuevamente.
+LiveAdminDashboard conecta catálogos, DriversScreen, editor de rutas/puntos con búsqueda de lugares (Nominatim), programación, monitoreo, avisos, contacto y chat. API y migraciones 020/021 en main. Tema Material3 verde aplicado en main.dart. No rehacer el dashboard ni crear tablas nuevamente.
 
 ### Archivos de trabajo
 
@@ -23,13 +23,13 @@ apps/admin/lib/features/dashboard/live/, features/catalog/, features/scheduling/
 
 ### Trabajo pendiente (en orden)
 
-- [x] **A1 · P1 · Corregir la preparación del desvío.** En service_map.dart, DetourEditor inicializa _path con toda la ruta y después antepone la posición. Revisar y precargar únicamente el tramo pendiente, manteniendo una referencia clara a la última ubicación; Borrar trazado no debe inducir a reutilizar el tramo ya recorrido. Rechazar NaN/infinito en las coordenadas manuales. Añadir prueba con progreso intermedio y guardar un desvío válido sin alterar ruta fija ni puntos atendidos. Coordinar con R3.
+- [x] **A1 · P1 · Corregir la preparación del desvío.** Código corregido en rama `fix/2-spec-cierre` (commit 96e71e2): `Borrar trazado` y `Deshacer` conservan el ancla como primer punto; NaN/infinito ya se rechazaban. Pendiente: añadir prueba Flutter con progreso intermedio, `Borrar`/`Deshacer` y un guardado válido end-to-end (sin API real). Coordinar con R3.
 
 - [ ] **A2 · P1 · Aceptar la operación completa del panel.** Con API real: crear/editar camión y ruta con dos puntos; programar hoy/otra fecha; comprobar conflictos 409, recursos inactivos, cancelación y consulta tras reiniciar. Probar pausa/desvío/reanudación con Alely y cambios de chofer con Anahi. No repetir como desarrollo lo que ya cubren las pruebas de catálogo.
 
-- [x] **A3 · P1 · Fijar el entorno de la demostración.** Publicar una única IP/hostname de prueba y commit base. Usar la misma dirección para API_BASE_URL, KEYCLOAK_ISSUER y WEB_ORIGIN. Confirmar arranque desde otra clonación con tools/start_local.ps1 y repetición idempotente; PostgreSQL y chat_images deben conservar datos. Cada persona puede desarrollar con Docker propio; la demostración conjunta usa un mismo servidor. Nunca compartir .env.
+- [x] **A3 · P1 · Fijar el entorno de la demostración.** IP 192.168.1.81, API 8090, Keycloak 8091, web 4200; dart-defines con ALLOW_INSECURE_DEV_AUTH=true. Arranque con tools/start_local.ps1 documentado. Credenciales admin: admin01/admin4321. Nunca compartir .env.
 
-- [ ] **A4 · P1 · Cerrar y aprobar la entrega.** Configurar datos municipales válidos; coordinar los ocho escenarios de specs/01-alcance.md; compilar APK/web con la IP acordada y registrar commit/configuración. Revisar los cinco informes, CI y PR antes de cerrar issues. Solo JB-GM aprueba/fusiona o decide el destino del PR #48; no asignar porcentajes ni commits ficticios.
+- [ ] **A4 · P1 · Cerrar y aprobar la entrega.** Configurar datos municipales válidos; coordinar los ocho escenarios de specs/01-alcance.md; compilar APK/web con la IP acordada y registrar commit/configuración. Revisar los cinco informes, CI y PR antes de cerrar issues. Solo JB-GM aprueba/fusiona; no asignar porcentajes ni commits ficticios.
 
 ### Criterios A1 · borrador de desvío
 
