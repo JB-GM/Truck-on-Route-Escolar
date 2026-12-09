@@ -141,4 +141,102 @@ void main() {
     // Envío de solo imagen: lo escrito mientras tanto se conserva.
     expect(draftAfterSend('Pie de foto', ''), 'Pie de foto');
   });
+
+  // Hallazgo C2 · el error sin respuesta del servidor no debe mostrar la
+  // excepción técnica (URL, id del recorrido) a la persona.
+  testWidgets('sin respuesta del servidor el envío muestra un texto claro', (
+    t,
+  ) async {
+    final api = ApiClient(
+      baseUrl: 'http://api.test',
+      client: MockClient((r) async {
+        if (r.method == 'POST') {
+          throw http.ClientException(
+            'Connection closed before full header was received',
+            r.url,
+          );
+        }
+        return http.Response('{"items":[]}', 200);
+      }),
+    );
+    await t.pumpWidget(
+      MaterialApp(
+        home: ConnectedChat(
+          api: api,
+          serviceId: 'service-secreto',
+          userId: 'driver',
+          status: 'active',
+        ),
+      ),
+    );
+    await t.pumpAndSettle();
+    final field = find.byType(TextField);
+    await t.enterText(field, 'Mensaje sin red');
+    await t.tap(find.byTooltip('Enviar mensaje'));
+    await t.pumpAndSettle();
+    expect(
+      find.text(
+        'No se envió. Sin conexión con el servidor. '
+        'Revisa la red y vuelve a intentarlo.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.textContaining('ClientException'), findsNothing);
+    expect(find.textContaining('service-secreto'), findsNothing);
+    expect(find.textContaining('http://'), findsNothing);
+    expect(t.widget<TextField>(field).controller!.text, 'Mensaje sin red');
+    await t.pumpWidget(const SizedBox());
+    api.close();
+  });
+
+  testWidgets('sin respuesta al cargar mensajes muestra un texto claro', (
+    t,
+  ) async {
+    final api = ApiClient(
+      baseUrl: 'http://api.test',
+      client: MockClient(
+        (r) async => throw http.ClientException('Connection refused', r.url),
+      ),
+    );
+    await t.pumpWidget(
+      MaterialApp(
+        home: ConnectedChat(
+          api: api,
+          serviceId: 'service-secreto',
+          userId: 'driver',
+          status: 'active',
+        ),
+      ),
+    );
+    await t.pumpAndSettle();
+    expect(
+      find.text(
+        'Sin conexión con el servidor. Revisa la red y vuelve a intentarlo.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.textContaining('http://'), findsNothing);
+    await t.pumpWidget(const SizedBox());
+    api.close();
+  });
+
+  test(
+    'chatErrorText conserva el mensaje del servidor y oculta el técnico',
+    () {
+      expect(
+        chatErrorText(
+          const ApiError(413, 'La imagen debe pesar como máximo 5 MB.'),
+        ),
+        'La imagen debe pesar como máximo 5 MB.',
+      );
+      expect(
+        chatErrorText(TimeoutException('20 s')),
+        'Sin conexión con el servidor. Revisa la red y vuelve a intentarlo.',
+      );
+      expect(
+        chatErrorText(http.ClientException('x', Uri.parse('http://api.test'))),
+        'Sin conexión con el servidor. Revisa la red y vuelve a intentarlo.',
+      );
+    },
+  );
 }
