@@ -49,18 +49,46 @@ const tilesUnavailableText =
     'Mapa base no disponible. La ruta y los puntos se muestran sin calles.';
 
 class _CitizenRouteMapState extends State<CitizenRouteMap> {
-  bool _tilesFailed = false;
+  /// Momento del último fallo de tesela; null si no hay aviso.
+  DateTime? _tilesFailedAt;
+
+  bool get _tilesFailed => _tilesFailedAt != null;
 
   @override
   void didUpdateWidget(CitizenRouteMap oldWidget) {
     super.didUpdateWidget(oldWidget);
     // Otra ruta pide otras teselas: se vuelve a intentar sin el aviso.
-    if (oldWidget.routeId != widget.routeId) _tilesFailed = false;
+    if (oldWidget.routeId != widget.routeId) _tilesFailedAt = null;
   }
 
   void _onTileError(TileImage tile, Object error, StackTrace? stackTrace) {
-    if (!mounted || _tilesFailed) return;
-    setState(() => _tilesFailed = true);
+    final failedAt = DateTime.now();
+    // flutter_map puede avisar del error mientras construye el mapa.
+    _afterFrame(() => _tilesFailedAt = failedAt);
+  }
+
+  /// Si vuelve la red en la misma ruta, la primera tesela que carga después
+  /// del fallo quita el aviso.
+  Widget _buildTile(BuildContext context, Widget tileWidget, TileImage tile) {
+    final failedAt = _tilesFailedAt;
+    final loadedAt = tile.loadFinishedAt;
+    if (failedAt != null &&
+        !tile.loadError &&
+        loadedAt != null &&
+        loadedAt.isAfter(failedAt)) {
+      _afterFrame(() {
+        if (_tilesFailedAt == failedAt) _tilesFailedAt = null;
+      });
+    }
+    return tileWidget;
+  }
+
+  /// Cambia el estado al terminar el cuadro: no se permite durante build.
+  void _afterFrame(VoidCallback change) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) setState(change);
+    });
+    WidgetsBinding.instance.ensureVisualUpdate();
   }
 
   @override
@@ -95,6 +123,7 @@ class _CitizenRouteMapState extends State<CitizenRouteMap> {
                 maxNativeZoom: 19,
                 tileProvider: widget.tileProvider,
                 errorTileCallback: _onTileError,
+                tileBuilder: _buildTile,
               ),
             PolylineLayer(
               polylines: [

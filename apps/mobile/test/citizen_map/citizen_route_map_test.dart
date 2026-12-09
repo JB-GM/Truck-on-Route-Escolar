@@ -29,6 +29,19 @@ class _OkTileProvider extends TileProvider {
       const _OkImage();
 }
 
+/// Teselas que fallan hasta que [online] pasa a true (vuelve la red).
+class _SwitchableTileProvider extends TileProvider {
+  bool online = false;
+  int okRequests = 0;
+
+  @override
+  ImageProvider getImage(TileCoordinates coordinates, TileLayer options) {
+    if (!online) return const _FailingImage();
+    okRequests++;
+    return const _OkImage();
+  }
+}
+
 class _FailingImage extends ImageProvider<_FailingImage> {
   const _FailingImage();
 
@@ -137,6 +150,31 @@ void main() {
     expect(find.text('© OpenStreetMap contributors'), findsOneWidget);
     expect(find.byTooltip('Mercado'), findsOneWidget);
     expect(find.byTooltip('Camión 1'), findsOneWidget);
+  });
+
+  testWidgets('M1: si vuelve la red en la misma ruta se quita el aviso', (
+    tester,
+  ) async {
+    final provider = _SwitchableTileProvider();
+    await pumpMap(tester, provider);
+    expect(find.text(failedTilesText), findsOneWidget);
+
+    // Vuelve la red y el ciudadano mueve el mapa: se piden teselas nuevas.
+    provider.online = true;
+    await tester.drag(find.byType(FlutterMap), const Offset(-600, -400));
+    for (var i = 0; i < 4; i++) {
+      // Decodificar la imagen de prueba usa tiempo real.
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 20)),
+      );
+      await tester.pump(const Duration(milliseconds: 300));
+    }
+    // El aviso se quita en el cuadro siguiente a la carga.
+    await tester.pump();
+
+    expect(provider.okRequests, greaterThan(0));
+    expect(find.text(failedTilesText), findsNothing);
+    expect(find.text('© OpenStreetMap contributors'), findsOneWidget);
   });
 
   testWidgets('M1: con teselas correctas no muestra el aviso', (tester) async {
