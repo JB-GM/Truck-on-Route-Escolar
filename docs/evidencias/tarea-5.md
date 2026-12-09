@@ -211,3 +211,37 @@ Notas sobre la prueba:
 
 - Repetir en teléfono físico con el servidor común (A3): foto real tomada para
   la prueba (sin datos personales), pérdida de red real y respuesta desde la web.
+
+## Hallazgo 1 de C2 · texto de error del chat sin respuesta del servidor · 2026-12-09
+
+- Rama: `fix/6-chat-texto-error`. Base: `origin/main` **2406384**.
+- Origen: prueba local de C2. Con la API detenida, el chat mostraba
+  `No se envió. ClientException: Connection closed before full header was
+  received, uri=http://localhost:8090/api/v1/services/<id>/messages`.
+- Cambio, idéntico en `apps/mobile` y `apps/admin`
+  (`features/chat/connected_chat.dart`): nueva función `chatErrorText`. Si el
+  servidor respondió (`ApiError`), se muestra su mensaje (por ejemplo, 413
+  «La imagen debe pesar como máximo 5 MB.»); si no hubo respuesta, se muestra
+  «Sin conexión con el servidor. Revisa la red y vuelve a intentarlo.». Se aplica
+  al cargar mensajes y al enviar; al elegir imagen, un fallo de la galería
+  muestra «No se pudo cargar la imagen elegida.». Se conserva el borrador y nada
+  se marca como enviado sin 201. Sin cambios de API, contrato ni dependencias.
+- Tipo de evidencia: pruebas de widget con **HTTP simulado** (`MockClient` que
+  lanza `ClientException`) y análisis estático; builds de ambas apps.
+
+| App | Paso | Resultado observado |
+|---|---|---|
+| admin | `flutter test test/integration/connected_chat_test.dart` antes de corregir | `+5 -2: Some tests failed` (no aparecía el texto claro) |
+| admin | La misma prueba después de corregir | `+8: All tests passed!` |
+| mobile | La misma prueba después de corregir | `+8: All tests passed!` |
+| admin | `dart format --output=none --set-exit-if-changed lib test` | 68 archivos, 0 cambios |
+| mobile | `dart format --output=none --set-exit-if-changed lib test` | 56 archivos, 0 cambios |
+| admin | `flutter analyze` | No issues found! |
+| mobile | `flutter analyze` | No issues found! |
+| admin | `flutter test` | `+102: All tests passed!` |
+| mobile | `flutter test` | `+164: All tests passed!` |
+| mobile | `flutter build apk --debug` | Built app-debug.apk (no versionado) |
+| admin | `flutter build web` | Built build/web (no versionado) |
+
+La reproducción previa en mobile no quedó registrada; el código del chat es
+idéntico al de admin.

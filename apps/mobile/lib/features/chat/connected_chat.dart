@@ -18,6 +18,13 @@ String draftAfterSend(String current, String sent) {
   return current;
 }
 
+/// Texto de error para la persona. Si el servidor respondió, se usa su mensaje
+/// ([ApiError]); si no hubo respuesta (sin red, servidor caído, tiempo agotado)
+/// se muestra un texto fijo, nunca la excepción técnica con URL o ids.
+String chatErrorText(Object error) => error is ApiError
+    ? error.message
+    : 'Sin conexión con el servidor. Revisa la red y vuelve a intentarlo.';
+
 /// Conversación real: bytes protegidos con Authorization, nunca URL pública.
 class ConnectedChat extends StatefulWidget {
   const ConnectedChat({
@@ -89,7 +96,7 @@ class _ConnectedChatState extends State<ConnectedChat> {
         });
       }
     } catch (e) {
-      if (mounted) setState(() => _error = e.toString());
+      if (mounted) setState(() => _error = chatErrorText(e));
     } finally {
       _loading = false;
     }
@@ -116,7 +123,13 @@ class _ConnectedChatState extends State<ConnectedChat> {
         });
       }
     } catch (e) {
-      if (mounted) setState(() => _error = e.toString());
+      if (mounted) {
+        setState(
+          () => _error = e is ApiError
+              ? e.message
+              : 'No se pudo cargar la imagen elegida.',
+        );
+      }
     }
   }
 
@@ -149,7 +162,7 @@ class _ConnectedChatState extends State<ConnectedChat> {
       });
       await _refresh();
     } catch (e) {
-      if (mounted) setState(() => _error = 'No se envió. ${e.toString()}');
+      if (mounted) setState(() => _error = 'No se envió. ${chatErrorText(e)}');
     } finally {
       if (mounted) setState(() => _sending = false);
     }
