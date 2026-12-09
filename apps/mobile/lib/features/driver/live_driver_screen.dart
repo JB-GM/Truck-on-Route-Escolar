@@ -557,7 +557,7 @@ class _LiveDriverScreenState extends State<LiveDriverScreen> {
                     leading: CircleAvatar(child: Text('${point['sequence']}')),
                     title: Text('${point['name']}'),
                     subtitle: Text(
-                      '${point['status']}${point['reason'] == null ? '' : ': ${point['reason']}'}',
+                      '${_pointStatusLabel(point['status'])}${point['reason'] == null ? '' : ': ${point['reason']}'}',
                     ),
                     trailing: status == 'active' && point['status'] == 'pending'
                         ? Row(
@@ -611,3 +611,10 @@ class _LiveDriverScreenState extends State<LiveDriverScreen> {
     );
   }
 }
+
+String _pointStatusLabel(String? status) => switch (status) {
+  'pending' => 'Pendiente',
+  'attended' => 'Atendido',
+  'skipped' => 'No atendido',
+  _ => status ?? '',
+};

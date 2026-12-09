@@ -701,7 +701,7 @@ class _LiveAdminDashboardState extends State<LiveAdminDashboard> {
             ListTile(
               title: Text(n['message']),
               subtitle: Text(
-                '${_name(_routes, n['route_id'], 'name')} · ${n['created_at']}',
+                '${_name(_routes, n['route_id'], 'name')} · ${_formatNoticeDate(n['created_at'] as String)}',
               ),
             ),
           ),
@@ -1147,4 +1147,27 @@ class _ScheduleDialogState extends State<_ScheduleDialog> {
       ),
     ],
   );
+}
+
+String _formatNoticeDate(String isoString) {
+  final dt = DateTime.parse(isoString).toLocal();
+  const months = [
+    'ene',
+    'feb',
+    'mar',
+    'abr',
+    'may',
+    'jun',
+    'jul',
+    'ago',
+    'sep',
+    'oct',
+    'nov',
+    'dic',
+  ];
+  final d = dt.day.toString().padLeft(2, '0');
+  final m = months[dt.month - 1];
+  final h = dt.hour.toString().padLeft(2, '0');
+  final min = dt.minute.toString().padLeft(2, '0');
+  return '$d $m ${dt.year}  $h:$min';
 }

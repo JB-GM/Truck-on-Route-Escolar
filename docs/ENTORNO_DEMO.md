@@ -2,13 +2,13 @@
 
 Responsable: JB-GM, issue #2 / A3. Base común: `67b278c4eed0485483e2845db31e5fa1c5f8db6a`
 (main con #49). Las correcciones posteriores se prueban identificando su SHA en cada informe.
-Fecha de comprobación: 2026-12-03. Red actual del servidor: `192.168.14.51`.
+Fecha de comprobación: 2026-12-09. Red actual del servidor: `192.168.1.81`.
 Esta dirección es local: fuera de esa red no permite acceder al proyecto.
 
-- API_BASE_URL: `http://192.168.14.51:8090`
-- KEYCLOAK_ISSUER: `http://192.168.14.51:8091/realms/truck`
-- WEB_ORIGIN / panel: `http://192.168.14.51:4200`
-- pgAdmin del servidor: `http://192.168.14.51:5090` (solo inspección autorizada).
+- API_BASE_URL: `http://192.168.1.81:8090`
+- KEYCLOAK_ISSUER: `http://192.168.1.81:8091/realms/truck`
+- WEB_ORIGIN / panel: `http://192.168.1.81:4200`
+- pgAdmin del servidor: `http://192.168.1.81:5090` (solo inspección autorizada).
 
 No copiar .env entre integrantes. En la demostración se usan los contenedores y datos
 del servidor; cada integrante puede mantener Docker propio para desarrollo independiente.
@@ -17,7 +17,7 @@ API/Keycloak/panel deben estar accesibles en la misma red; localhost del teléfo
 ## Servidor del coordinador
 
 ```powershell
-.\tools\start_local.ps1 -PublicHost 192.168.14.51
+.\tools\start_local.ps1 -PublicHost 192.168.1.81
 .\tools\check_environment.ps1
 # Otra terminal en el mismo servidor:
 .\tools\run_admin.ps1
@@ -36,8 +36,8 @@ web/APK fallan antes de compilar. Los puertos admitidos son 8090/8091/4200.
 Desde su clonación actualizada y sin .env del servidor:
 
 ```powershell
-.\tools\check_environment.ps1 -PublicHost 192.168.14.51
-.\tools\build_mobile.ps1 -PublicHost 192.168.14.51
+.\tools\check_environment.ps1 -PublicHost 192.168.1.81
+.\tools\build_mobile.ps1 -PublicHost 192.168.1.81
 ```
 
 Abrir el panel del servidor en el navegador. No ejecutar run_admin.ps1 en otra PC
@@ -46,7 +46,7 @@ Las cuentas de chofer se crean desde el panel; las credenciales nunca se publica
 
 Si cambia la IP: actualizar este acuerdo, ejecutar start_local con la nueva dirección,
 volver a verificar y regenerar APK/web con ese host. Los binarios anteriores conservan
-su dirección anterior. TRUCK_PUBLIC_HOST quedó configurada en GitHub como `192.168.14.51` para los
+su dirección anterior. TRUCK_PUBLIC_HOST quedó configurada en GitHub como `192.168.1.81` para los
 artefactos CI. Cambiar también esa variable al cambiar de red; el workflow existente
 usa una IP de ejemplo si se elimina. Los artefactos anteriores deben recompilarse.
 
