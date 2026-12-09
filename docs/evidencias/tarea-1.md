@@ -24,6 +24,49 @@ Configuración pública: [ENTORNO_DEMO.md](../ENTORNO_DEMO.md).
 - git diff --check sin errores de contenido. La tarea no cambia Dart, SQL, OpenAPI
   ni dependencias; no se repitieron suites/builds Flutter de la integración anterior.
 
+## A1 · Corrección del editor de desvíos · 2026-12-09
+
+- Rama entregada: `fix/2-spec-cierre` (merge `ea8841e`).
+- Entorno de verificación: Windows 11 / Flutter 3.47.2 / Dart 3.13.2.
+- Tipo de evidencia: **prueba automática** (99 tests del módulo admin, incluidas
+  las pruebas A1 de `detour_editor_test.dart`).
+
+### Correcciones aplicadas
+
+| Archivo | Cambio |
+|---------|--------|
+| `apps/admin/lib/features/scheduling/service_map.dart` | `DetourEditor` inicializa `_path` solo con vértices **posteriores** a la última posición (`applyDetour().path`). Sin posición GPS conocida se copia el trazado completo. |
+| `apps/mobile/lib/features/citizen_map/citizen_map_controller.dart` | Contador `_version` cancela lecturas GPS obsoletas tras `hide`/`return`. |
+
+### Casos probados (detour_editor_test.dart)
+
+| Caso | Resultado |
+|------|-----------|
+| Borrar y Deshacer conservan ancla; rechaza NaN/infinito | ✅ |
+| Progreso 0: copia trazado completo | ✅ |
+| Progreso 0.25: solo vértices posteriores | ✅ |
+| Progreso 0.5: exactamente la mitad del trazado | ✅ |
+| Progreso 1: tramo vacío → Guardar bloqueado | ✅ |
+| PATCH envía `remaining_path`; no modifica ruta fija | ✅ |
+| Envío lento bloquea edición y reenvío | ✅ |
+| Error de red conserva borrador | ✅ |
+| Duplicado rechazado | ✅ |
+
+### Verificaciones del módulo (apps/admin)
+
+Ejecutadas en la computadora del responsable sobre la rama `docs/2-evidencia-a1`:
+
+- `dart format --output=none --set-exit-if-changed .` → 0 changed.
+- `flutter analyze` → No issues found!
+- `flutter test` → **99 tests passed**, 0 failed.
+- Build web ni APK no requerido para A1 (cambio puramente en lógica de editor).
+
+### Pendiente de A2
+
+La operación completa del panel con API real (crear camión/ruta, 409, cancelación,
+pausa/desvío con Alely, cambio de chofer con Anahi) **no se ha ejecutado** todavía.
+Requiere el host compartido de A3 y coordinación con I1, R2.
+
 ## Pendiente de aceptación conjunta
 
 No se afirma arranque desde una segunda clonación ni acceso desde otro equipo o

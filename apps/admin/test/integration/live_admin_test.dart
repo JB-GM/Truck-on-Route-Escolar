@@ -68,7 +68,14 @@ void main() {
         ),
       );
       await t.pumpAndSettle();
-      await t.tap(find.text('Camiones'));
+      // 'Camiones' aparece también en el stat-card del resumen; usar el
+      // NavigationRail para evitar la ambigüedad.
+      await t.tap(
+        find.descendant(
+          of: find.byType(NavigationRail),
+          matching: find.text('Camiones'),
+        ),
+      );
       await t.pumpAndSettle();
       await t.tap(find.text('Registrar camión'));
       await t.pumpAndSettle();

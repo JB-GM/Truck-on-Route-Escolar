@@ -96,7 +96,14 @@ void main() {
     expect(response.headers['cache-control'], 'no-store');
     final body = await json(response);
     final driver = body['driver']! as Map<String, Object?>;
-    expect(driver.keys, {'id', 'keycloak_id', 'username', 'name', 'phone', 'active'});
+    expect(driver.keys, {
+      'id',
+      'keycloak_id',
+      'username',
+      'name',
+      'phone',
+      'active',
+    });
     expect(driver['active'], isTrue);
     expect(body['temporary_password'], identity.lastPassword);
     expect(
