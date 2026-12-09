@@ -49,10 +49,7 @@ class FakeIdentityProvider implements IdentityProvider {
   }
 
   @override
-  Future<void> resetDriverPassword(
-    String userId,
-    String newPassword,
-  ) async {
+  Future<void> resetDriverPassword(String userId, String newPassword) async {
     if (failResetPassword) throw const IdentityProviderException('caída');
     lastResetPassword = newPassword;
   }

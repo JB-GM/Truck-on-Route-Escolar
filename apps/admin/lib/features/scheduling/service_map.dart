@@ -360,27 +360,28 @@ class _DetourEditorState extends State<DetourEditor> {
             spacing: 12,
             children: [
               TextButton(
-                onPressed: _saving ||
+                onPressed:
+                    _saving ||
                         _path.isEmpty ||
                         (_anchor != null && _path.length <= 1)
                     ? null
                     : () => setState(() {
-                          _path.removeLast();
-                          final anchor = _anchor;
-                          if (anchor != null && _path.isEmpty) {
-                            _path.add(anchor);
-                          }
-                        }),
+                        _path.removeLast();
+                        final anchor = _anchor;
+                        if (anchor != null && _path.isEmpty) {
+                          _path.add(anchor);
+                        }
+                      }),
                 child: const Text('Deshacer'),
               ),
               TextButton(
                 onPressed: _saving
                     ? null
                     : () => setState(() {
-                          _path.clear();
-                          final anchor = _anchor;
-                          if (anchor != null) _path.add(anchor);
-                        }),
+                        _path.clear();
+                        final anchor = _anchor;
+                        if (anchor != null) _path.add(anchor);
+                      }),
                 child: const Text('Borrar trazado'),
               ),
             ],
