@@ -147,3 +147,67 @@ Sin credenciales, tokens, `.env`, fotos ni coordenadas personales en este inform
   acordados con JB-GM; comprobar el destinatario prellenado en una app de
   correo con cuenta.
 - Contacto conservado sin conexión (pantalla del chofer), con alelylira1-bit.
+
+## C2 · Galería y conversación entre dispositivos · prueba local · 2026-12-07/08
+
+- Rama: `test/6-c2-chat-local`. Base: `origin/main` **ea8841e** (7 dic) y
+  **7a8c901** (8 dic, sin cambios en el código de la API ni del chat).
+- Entorno: computadora Windows del integrante con Docker Desktop
+  (`tools/start_local.ps1`, host `localhost`; API reconstruida con
+  `docker compose up -d --build api`). Panel en Microsoft Edge con los
+  `--dart-define` de `tools/run_admin.ps1`. APK debug en emulador Android 16
+  (API 36) con `adb reverse tcp:8090` y `tcp:8091`,
+  `API_BASE_URL=http://localhost:8090` y
+  `KEYCLOAK_ISSUER=http://localhost:8091/realms/truck` (mismo issuer que la API,
+  igual que la evidencia de I1). El emulador está en hora UTC.
+- Tipo de evidencia: **prueba local en emulador** contra Keycloak, API y
+  PostgreSQL reales de Docker. **No** es la prueba en teléfono físico con el
+  servidor común (A3).
+- Datos ficticios: camión «Camión prueba C2b», chofer `chofer.prueba.c2` creado
+  desde el panel (contraseña temporal cambiada en Keycloak; no se registra),
+  ruta «Prueba C4». Imágenes **generadas** para la prueba (PNG verde y JPG azul
+  con el texto «PRUEBA C2 · Imagen generada · sin datos»), copiadas a la galería
+  del emulador con `adb push`; no son fotos reales y no se suben a Git.
+
+| Paso | Esperado | Observado |
+|---|---|---|
+| Chofer entra en el APK con la cuenta creada por el admin | Perfil y asignación | «Chofer de prueba C2», ruta, camión, puntos y Mensajes · Pasa |
+| Chofer envía solo texto | Llega al panel | Recibido como «Participante del recorrido» · Pasa |
+| Admin responde desde el panel | Llega al chofer | Visible en el APK al actualizar · Pasa |
+| Chofer envía solo imagen (PNG, galería) | Llega y se ve en el panel | Imagen descargada con autorización en ambos lados · Pasa |
+| Chofer envía texto con imagen (JPG, galería) | Llega y se ve en el panel | Texto e imagen visibles en ambos lados · Pasa |
+| API detenida (`docker compose stop api`) y envío | Error, borrador conservado, sin marcar como enviado | «No se envió…», texto en el cuadro · Pasa (ver hallazgo 1) |
+| API iniciada de nuevo y reintento manual | Se guarda una vez | Un solo mensaje en el panel · Pasa |
+| Docker detenido y reiniciado entre el 7 y el 8 de diciembre, API reconstruida | Mensajes e imágenes conservados | Conversación completa con ambas imágenes · Pasa |
+| Admin cancela el recorrido | Chat de solo lectura en el panel | «Recorrido cerrado: conversación de solo lectura.» sin cuadro de texto · Pasa |
+| Chofer finaliza el recorrido | Chat de solo lectura en el APK | Mismo aviso, mensajes visibles, sin cuadro de texto · Pasa |
+
+Notas sobre la prueba:
+
+- El modo avión del emulador **no** corta la conexión con `adb reverse` (va por
+  el canal de adb), por eso la falta de servidor se simuló deteniendo la API.
+  La pérdida de red real queda para el teléfono físico.
+- 413/415: la app reduce la imagen al elegirla (máx. 1800 px, calidad 85) y la
+  galería solo ofrece imágenes, así que desde la interfaz no se puede provocar
+  un archivo de más de 5 MB ni un tipo no permitido. Esos rechazos están
+  cubiertos por las pruebas automatizadas de la API (VALIDACION_INTEGRACION.md);
+  no se comprobaron manualmente aquí.
+
+### Hallazgos
+
+1. **Tarea 5 (este módulo):** el error de envío muestra la excepción técnica
+   (`ClientException: Connection closed before full header was received,
+   uri=http://localhost:8090/api/v1/services/<id>/messages`), con dirección e id
+   internos. Origen: `ConnectedChat` (`'No se envió. ${e.toString()}'`), en
+   ambas copias. Se corregirá en un PR propio con prueba.
+2. **Tareas 3 y 1:** un recorrido que queda `active` de un día anterior no
+   aparece en el APK («Sin recorrido asignado hoy»), así que el chofer no puede
+   finalizarlo; solo el admin puede cancelarlo desde Programación con la jornada
+   anterior. Mientras tanto camión y chofer siguen ocupados.
+3. **Tarea 3:** en la pantalla del chofer el estado de los puntos aparece como
+   `pending` (sin traducir).
+
+### Pendiente de C2
+
+- Repetir en teléfono físico con el servidor común (A3): foto real tomada para
+  la prueba (sin datos personales), pérdida de red real y respuesta desde la web.
