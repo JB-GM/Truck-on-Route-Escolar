@@ -21,7 +21,7 @@ class TruckMobileApp extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text('Consulta la recolecci?n de tu municipio'),
+              const Text('Consulta la recolección de tu municipio'),
               const SizedBox(height: 24),
               Builder(
                 builder: (context) => ListTile(
