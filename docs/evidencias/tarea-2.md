@@ -69,6 +69,26 @@ Ejecutadas en la computadora de la integrante sobre la rama con la corrección:
   primera vez que AppAuth abre el navegador; se omite sin cuenta y luego aparece
   la página de Keycloak.
 
+## U2 · Pantalla de entrada de la app móvil · 2026-12-10
+
+- Rama: `ui/2-entrada-movil`. Base: `origin/main` **ca86083**.
+- Archivo modificado: solo `apps/mobile/lib/main.dart`, según la sección
+  «Mejoras de interfaz móvil · U2» de `specs/20-identidad.md`: tema con
+  `ColorScheme.fromSeed(seedColor: Color(0xFF1B6E3C))`, `home` extraído a
+  `_HomeScreen` con icono `local_shipping_rounded`, título, subtítulo
+  «Sistema de recolección municipal» y dos `Card` redondeadas (16) con
+  `InkWell` y `ListTile`. Destinos y argumentos de navegación sin cambios
+  (`CitizenMapScreen(locate: currentCitizenLocation)` y `LiveDriverScreen()`).
+  Sin imports nuevos ni cambios en `TruckMobileApp` fuera de `theme` y `home`.
+- Verificaciones (computadora de la integrante, `apps/mobile`):
+  `dart format` 56 archivos, 0 cambios; `flutter analyze` «No issues found!»;
+  `flutter test` «All tests passed!» (164); `flutter build apk --debug` con los
+  dart-define de la spec: «Built build/app/outputs/flutter-apk/app-debug.apk».
+- Prueba visual: emulador Android API 36.1 (1080x2400) con `flutter run`.
+  Se observan icono verde centrado, título en negritas, subtítulo, dos tarjetas
+  redondeadas separadas, sin texto cortado ni desbordamiento. Captura adjunta
+  en el PR (sin datos personales).
+
 ### Pendiente
 
 - I1 en teléfono físico con el host común de A3 (#50).
