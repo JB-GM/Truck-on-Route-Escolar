@@ -20,8 +20,6 @@ class TruckAdminApp extends StatelessWidget {
   final bool demoCatalog;
   final bool demoAdmin;
 
-  /// Con KEYCLOAK_ISSUER el panel queda detrás del login de Keycloak
-  /// (tarea 2, issue #3). Sin él se conservan los modos de demostración.
   final bool requireLogin;
 
   Widget _panel(BuildContext context) => demoAdmin
@@ -32,55 +30,126 @@ class TruckAdminApp extends StatelessWidget {
 
   static ThemeData _buildTheme() {
     final cs = ColorScheme.fromSeed(
-      seedColor: const Color(0xFF1B6E3C),
+      seedColor: const Color(0xFF0A5726),
       brightness: Brightness.light,
     );
     return ThemeData(
       colorScheme: cs,
       useMaterial3: true,
-      cardTheme: CardThemeData(
-        elevation: 0,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
-          side: BorderSide(color: cs.outlineVariant.withValues(alpha: 0.5)),
+      visualDensity: VisualDensity.comfortable,
+      textTheme: const TextTheme(
+        headlineLarge: TextStyle(
+          fontWeight: FontWeight.w800,
+          letterSpacing: -0.8,
         ),
+        headlineMedium: TextStyle(
+          fontWeight: FontWeight.w700,
+          letterSpacing: -0.5,
+        ),
+        headlineSmall: TextStyle(
+          fontWeight: FontWeight.w700,
+          letterSpacing: -0.3,
+        ),
+        titleLarge: TextStyle(fontWeight: FontWeight.w700, letterSpacing: -0.2),
+        titleMedium: TextStyle(fontWeight: FontWeight.w600),
+        labelLarge: TextStyle(fontWeight: FontWeight.w600, letterSpacing: 0.1),
+      ),
+      cardTheme: CardThemeData(
+        elevation: 2,
+        shadowColor: const Color(0xFF000000).withValues(alpha: 0.08),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         margin: EdgeInsets.zero,
       ),
       appBarTheme: AppBarTheme(
         centerTitle: false,
         elevation: 0,
-        scrolledUnderElevation: 2,
+        scrolledUnderElevation: 4,
         backgroundColor: cs.surface,
         foregroundColor: cs.onSurface,
         surfaceTintColor: cs.primary,
+        shadowColor: const Color(0xFF000000).withValues(alpha: 0.15),
         titleTextStyle: TextStyle(
           fontSize: 20,
-          fontWeight: FontWeight.w600,
+          fontWeight: FontWeight.w700,
           color: cs.onSurface,
+          letterSpacing: -0.3,
         ),
       ),
       navigationRailTheme: NavigationRailThemeData(
         backgroundColor: cs.surfaceContainerLow,
         indicatorColor: cs.primaryContainer,
+        selectedIconTheme: IconThemeData(color: cs.onPrimaryContainer),
+        selectedLabelTextStyle: TextStyle(
+          color: cs.primary,
+          fontWeight: FontWeight.w600,
+          fontSize: 12,
+        ),
+        unselectedLabelTextStyle: TextStyle(
+          color: cs.onSurfaceVariant,
+          fontSize: 12,
+        ),
       ),
       filledButtonTheme: FilledButtonThemeData(
-        style: FilledButton.styleFrom(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(10),
+        style: ButtonStyle(
+          shape: WidgetStateProperty.all(
+            RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
           ),
+          padding: WidgetStateProperty.all(
+            const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+          ),
+          animationDuration: const Duration(milliseconds: 150),
+          elevation: WidgetStateProperty.resolveWith((states) {
+            if (states.contains(WidgetState.hovered)) return 4;
+            if (states.contains(WidgetState.pressed)) return 0;
+            return 2;
+          }),
+        ),
+      ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: ButtonStyle(
+          shape: WidgetStateProperty.all(
+            RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          ),
+          animationDuration: const Duration(milliseconds: 150),
+        ),
+      ),
+      textButtonTheme: TextButtonThemeData(
+        style: ButtonStyle(
+          shape: WidgetStateProperty.all(
+            RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+          ),
+          animationDuration: const Duration(milliseconds: 150),
         ),
       ),
       chipTheme: ChipThemeData(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
       ),
       inputDecorationTheme: InputDecorationTheme(
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide(color: cs.outlineVariant),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide(color: cs.primary, width: 2),
+        ),
         filled: true,
         fillColor: cs.surfaceContainerLowest,
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 16,
           vertical: 12,
         ),
+      ),
+      dividerTheme: DividerThemeData(
+        color: cs.outlineVariant.withValues(alpha: 0.5),
+        thickness: 1,
+        space: 1,
+      ),
+      dialogTheme: DialogThemeData(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        elevation: 8,
+        shadowColor: const Color(0xFF000000).withValues(alpha: 0.2),
       ),
     );
   }
@@ -90,8 +159,6 @@ class TruckAdminApp extends StatelessWidget {
     title: 'Truck on Route · Administración',
     theme: demoAdmin ? adminPreviewTheme() : _buildTheme(),
     debugShowCheckedModeBanner: false,
-    // El retorno de Keycloak llega a /auth/callback; la app siempre parte
-    // de la raíz y AdminSession procesa el código.
     initialRoute: requireLogin ? '/' : null,
     home: requireLogin
         ? AdminAuthGate(

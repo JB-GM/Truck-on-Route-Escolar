@@ -197,38 +197,72 @@ class AdminSessionFrame extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => Column(
-    children: [
-      Material(
-        color: Theme.of(context).colorScheme.primaryContainer,
-        child: SafeArea(
-          bottom: false,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-            child: Row(
-              children: [
-                const Icon(Icons.verified_user_outlined, size: 18),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    '${identity.name.isEmpty ? 'Administrador' : identity.name}'
-                    ' · administrador',
-                    overflow: TextOverflow.ellipsis,
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return Column(
+      children: [
+        Container(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              colors: [cs.primary, Color.lerp(cs.primary, cs.tertiary, 0.4)!],
+              begin: Alignment.centerLeft,
+              end: Alignment.centerRight,
+            ),
+          ),
+          child: SafeArea(
+            bottom: false,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+              child: Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(6),
+                    decoration: BoxDecoration(
+                      color: cs.onPrimary.withValues(alpha: 0.2),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Icon(
+                      Icons.verified_user_rounded,
+                      size: 16,
+                      color: cs.onPrimary,
+                    ),
                   ),
-                ),
-                TextButton.icon(
-                  onPressed: onSignOut,
-                  icon: const Icon(Icons.logout, size: 18),
-                  label: const Text('Cerrar sesión'),
-                ),
-              ],
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      identity.name.isEmpty ? 'Administrador' : identity.name,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: cs.onPrimary,
+                        fontWeight: FontWeight.w600,
+                        fontSize: 14,
+                      ),
+                    ),
+                  ),
+                  TextButton.icon(
+                    onPressed: onSignOut,
+                    style: TextButton.styleFrom(
+                      foregroundColor: cs.onPrimary.withValues(alpha: 0.9),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 6,
+                      ),
+                    ),
+                    icon: const Icon(Icons.logout_rounded, size: 16),
+                    label: const Text(
+                      'Salir',
+                      style: TextStyle(fontWeight: FontWeight.w600),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),
-      ),
-      Expanded(child: child),
-    ],
-  );
+        Expanded(child: child),
+      ],
+    );
+  }
 }
 
 class AdminSessionScope extends InheritedWidget {
