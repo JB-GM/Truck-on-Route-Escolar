@@ -144,7 +144,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
                       const IconButton(
-                        tooltip: 'Adjuntar imagen (pendiente)',
+                        tooltip: 'Adjuntar imagen (próximamente)',
                         icon: Icon(Icons.add_photo_alternate_outlined),
                         onPressed: null,
                       ),
@@ -207,7 +207,12 @@ class _MessageBubble extends StatelessWidget {
               children: [
                 Text(
                   mine ? 'Tú' : otherPartyLabel,
-                  style: theme.textTheme.labelMedium,
+                  style: theme.textTheme.labelMedium?.copyWith(
+                    color: mine
+                        ? theme.colorScheme.primary
+                        : theme.colorScheme.secondary,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
                 if (message.text case final text?) Text(text),
                 if (message.hasImage)

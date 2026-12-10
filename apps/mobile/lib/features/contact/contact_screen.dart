@@ -23,11 +23,33 @@ class ContactScreen extends StatelessWidget {
         children: [
           if (isDemo) const DemoDataBanner(),
           if (!contact.isConfigured)
-            const ListTile(
-              leading: Icon(Icons.contact_support_outlined),
-              title: Text('Contacto aún no configurado'),
-              subtitle: Text(
-                'El municipio todavía no registra sus medios de contacto.',
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 48),
+              child: Center(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      Icons.contact_support_outlined,
+                      size: 56,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
+                    const SizedBox(height: 12),
+                    // Sin punto final: lo comprueban pruebas de las tareas 4 y 5.
+                    Text(
+                      'Contacto aún no configurado',
+                      style: Theme.of(context).textTheme.titleSmall,
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      'El municipio todavía no registra sus medios de contacto.',
+                      textAlign: TextAlign.center,
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
               ),
             )
           else ...[
@@ -45,25 +67,34 @@ class ContactScreen extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             if (contact.phoneUri != null)
-              _ContactTile(
-                icon: Icons.phone_outlined,
-                label: 'Teléfono',
-                value: contact.phone!,
-                uri: contact.phoneUri!,
+              Card(
+                margin: const EdgeInsets.only(bottom: 8),
+                child: _ContactTile(
+                  icon: Icons.phone_outlined,
+                  label: 'Teléfono',
+                  value: contact.phone!,
+                  uri: contact.phoneUri!,
+                ),
               ),
             if (contact.emailUri != null)
-              _ContactTile(
-                icon: Icons.email_outlined,
-                label: 'Correo',
-                value: contact.email!,
-                uri: contact.emailUri!,
+              Card(
+                margin: const EdgeInsets.only(bottom: 8),
+                child: _ContactTile(
+                  icon: Icons.email_outlined,
+                  label: 'Correo',
+                  value: contact.email!,
+                  uri: contact.emailUri!,
+                ),
               ),
             if (contact.whatsappUri != null)
-              _ContactTile(
-                icon: Icons.chat_outlined,
-                label: 'WhatsApp',
-                value: contact.whatsapp!,
-                uri: contact.whatsappUri!,
+              Card(
+                margin: const EdgeInsets.only(bottom: 8),
+                child: _ContactTile(
+                  icon: Icons.chat_outlined,
+                  label: 'WhatsApp',
+                  value: contact.whatsapp!,
+                  uri: contact.whatsappUri!,
+                ),
               ),
           ],
         ],
