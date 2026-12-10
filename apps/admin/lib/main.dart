@@ -89,6 +89,7 @@ class TruckAdminApp extends StatelessWidget {
   Widget build(BuildContext context) => MaterialApp(
     title: 'Truck on Route · Administración',
     theme: demoAdmin ? adminPreviewTheme() : _buildTheme(),
+    debugShowCheckedModeBanner: false,
     // El retorno de Keycloak llega a /auth/callback; la app siempre parte
     // de la raíz y AdminSession procesa el código.
     initialRoute: requireLogin ? '/' : null,

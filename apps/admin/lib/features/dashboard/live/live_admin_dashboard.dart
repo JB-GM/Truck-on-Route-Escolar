@@ -748,11 +748,42 @@ class _LiveAdminDashboardState extends State<LiveAdminDashboard> {
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, box) {
       final wide = box.maxWidth >= 1000;
+      final cs = Theme.of(context).colorScheme;
       final menu = NavigationRail(
         selectedIndex: DashboardSection.values.indexOf(_section),
         onDestinationSelected: (index) =>
             setState(() => _section = DashboardSection.values[index]),
         extended: true,
+        leading: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 16),
+          child: Column(
+            children: [
+              Container(
+                width: 52,
+                height: 52,
+                decoration: BoxDecoration(
+                  color: cs.primary,
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Icon(
+                  Icons.local_shipping_rounded,
+                  color: cs.onPrimary,
+                  size: 30,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                'Administración',
+                style: TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w600,
+                  color: cs.onSurfaceVariant,
+                  letterSpacing: 0.5,
+                ),
+              ),
+            ],
+          ),
+        ),
         destinations: [
           for (final s in DashboardSection.values)
             NavigationRailDestination(icon: Icon(s.icon), label: Text(s.label)),
@@ -761,27 +792,45 @@ class _LiveAdminDashboardState extends State<LiveAdminDashboard> {
       final content = Column(
         children: [
           if (_loading) const LinearProgressIndicator(),
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: Wrap(
-              spacing: 12,
-              runSpacing: 8,
-              crossAxisAlignment: WrapCrossAlignment.center,
+          Container(
+            padding: const EdgeInsets.fromLTRB(20, 16, 12, 12),
+            decoration: BoxDecoration(
+              border: Border(
+                bottom: BorderSide(
+                  color: cs.outlineVariant.withValues(alpha: 0.5),
+                ),
+              ),
+            ),
+            child: Row(
               children: [
-                Text(
-                  _section.label,
-                  style: Theme.of(context).textTheme.headlineSmall,
+                Expanded(
+                  child: Text(
+                    _section.label,
+                    style: Theme.of(context).textTheme.titleLarge
+                        ?.copyWith(fontWeight: FontWeight.w700),
+                  ),
                 ),
                 SizedBox(
-                  width: 200,
+                  width: 170,
                   child: TextField(
                     controller: _day,
-                    decoration: const InputDecoration(
-                      labelText: 'Jornada YYYY-MM-DD',
+                    style: const TextStyle(fontSize: 13),
+                    decoration: InputDecoration(
+                      labelText: 'Jornada',
+                      prefixIcon: const Icon(Icons.calendar_today, size: 16),
+                      isDense: true,
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 10,
+                      ),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(8),
+                      ),
                     ),
                     onSubmitted: (_) => _load(),
                   ),
                 ),
+                const SizedBox(width: 4),
                 IconButton(
                   tooltip: 'Actualizar datos',
                   onPressed: _load,
