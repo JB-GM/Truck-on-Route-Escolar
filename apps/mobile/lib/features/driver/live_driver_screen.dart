@@ -475,10 +475,25 @@ class _LiveDriverScreenState extends State<LiveDriverScreen> {
                 child: Text(_busy ? 'Abriendo acceso…' : 'Entrar con Keycloak'),
               ),
             ] else ...[
-              ListTile(
-                leading: const Icon(Icons.account_circle_outlined),
-                title: Text(_me!['name'] as String),
-                subtitle: const Text('Perfil · Chofer'),
+              Card(
+                margin: EdgeInsets.zero,
+                child: ListTile(
+                  leading: CircleAvatar(
+                    backgroundColor: Theme.of(context)
+                        .colorScheme
+                        .primaryContainer,
+                    child: Icon(
+                      Icons.person,
+                      color: Theme.of(context).colorScheme.onPrimaryContainer,
+                    ),
+                  ),
+                  title: Text(
+                    _me!['name'] as String,
+                    style: Theme.of(context).textTheme.titleMedium
+                        ?.copyWith(fontWeight: FontWeight.bold),
+                  ),
+                  subtitle: const Text('Chofer · cuenta activa'),
+                ),
               ),
               Row(
                 children: [
@@ -497,6 +512,30 @@ class _LiveDriverScreenState extends State<LiveDriverScreen> {
                   ),
                 ],
               ),
+              if (s != null)
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 4),
+                  child: Wrap(
+                    children: [
+                      Chip(
+                        label: Text(labels[status] ?? '$status'),
+                        backgroundColor: switch (status) {
+                          'active' => Theme.of(
+                            context,
+                          ).colorScheme.primaryContainer,
+                          'paused' => Colors.orange.shade100,
+                          'completed' => Theme.of(
+                            context,
+                          ).colorScheme.surfaceContainerHighest,
+                          'cancelled' => Theme.of(
+                            context,
+                          ).colorScheme.errorContainer,
+                          _ => Theme.of(context).colorScheme.secondaryContainer,
+                        },
+                      ),
+                    ],
+                  ),
+                ),
               if (s != null) ...[
                 ServiceMap(service: s, loadTiles: widget.loadTiles),
                 const Text('Gris: recorrido · Verde: pendiente'),
@@ -513,48 +552,69 @@ class _LiveDriverScreenState extends State<LiveDriverScreen> {
                   const Text(
                     'Ubicación cada 60 segundos con la app en primer plano. Mantén la app abierta durante el recorrido.',
                   ),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: [
-                    if (status == 'scheduled')
-                      FilledButton.icon(
-                        onPressed: _busy ? null : () => _action('start'),
-                        icon: const Icon(Icons.play_arrow),
-                        label: const Text('Iniciar'),
-                      ),
-                    if (status == 'active')
-                      FilledButton.tonalIcon(
-                        onPressed: _busy ? null : () => _action('pause'),
-                        icon: const Icon(Icons.pause),
-                        label: const Text('Pausar'),
-                      ),
-                    if (status == 'paused')
-                      FilledButton.icon(
-                        onPressed: _busy ? null : () => _action('resume'),
-                        icon: const Icon(Icons.play_arrow),
-                        label: const Text('Reanudar'),
-                      ),
-                    if (status == 'active' || status == 'paused')
-                      OutlinedButton(
-                        onPressed: _busy ? null : () => _action('complete'),
-                        child: const Text('Finalizar'),
-                      ),
-                    OutlinedButton.icon(
-                      onPressed: _chat,
-                      icon: const Icon(Icons.chat_outlined),
-                      label: const Text('Mensajes'),
+                Card(
+                  margin: const EdgeInsets.symmetric(vertical: 8),
+                  child: Padding(
+                    padding: const EdgeInsets.all(12),
+                    child: Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        if (status == 'scheduled')
+                          FilledButton.icon(
+                            onPressed: _busy ? null : () => _action('start'),
+                            icon: const Icon(Icons.play_arrow),
+                            label: const Text('Iniciar'),
+                          ),
+                        if (status == 'active')
+                          FilledButton.tonalIcon(
+                            onPressed: _busy ? null : () => _action('pause'),
+                            icon: const Icon(Icons.pause),
+                            label: const Text('Pausar'),
+                          ),
+                        if (status == 'paused')
+                          FilledButton.icon(
+                            onPressed: _busy ? null : () => _action('resume'),
+                            icon: const Icon(Icons.play_arrow),
+                            label: const Text('Reanudar'),
+                          ),
+                        if (status == 'active' || status == 'paused')
+                          OutlinedButton(
+                            onPressed: _busy ? null : () => _action('complete'),
+                            child: const Text('Finalizar'),
+                          ),
+                        OutlinedButton.icon(
+                          onPressed: _chat,
+                          icon: const Icon(Icons.chat_outlined),
+                          label: const Text('Mensajes'),
+                        ),
+                      ],
                     ),
-                  ],
+                  ),
                 ),
                 const SizedBox(height: 16),
-                const Text(
-                  'Puntos de recolección',
-                  style: TextStyle(fontSize: 20),
+                Padding(
+                  padding: const EdgeInsets.only(top: 8, bottom: 4),
+                  child: Text(
+                    'Puntos de recolección',
+                    style: Theme.of(context).textTheme.titleLarge,
+                  ),
                 ),
                 for (final point in s['points'] as List)
                   ListTile(
-                    leading: CircleAvatar(child: Text('${point['sequence']}')),
+                    leading: CircleAvatar(
+                      backgroundColor: switch (point['status'] as String) {
+                        'attended' => Colors.green.shade100,
+                        'skipped' => Theme.of(
+                          context,
+                        ).colorScheme.errorContainer,
+                        _ => Theme.of(context).colorScheme.secondaryContainer,
+                      },
+                      child: Text(
+                        '${point['sequence']}',
+                        style: const TextStyle(fontSize: 11),
+                      ),
+                    ),
                     title: Text('${point['name']}'),
                     subtitle: Text(
                       '${_pointStatusLabel(point['status'])}${point['reason'] == null ? '' : ': ${point['reason']}'}',
@@ -593,17 +653,32 @@ class _LiveDriverScreenState extends State<LiveDriverScreen> {
             ],
             if (_busy) const LinearProgressIndicator(),
             if (_error != null)
-              Padding(
-                padding: const EdgeInsets.all(12),
-                child: Text(
-                  _error!,
-                  style: TextStyle(color: Theme.of(context).colorScheme.error),
+              Card(
+                color: Theme.of(context).colorScheme.errorContainer,
+                margin: const EdgeInsets.only(top: 8),
+                child: Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: Text(
+                    _error!,
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.onErrorContainer,
+                    ),
+                  ),
                 ),
               ),
             if (_gpsError != null)
-              Text(
-                _gpsError!,
-                style: TextStyle(color: Theme.of(context).colorScheme.error),
+              Card(
+                color: Theme.of(context).colorScheme.errorContainer,
+                margin: const EdgeInsets.only(top: 4),
+                child: Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: Text(
+                    _gpsError!,
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.onErrorContainer,
+                    ),
+                  ),
+                ),
               ),
           ],
         ),

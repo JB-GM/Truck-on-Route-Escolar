@@ -111,7 +111,8 @@ void main() {
     );
     await t.tap(find.text('Entrar con Keycloak'));
     await t.pumpAndSettle();
-    await t.ensureVisible(find.text('Iniciar'));
+    await t.ensureVisible(find.text('Iniciar', skipOffstage: false));
+    await t.pump();
     await t.tap(find.text('Iniciar'));
     await _settle(t);
     return readings;
