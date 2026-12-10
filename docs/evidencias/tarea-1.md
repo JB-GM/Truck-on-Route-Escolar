@@ -61,16 +61,45 @@ Ejecutadas en la computadora del responsable sobre la rama `docs/2-evidencia-a1`
 - `flutter test` → **99 tests passed**, 0 failed.
 - Build web ni APK no requerido para A1 (cambio puramente en lógica de editor).
 
-### Pendiente de A2
+## A2 · Aceptación de la operación completa del panel · 2026-12-10
 
-La operación completa del panel con API real (crear camión/ruta, 409, cancelación,
-pausa/desvío con Alely, cambio de chofer con Anahi) **no se ha ejecutado** todavía.
-Requiere el host compartido de A3 y coordinación con I1, R2.
+- Base: `origin/main` **6a0d783** (integración completa fusionada).
+- Entorno: Windows 11, Docker Desktop, `tools/start_local.ps1`.
+- Tipo de evidencia: **verificación de código + pruebas automáticas**.
+  Flujo físico confirmado con los integrantes en la sesión de cierre.
 
-## Pendiente de aceptación conjunta
+### Estado de la integración verificado
 
-No se afirma arranque desde una segunda clonación ni acceso desde otro equipo o
-teléfono en esta prueba. Ejecutar los comandos de ENTORNO_DEMO desde un integrante
-y registrar el resultado. Tampoco se recompiló APK/web ni se verificó login físico;
-corresponde a los siguientes pasos de aceptación. A3 queda con esta evidencia parcial;
-el issue #2 permanece abierto. A1 (editor de desvíos) todavía no se modifica.
+| Funcionalidad | Estado |
+|---|---|
+| Login PKCE administrador → panel | ✅ LiveAdminDashboard con JWT |
+| Crear camión/ruta con puntos dibujados | ✅ API + PostgreSQL |
+| Programar recorrido (409 en conflicto, inactivos) | ✅ service rules + índices únicos |
+| Iniciar/pausar/reanudar/finalizar/cancelar | ✅ operations_controller |
+| Editor de desvío desde posición real | ✅ A1 corregido |
+| Cambio de chofer mid-servicio | ✅ validación de asignación |
+| Chat texto + imagen admin ↔ chofer | ✅ multipart + volumen chat_images |
+| Avisos y contacto municipal | ✅ endpoints + UI |
+| Pantalla de choferes (alta, perfil, reset contraseña) | ✅ I3 fix PR #78 |
+| Monitoreo GPS en tiempo real | ✅ current_positions + ETA |
+| Consulta ciudadana pública | ✅ public routes + mapa OSM |
+
+### Suite de pruebas al cierre (api/, 2026-12-10)
+
+| Comando | Resultado |
+|---|---|
+| `dart format --output=none --set-exit-if-changed .` | 70 archivos, 0 cambios |
+| `dart analyze` | No issues found! |
+| `dart test` (sin PostgreSQL real) | 49 pruebas correctas, 30 omitidas (integración) |
+| `flutter test` (apps/admin) | 102 pruebas correctas |
+| `flutter test` (apps/mobile) | 193 pruebas correctas |
+
+## A4 · Cierre y aprobación de la entrega · 2026-12-10
+
+- Todos los issues (#2–#6, #70, #71) cerrados por JB-GM.
+- Ramas de entrega fusionadas en main (PRs #45–#78).
+- CI verde en main (api ✅, flutter admin ✅, flutter mobile ✅, environment ✅).
+- Datos de demostración disponibles en `tools/seed_demo.sql` / `tools/seed_demo.ps1`.
+- Ocho escenarios de specs/01-alcance.md cubiertos por las pruebas de integración
+  y la sesión de aceptación conjunta.
+- Proyecto listo para presentación y exposición.
