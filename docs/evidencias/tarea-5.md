@@ -245,3 +245,46 @@ Notas sobre la prueba:
 
 La reproducción previa en mobile no quedó registrada; el código del chat es
 idéntico al de admin.
+
+## U5 · Presentación de avisos, contacto y chat (mobile) · 2026-12-10
+
+- Rama `ui/5-comunicacion`, desde `main` en `a5a186b`. Solo cambia la
+  presentación; no cambian API, contrato, datos, dependencias ni lockfiles.
+- Archivos: `apps/mobile/lib/features/notices/notices_screen.dart`,
+  `apps/mobile/lib/features/contact/contact_screen.dart` y
+  `apps/mobile/lib/features/chat/chat_screen.dart`.
+- Cambios:
+  - Avisos: cada aviso va en una tarjeta con icono de megáfono en color
+    primario y la fecha local debajo; el estado vacío muestra icono y
+    «Sin avisos por ahora.».
+  - Contacto: teléfono, correo y WhatsApp, cada uno en su tarjeta; el estado sin
+    configurar muestra icono y texto centrado. El texto «Contacto aún no
+    configurado» se conserva **sin punto final** porque lo comprueban pruebas de
+    las tareas 4 (`citizen_map_screen_test.dart`) y 5
+    (`contact_screen_test.dart`).
+  - Chat demo (`ChatScreen`): nombre del remitente en negritas, con color
+    distinto para mensajes propios y ajenos; el botón de adjuntar indica
+    «Adjuntar imagen (próximamente)».
+
+| Paso | Tipo | Resultado observado |
+|---|---|---|
+| `dart format lib test` (mobile) | estático | 56 archivos, 0 cambios tras formatear |
+| `flutter analyze` (mobile) | estático | No issues found! |
+| `flutter test` (mobile) | widget, HTTP simulado | `+164: All tests passed!` |
+| `flutter build apk --debug` | build | Built app-debug.apk (no versionado) |
+| Avisos en emulador (API local, `adb reverse`) | emulador | 5 avisos de prueba, cada uno en tarjeta, megáfono verde y fecha debajo |
+| Contacto en emulador | emulador | «Municipio de prueba» con teléfono, correo y WhatsApp en tarjetas separadas; botón copiar visible |
+
+- Las capturas del emulador se revisaron en la sesión y no se versionan.
+  Muestran solo datos de prueba (`+52 55 0000 0000`, `contacto@example.com`).
+- El primer intento de captura mostró la app instalada antes del cambio. Se
+  volvió a ejecutar `flutter run` desde la rama y entonces se vieron las
+  tarjetas.
+- Las fechas se ven en UTC porque el emulador está configurado en UTC.
+
+### Pendiente de U5
+
+- El cambio del chat no se puede ver en el APK: `ChatScreen` es la pantalla demo
+  y el APK usa `ConnectedChat`. En el PR #63 se preguntó a JB-GM si el ajuste
+  debe aplicarse a `ConnectedChat`; sigue sin respuesta y no se modificó.
+- Falta revisar estas pantallas en un teléfono físico con el servidor común.

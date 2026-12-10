@@ -81,15 +81,47 @@ class _NoticesScreenState extends State<NoticesScreen>
                   child: Center(child: CircularProgressIndicator()),
                 )
               else if (notices.isEmpty && !_controller.hasError)
-                const ListTile(
-                  leading: Icon(Icons.notifications_none),
-                  title: Text('Sin avisos por ahora.'),
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 48),
+                  child: Center(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.notifications_none_outlined,
+                          size: 56,
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        ),
+                        const SizedBox(height: 12),
+                        Text(
+                          'Sin avisos por ahora.',
+                          style: Theme.of(context).textTheme.bodyMedium
+                              ?.copyWith(
+                                color: Theme.of(context)
+                                    .colorScheme
+                                    .onSurfaceVariant,
+                              ),
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
               for (final notice in notices)
-                ListTile(
-                  leading: const Icon(Icons.campaign_outlined),
-                  title: Text(notice.message),
-                  subtitle: Text(formatLocalDateTime(notice.createdAt)),
+                Card(
+                  margin: const EdgeInsets.only(bottom: 8),
+                  child: ListTile(
+                    leading: Icon(
+                      Icons.campaign_outlined,
+                      color: Theme.of(context).colorScheme.primary,
+                    ),
+                    title: Text(notice.message),
+                    subtitle: Text(
+                      formatLocalDateTime(notice.createdAt),
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ),
                 ),
               const SizedBox(height: 16),
               Text(
