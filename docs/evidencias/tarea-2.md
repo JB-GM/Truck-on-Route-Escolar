@@ -89,9 +89,62 @@ Ejecutadas en la computadora de la integrante sobre la rama con la corrección:
   redondeadas separadas, sin texto cortado ni desbordamiento. Captura adjunta
   en el PR (sin datos personales).
 
-### Pendiente
+## I2 · Aceptar expiración y fallos del proveedor · 2026-12-10
 
-- I1 en teléfono físico con el host común de A3 (#50).
-- I2: renovación con token vencido, sesión invalidada y pérdida de red.
+- Rama: `fix/3-i2-expiracion`. Base: `origin/main` **4879acf**.
+- Entorno: igual que I1 (Windows, Docker con `tools/start_local.ps1` host
+  `localhost`, migración 011 aplicada, panel con `tools/run_admin.ps1`, APK debug
+  en emulador Android API 36.1 con `adb reverse` 8091/8090).
+- «Sin red» se simuló quitando los puentes del emulador
+  (`adb reverse --remove-all`) y se restauró con `adb reverse tcp:8091 tcp:8091`
+  y `tcp:8090 tcp:8090`. Vida del token de acceso: valor por defecto del realm
+  (5 min); las esperas fueron de 6 min o más.
+- Tipo de evidencia: **prueba manual real** con Keycloak, API y PostgreSQL
+  locales; pruebas unitarias con SDK simulado para la corrección. No se probó
+  en teléfono físico.
+
+| Caso | Pasos | Esperado | Observado |
+|---|---|---|---|
+| A · sin red al entrar | Sin red → Entrar con Keycloak; después restaurar red y entrar | Error recuperable y reintento | «No se pudo iniciar sesión. Reintenta el acceso de Keycloak.»; con red, Keycloak pidió credenciales y se entró como `chofer.i1` |
+| B · token vencido con red | Entrar (01:58), app abierta sin tocar, ↻ a las 02:06 | Renovación sin pedir datos | Siguió en «chofer uno i · Chofer · cuenta activa» sin error ni nuevo acceso |
+| C · sesión invalidada | Consola de Keycloak → realm truck → `chofer.i1` → Sessions → cerrar sesión (02:08); ↻ | Pedir nuevo acceso | «Tu sesión terminó. Vuelve a entrar.» y pantalla de acceso; el siguiente acceso pidió credenciales |
+| D · sin red al renovar | Entrar, quitar red, esperar a que venza el token, ↻; restaurar red, ↻ | Error recuperable; conservar la sesión vigente en Keycloak | **Antes (fallo reproducido, 02:17):** «Tu sesión terminó. Vuelve a entrar.»: la app descartó la sesión aunque Keycloak seguía vigente. **Después (02:22–02:29):** «No se pudo renovar el acceso. Revisa la conexión y reintenta.» conservando «chofer uno i»; al restaurar la red, ↻ funcionó sin volver a escribir la contraseña |
+
+### Corrección
+
+`apps/mobile/lib/features/auth/mobile_auth_client.dart`, solo en `refresh()`:
+ante `FlutterAppAuthPlatformException` se descartan los tokens únicamente si el
+proveedor devolvió un error OAuth (`platformErrorDetails.error`, p. ej.
+`invalid_grant`). Un fallo de red no trae ese código y la sesión en memoria se
+conserva para reintentar. Otros fallos siguen descartándola. No se persisten
+tokens ni contraseñas; sin cambios en `live_driver_screen.dart`, contrato, API,
+dependencias ni Keycloak.
+
+Regresiones en `apps/mobile/test/auth/mobile_auth_refresh_test.dart`: red caída
+conserva la sesión y luego renueva; `invalid_grant` la borra; otros errores la
+borran.
+
+### Verificaciones (apps/mobile)
+
+Ejecutadas en la computadora de la integrante sobre la rama con la corrección:
+
+- `dart format --output=none --set-exit-if-changed lib test`: 57 archivos, 0 cambios.
+- `flutter analyze`: «No issues found!».
+- `flutter test`: «All tests passed!» (167 pruebas, incluidas las 3 nuevas).
+- APK debug compilado e instalado con `flutter run` en el emulador para los
+  casos manuales.
+
+### Observaciones (solo se reportan)
+
+- Sin red y con token todavía válido, la pantalla del recorrido muestra el texto
+  técnico «ClientException with SocketException: Connection refused…». Proviene
+  de `live_driver_screen.dart` (tarea 3); no se modificó.
+- Tras cerrar la sesión en Keycloak, el token ya emitido sigue aceptado por la
+  API hasta su caducidad (validación JWT sin estado); el bloqueo inmediato de un
+  chofer se cubre con la desactivación del perfil (I3).
+
+## Pendiente de la tarea 2
+
+- I1 e I2 en teléfono físico con el host común de A3 (#50 ya fusionado).
 - I3: crear/editar/desactivar/reactivar con sesión abierta del chofer, con
   alelylira1-bit.

@@ -125,6 +125,12 @@ class MobileAuthClient extends ChangeNotifier {
         result.scopes,
         result.tokenAdditionalParameters,
       );
+    } on FlutterAppAuthPlatformException catch (error) {
+      // Solo se descarta la sesión si Keycloak la rechazó (por ejemplo
+      // invalid_grant). Sin red no hay código del servidor: se conserva para
+      // reintentar cuando vuelva la conexión (I2, issue #3).
+      if (error.platformErrorDetails.error != null) _tokens = null;
+      rethrow;
     } catch (_) {
       _tokens = null;
       rethrow;
