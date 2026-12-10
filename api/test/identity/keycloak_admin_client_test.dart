@@ -217,7 +217,11 @@ void main() {
     );
     await client.resetDriverPassword('u1', 'Nueva-Pass-9999!');
     final creds = keycloak.users['u1_password']!;
-    expect(creds['temporary'], isTrue, reason: 'El chofer debe cambiar la contraseña al entrar');
+    expect(
+      creds['temporary'],
+      isTrue,
+      reason: 'El chofer debe cambiar la contraseña al entrar',
+    );
     expect(creds['value'], 'Nueva-Pass-9999!');
   });
 }
