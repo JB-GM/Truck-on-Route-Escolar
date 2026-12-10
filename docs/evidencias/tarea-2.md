@@ -143,8 +143,46 @@ Ejecutadas en la computadora de la integrante sobre la rama con la corrección:
   API hasta su caducidad (validación JWT sin estado); el bloqueo inmediato de un
   chofer se cubre con la desactivación del perfil (I3).
 
+## I3 · Aceptar perfiles y desactivación de extremo a extremo · 2026-12-10
+
+- Rama: `fix/3-i3-desactivacion` (sobre `fix/3-i2-expiracion`, PR #76). Base
+  `origin/main` **4879acf**, que incluye el detalle del chofer y «Cambiar
+  contraseña» (commit a36c001) y la migración 011.
+- Entorno: igual que I2 (Windows, Docker con `tools/start_local.ps1`, panel con
+  `tools/run_admin.ps1` en Chrome, APK debug en emulador Android API 36.1 con
+  `adb reverse`). Chofer de prueba `chofer.i1` (ficticio); no se registran
+  contraseñas, tokens ni el teléfono capturado.
+- Tipo de evidencia: **prueba manual real** con el panel web, la API, Keycloak y
+  PostgreSQL locales. No hubo cambios de código en este punto.
+
+| Caso | Pasos | Esperado | Observado |
+|---|---|---|---|
+| 1 · Editar | Panel → Choferes → editar teléfono de «chofer uno i» | Cambio guardado | La lista muestra el teléfono nuevo |
+| 2 · Asignación | Panel → Programación 2026-12-10 (ruta «avenida juarez», camión «RINO 1», «chofer uno i»); APK → ↻ | El chofer ve su recorrido | «2026-12-10 · Programado», ruta, camión, punto «Pendiente» y botón Iniciar (no se inició) |
+| 3 · Desactivar con sesión abierta | Con el recorrido visible en el APK, panel → Desactivar → confirmar; APK → ↻; después Entrar con Keycloak | Bloqueo aun con el token anterior y sin nuevo acceso | Panel: «Inactivo». APK: «Tu cuenta no tiene acceso operativo. Contacta al administrador.» y vuelta a la pantalla de acceso (`/driver/assignment` rechazado con el JWT vigente). Keycloak: «Account is disabled, contact your administrator.» |
+| 4 · Reactivar | Panel → Reactivar; APK → Entrar con la misma contraseña | Acceso y asignación restaurados | Panel: «Activo». APK: «chofer uno i · Chofer · cuenta activa» y el recorrido 2026-12-10 con Iniciar |
+| 5 · Cambiar contraseña (nuevo) | Panel → detalle de «chofer uno i» → Cambiar contraseña; APK → salir y entrar con la nueva | Según spec 20, la contraseña entregada por el administrador debe cambiarse al entrar | La contraseña generada (20 caracteres) permitió entrar **directamente, sin «Update password»** |
+
+### Hallazgos en el módulo de identidad (reportados en #3; no se cambiaron)
+
+1. `POST /api/v1/drivers/{id}/reset-password` fija la contraseña con
+   `temporary: false` (`keycloak_admin_client.dart`), así que el chofer no está
+   obligado a cambiarla y el administrador la sigue conociendo. Spec 20 pide
+   cambio obligatorio en el primer acceso para la contraseña entregada por el
+   administrador. Propuesta: `temporary: true`, previa decisión de JB-GM.
+2. El detalle muestra «Usuario: —» para choferes creados antes de la migración
+   011 (`username` por defecto `''`, sin relleno de los registros existentes).
+3. `reset-password` y el campo `username` de la respuesta no aparecen en
+   `api/openapi.yaml`, que debe reflejar los endpoints implementados.
+
+### Pendiente con la tarea 3
+
+- Confirmar con alelylira1-bit que, con un recorrido **activo** (GPS publicando),
+  desactivar al chofer detiene la operación en el APK; aquí se probó con el
+  recorrido programado sin iniciar.
+
 ## Pendiente de la tarea 2
 
 - I1 e I2 en teléfono físico con el host común de A3 (#50 ya fusionado).
-- I3: crear/editar/desactivar/reactivar con sesión abierta del chofer, con
-  alelylira1-bit.
+- I3 con recorrido activo, junto con alelylira1-bit.
+- Decisión de JB-GM sobre los hallazgos de «Cambiar contraseña» y `username`.
