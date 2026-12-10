@@ -120,10 +120,14 @@ void main() {
     await t.pumpAndSettle();
     await t.ensureVisible(find.textContaining('Centro'));
     expect(find.textContaining('Centro'), findsOneWidget);
+    await t.ensureVisible(find.text('Iniciar', skipOffstage: false));
+    await t.pump();
     await t.tap(find.text('Iniciar'));
     await t.pumpAndSettle();
     expect(gps, 1);
     expect(puts, 1);
+    await t.ensureVisible(find.text('Pausar', skipOffstage: false));
+    await t.pump();
     await t.tap(find.text('Pausar'));
     await t.pumpAndSettle();
     await t.enterText(find.byType(TextField), 'Descarga');
