@@ -21,6 +21,7 @@ abstract interface class DriversStore {
   /// Cambia solo los campos no nulos; null si el id no existe.
   Future<DriverProfile?> update(
     String id, {
+    String? username,
     String? name,
     String? phone,
     bool? active,
@@ -89,6 +90,7 @@ class DriversRepository implements DriversStore {
   @override
   Future<DriverProfile?> update(
     String id, {
+    String? username,
     String? name,
     String? phone,
     bool? active,
@@ -96,12 +98,19 @@ class DriversRepository implements DriversStore {
     final rows = await session.execute(
       Sql.named(
         'UPDATE drivers SET '
+        'username = COALESCE(@username::text, username), '
         'name = COALESCE(@name::text, name), '
         'phone = COALESCE(@phone::text, phone), '
         'active = COALESCE(@active::boolean, active) '
         'WHERE id = @id::uuid RETURNING $_columns',
       ),
-      parameters: {'id': id, 'name': name, 'phone': phone, 'active': active},
+      parameters: {
+        'id': id,
+        'username': username,
+        'name': name,
+        'phone': phone,
+        'active': active,
+      },
     );
     return rows.isEmpty ? null : _profile(rows.first);
   });

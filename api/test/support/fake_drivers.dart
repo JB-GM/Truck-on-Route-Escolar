@@ -91,6 +91,7 @@ class FakeDriversStore implements DriversStore {
   @override
   Future<DriverProfile?> update(
     String id, {
+    String? username,
     String? name,
     String? phone,
     bool? active,
@@ -101,7 +102,7 @@ class FakeDriversStore implements DriversStore {
     return rows[id] = DriverProfile(
       id: id,
       keycloakId: current.keycloakId,
-      username: current.username,
+      username: username ?? current.username,
       name: name ?? current.name,
       phone: phone ?? current.phone,
       active: active ?? current.active,

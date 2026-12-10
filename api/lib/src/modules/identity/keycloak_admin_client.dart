@@ -29,7 +29,8 @@ abstract interface class IdentityProvider {
   /// Cambia el nombre visible y/o habilita o deshabilita la cuenta.
   Future<void> updateAccount(String userId, {String? name, bool? enabled});
 
-  /// Restablece la contraseña del chofer. La nueva contraseña no es temporal.
+  /// Restablece la contraseña del chofer. La nueva contraseña es temporal;
+  /// Keycloak obliga al chofer a cambiarla al primer login.
   Future<void> resetDriverPassword(String userId, String newPassword);
 
   /// Elimina una cuenta recién creada (reversión ante fallos).
@@ -163,7 +164,7 @@ class KeycloakAdminClient implements IdentityProvider {
     final response = await _send(
       'PUT',
       _admin('users/$userId/reset-password'),
-      json: {'type': 'password', 'value': newPassword, 'temporary': false},
+      json: {'type': 'password', 'value': newPassword, 'temporary': true},
     );
     if (response.status != 204) {
       throw IdentityProviderException(

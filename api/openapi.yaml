@@ -799,6 +799,61 @@
             "application/json":
               "schema":
                 "$ref": "#/components/schemas/CatalogError"
+  "/api/v1/drivers/{id}/reset-password":
+    "post":
+      "operationId": "reset_driver_password"
+      "summary": "Genera y establece contraseña temporal; Keycloak obliga cambio al entrar. Solo administrador."
+      "security":
+        -
+          "Bearer": []
+      "parameters":
+        -
+          "name": "id"
+          "in": "path"
+          "required": true
+          "schema":
+            "type": "string"
+            "format": "uuid"
+      "responses":
+        "200":
+          "description": "Contraseña generada"
+          "headers":
+            "Cache-Control":
+              "schema":
+                "type": "string"
+              "description": "no-store"
+            "Pragma":
+              "schema":
+                "type": "string"
+              "description": "no-cache"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/DriverPasswordReset"
+        "401":
+          "description": "JWT ausente/inválido"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/CatalogError"
+        "403":
+          "description": "Rol/asignación no autorizada o perfil inactivo"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/CatalogError"
+        "404":
+          "description": "Recurso inexistente"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/CatalogError"
+        "503":
+          "description": "Dependencia no disponible"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/CatalogError"
   "/api/v1/driver/assignment":
     "get":
       "operationId": "assignment"
@@ -2492,6 +2547,10 @@
           "format": "uuid"
         "keycloak_id":
           "type": "string"
+        "username":
+          "type": "string"
+          "minLength": 3
+          "maxLength": 50
         "name":
           "type": "string"
           "minLength": 1
@@ -2505,6 +2564,7 @@
       "required":
         - "id"
         - "keycloak_id"
+        - "username"
         - "name"
         - "phone"
         - "active"
@@ -2532,6 +2592,12 @@
     "DriverPatch":
       "type": "object"
       "properties":
+        "username":
+          "type": "string"
+          "minLength": 3
+          "maxLength": 50
+          "pattern": "^[a-zA-Z0-9._-]+$"
+          "description": "Corrige el nombre de usuario en el perfil local (no cambia el login de Keycloak)."
         "name":
           "type": "string"
           "minLength": 1
@@ -2545,6 +2611,14 @@
       "required": []
       "additionalProperties": false
       "minProperties": 1
+    "DriverPasswordReset":
+      "type": "object"
+      "properties":
+        "temporary_password":
+          "type": "string"
+          "description": "Contraseña temporal generada por el servidor; Keycloak obliga al chofer a cambiarla al entrar. Mostrar una sola vez; no almacenar."
+      "required":
+        - "temporary_password"
     "DriverCreated":
       "type": "object"
       "properties":
