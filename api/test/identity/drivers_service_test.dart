@@ -138,9 +138,11 @@ void main() {
       () async {
         for (final body in <Map<String, Object?>>[
           {},
-          {'username': 'otro'},
+          {'secret': 'hack'},
           {'active': 'no'},
           {'name': ''},
+          {'username': 'x'},
+          {'username': 'inv@lid!'},
         ]) {
           await expectLater(
             service.update(id, body),

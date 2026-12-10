@@ -132,12 +132,25 @@ class DriversService {
     return password;
   }
 
-  /// PATCH /drivers/{id}: `name`, `phone` y/o `active`.
+  /// PATCH /drivers/{id}: `username`, `name`, `phone` y/o `active`.
   Future<DriverProfile> update(String id, Map<String, Object?> body) async {
     if (!_uuid.hasMatch(id)) throw const DriverNotFoundException();
-    _onlyFields(body, const {'name', 'phone', 'active'}, requireAll: false);
+    _onlyFields(body, const {
+      'username',
+      'name',
+      'phone',
+      'active',
+    }, requireAll: false);
     if (body.isEmpty) {
       throw const DriverValidationException('Envía al menos un campo');
+    }
+    final username = body.containsKey('username')
+        ? _text(body, 'username', 3, 50)
+        : null;
+    if (username != null && !_username.hasMatch(username)) {
+      throw const DriverValidationException(
+        'username solo admite letras, números, punto, guion y guion bajo',
+      );
     }
     final name = body.containsKey('name') ? _text(body, 'name', 1, 100) : null;
     final phone = body.containsKey('phone')
@@ -171,6 +184,7 @@ class DriversService {
     try {
       final updated = await store.update(
         id,
+        username: username,
         name: name,
         phone: phone,
         active: active is bool ? active : null,

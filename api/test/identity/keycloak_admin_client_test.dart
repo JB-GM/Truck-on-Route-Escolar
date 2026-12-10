@@ -70,6 +70,9 @@ class _FakeKeycloak {
           users.remove('u1');
           response.statusCode = 204;
       }
+    } else if (path == '/admin/realms/truck/users/u1/reset-password') {
+      users['u1_password'] = jsonDecode(body) as Map<String, Object?>;
+      response.statusCode = 204;
     } else {
       response.statusCode = 404;
     }
@@ -204,5 +207,21 @@ void main() {
       client.deleteAccount('u1'),
       throwsA(isA<IdentityProviderException>()),
     );
+  });
+
+  test('resetDriverPassword envía temporary:true (spec 20)', () async {
+    await client.createDriverAccount(
+      username: 'chofer.reset',
+      name: 'Reset',
+      temporaryPassword: 'x' * 20,
+    );
+    await client.resetDriverPassword('u1', 'Nueva-Pass-9999!');
+    final creds = keycloak.users['u1_password']!;
+    expect(
+      creds['temporary'],
+      isTrue,
+      reason: 'El chofer debe cambiar la contraseña al entrar',
+    );
+    expect(creds['value'], 'Nueva-Pass-9999!');
   });
 }
