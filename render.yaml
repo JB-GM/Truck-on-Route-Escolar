@@ -38,7 +38,7 @@ services:
       - key: KEYCLOAK_JWKS_URL
         value: https://tor-keycloak.onrender.com/realms/truck/protocol/openid-connect/certs
       - key: WEB_ORIGIN
-        value: https://tor-admin.onrender.com
+        value: https://tor-admin.netlify.app
       - key: KEYCLOAK_ADMIN_URL
         value: https://tor-keycloak.onrender.com
       - key: KEYCLOAK_REALM
@@ -90,18 +90,9 @@ services:
       - key: KC_BOOTSTRAP_ADMIN_PASSWORD
         sync: false
       - key: WEB_ORIGIN
-        value: https://tor-admin.onrender.com
+        value: https://tor-admin.netlify.app
       - key: JAVA_OPTS_APPEND
         value: '-Xmx300m -Xms128m'
 
-  - type: web
-    name: tor-admin
-    env: docker
-    region: oregon
-    plan: free
-    dockerfilePath: apps/admin/Dockerfile.prod
-    dockerContext: apps/admin
-    healthCheckPath: /
-    envVars:
-      - key: PORT
-        value: '10000'
+  # tor-admin se despliega en Netlify como sitio estatico.
+  # Compilar con: flutter build web --release y subir apps/admin/build/web
