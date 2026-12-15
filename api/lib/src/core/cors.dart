@@ -6,10 +6,16 @@ import 'package:shelf/shelf.dart';
 /// operaciones reales siguen verificando el JWT en sus módulos. Otros
 /// orígenes no reciben cabeceras CORS y el navegador los bloquea.
 Middleware cors(String? webOrigin) {
-  final origin = webOrigin?.trim() ?? '';
+  final origins = (webOrigin ?? '')
+      .split(',')
+      .map((s) => s.trim())
+      .where((s) => s.isNotEmpty)
+      .toSet();
   return (Handler inner) => (Request request) async {
-    final allowed = origin.isNotEmpty && request.headers['origin'] == origin;
-    final headers = allowed ? _corsHeaders(origin) : const {'vary': 'Origin'};
+    final reqOrigin = request.headers['origin'] ?? '';
+    final allowed = origins.contains(reqOrigin);
+    final headers =
+        allowed ? _corsHeaders(reqOrigin) : const {'vary': 'Origin'};
     if (request.method == 'OPTIONS') return Response(204, headers: headers);
     final response = await inner(request);
     return allowed ? response.change(headers: headers) : response;
