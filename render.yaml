@@ -1,10 +1,4 @@
 databases:
-  - name: tor-postgres
-    databaseName: truck
-    user: truck
-    plan: free
-    region: oregon
-
   - name: tor-keycloak-db
     databaseName: keycloak
     user: keycloak
@@ -23,20 +17,22 @@ services:
     envVars:
       - key: DB_HOST
         fromDatabase:
-          name: tor-postgres
+          name: tor-keycloak-db
           property: host
       - key: DB_NAME
         fromDatabase:
-          name: tor-postgres
+          name: tor-keycloak-db
           property: database
       - key: DB_USER
         fromDatabase:
-          name: tor-postgres
+          name: tor-keycloak-db
           property: user
       - key: DB_PASSWORD
         fromDatabase:
-          name: tor-postgres
+          name: tor-keycloak-db
           property: password
+      - key: DB_SSL
+        value: require
       - key: KEYCLOAK_ISSUER
         value: https://tor-keycloak.onrender.com/realms/truck
       - key: KEYCLOAK_JWKS_URL
@@ -49,8 +45,6 @@ services:
         value: truck
       - key: KEYCLOAK_SERVICE_CLIENT_ID
         value: truck-api-service
-      - key: DB_SSL
-        value: require
       - key: KEYCLOAK_SERVICE_CLIENT_SECRET
         sync: false
 
@@ -58,7 +52,7 @@ services:
     name: tor-keycloak
     env: docker
     region: oregon
-    plan: starter
+    plan: free
     dockerfilePath: infra/keycloak/Dockerfile
     dockerContext: infra/keycloak
     healthCheckPath: /health/ready
@@ -73,8 +67,10 @@ services:
         fromDatabase:
           name: tor-keycloak-db
           property: database
+      - key: KC_DB_SCHEMA
+        value: kc
       - key: KC_DB_URL_PROPERTIES
-        value: ssl=false
+        value: ssl=true&sslmode=require
       - key: KC_DB_USERNAME
         fromDatabase:
           name: tor-keycloak-db
@@ -95,6 +91,8 @@ services:
         sync: false
       - key: WEB_ORIGIN
         value: https://tor-admin.onrender.com
+      - key: JAVA_OPTS_APPEND
+        value: '-Xmx300m -Xms128m'
 
   - type: web
     name: tor-admin
