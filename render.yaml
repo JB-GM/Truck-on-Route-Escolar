@@ -69,8 +69,6 @@ services:
           property: database
       - key: KC_DB_SCHEMA
         value: kc
-      - key: KC_DB_URL_PROPERTIES
-        value: ssl=true&sslmode=require
       - key: KC_DB_USERNAME
         fromDatabase:
           name: tor-keycloak-db
