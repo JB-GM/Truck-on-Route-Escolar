@@ -289,7 +289,7 @@ class _LiveAdminDashboardState extends State<LiveAdminDashboard> {
       status.toString();
   Widget _card(Widget child) => Padding(
     padding: const EdgeInsets.only(bottom: 12),
-    child: PreviewCard(child: child),
+    child: _HoverCard(child: PreviewCard(child: child)),
   );
 
   Color _statusColor(BuildContext context, Object? status) {
@@ -332,37 +332,69 @@ class _LiveAdminDashboardState extends State<LiveAdminDashboard> {
   }) {
     final cs = Theme.of(context).colorScheme;
     final c = color ?? cs.primary;
+    final isAccented = color != null;
     return Expanded(
-      child: Card(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      child: _HoverCard(
+        child: Container(
+          decoration: BoxDecoration(
+            gradient: isAccented
+                ? LinearGradient(
+                    colors: [
+                      c.withValues(alpha: 0.12),
+                      c.withValues(alpha: 0.04),
+                    ],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  )
+                : null,
+            borderRadius: BorderRadius.circular(16),
+            border: isAccented
+                ? Border.all(color: c.withValues(alpha: 0.25))
+                : null,
+            color: isAccented ? null : cs.surface,
+            boxShadow: [
+              BoxShadow(
+                color: const Color(0xFF000000).withValues(alpha: 0.06),
+                blurRadius: 8,
+                offset: const Offset(0, 2),
+              ),
+            ],
+          ),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
           child: Row(
             children: [
               Container(
-                padding: const EdgeInsets.all(8),
+                padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
-                  color: c.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(10),
+                  color: c.withValues(alpha: 0.15),
+                  borderRadius: BorderRadius.circular(12),
                 ),
                 child: Icon(icon, color: c, size: 22),
               ),
               const SizedBox(width: 12),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    count,
-                    style: TextStyle(
-                      fontSize: 24,
-                      fontWeight: FontWeight.w700,
-                      color: c,
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      count,
+                      style: TextStyle(
+                        fontSize: 32,
+                        fontWeight: FontWeight.w900,
+                        color: c,
+                        height: 1.0,
+                      ),
                     ),
-                  ),
-                  Text(
-                    label,
-                    style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant),
-                  ),
-                ],
+                    Text(
+                      label,
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: cs.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ],
           ),
@@ -385,51 +417,70 @@ class _LiveAdminDashboardState extends State<LiveAdminDashboard> {
       if (_services.isEmpty) const Text('No hay recorridos para esta jornada.'),
       for (final s in _services)
         _card(
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 4),
-            child: Column(
+          IntrinsicHeight(
+            child: Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        _name(_routes, s['route_id'], 'name'),
-                        style: const TextStyle(fontWeight: FontWeight.w700),
-                      ),
+                Container(
+                  width: 5,
+                  decoration: BoxDecoration(
+                    color: _statusColor(context, s['status']),
+                    borderRadius: const BorderRadius.only(
+                      topLeft: Radius.circular(16),
+                      bottomLeft: Radius.circular(16),
                     ),
-                    _statusChip(context, s['status']),
-                  ],
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  '${_name(_trucks, s['truck_id'], 'label')} · ${_name(_drivers, s['driver_id'], 'name')}',
-                  style: TextStyle(
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                    fontSize: 13,
                   ),
                 ),
-                Text(
-                  s['service_date'],
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(12, 10, 10, 6),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                _name(_routes, s['route_id'], 'name'),
+                                style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
+                              ),
+                            ),
+                            _statusChip(context, s['status']),
+                          ],
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          '${_name(_trucks, s['truck_id'], 'label')} · ${_name(_drivers, s['driver_id'], 'name')}',
+                          style: TextStyle(
+                            color: Theme.of(context).colorScheme.onSurfaceVariant,
+                            fontSize: 13,
+                          ),
+                        ),
+                        Text(
+                          s['service_date'],
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: Theme.of(context).colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                        Wrap(
+                          spacing: 8,
+                          children: [
+                            if (s['status'] == 'scheduled')
+                              TextButton(
+                                onPressed: () => _schedule(s),
+                                child: const Text('Editar'),
+                              ),
+                            if (!{'completed', 'cancelled'}.contains(s['status']))
+                              TextButton(
+                                onPressed: () => _cancel(s),
+                                child: const Text('Cancelar recorrido'),
+                              ),
+                          ],
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-                Wrap(
-                  spacing: 8,
-                  children: [
-                    if (s['status'] == 'scheduled')
-                      TextButton(
-                        onPressed: () => _schedule(s),
-                        child: const Text('Editar'),
-                      ),
-                    if (!{'completed', 'cancelled'}.contains(s['status']))
-                      TextButton(
-                        onPressed: () => _cancel(s),
-                        child: const Text('Cancelar recorrido'),
-                      ),
-                  ],
                 ),
               ],
             ),
@@ -748,11 +799,45 @@ class _LiveAdminDashboardState extends State<LiveAdminDashboard> {
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, box) {
       final wide = box.maxWidth >= 1000;
+      final cs = Theme.of(context).colorScheme;
       final menu = NavigationRail(
         selectedIndex: DashboardSection.values.indexOf(_section),
         onDestinationSelected: (index) =>
             setState(() => _section = DashboardSection.values[index]),
         extended: true,
+        leading: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 16),
+          child: Column(
+            children: [
+              Container(
+                width: 52,
+                height: 52,
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.15),
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(
+                    color: Colors.white.withValues(alpha: 0.25),
+                  ),
+                ),
+                child: const Icon(
+                  Icons.local_shipping_rounded,
+                  color: Colors.white,
+                  size: 30,
+                ),
+              ),
+              const SizedBox(height: 8),
+              const Text(
+                'TRUCK ON ROUTE',
+                style: TextStyle(
+                  fontSize: 9,
+                  fontWeight: FontWeight.w800,
+                  color: Colors.white,
+                  letterSpacing: 1.8,
+                ),
+              ),
+            ],
+          ),
+        ),
         destinations: [
           for (final s in DashboardSection.values)
             NavigationRailDestination(icon: Icon(s.icon), label: Text(s.label)),
@@ -761,27 +846,45 @@ class _LiveAdminDashboardState extends State<LiveAdminDashboard> {
       final content = Column(
         children: [
           if (_loading) const LinearProgressIndicator(),
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: Wrap(
-              spacing: 12,
-              runSpacing: 8,
-              crossAxisAlignment: WrapCrossAlignment.center,
+          Container(
+            padding: const EdgeInsets.fromLTRB(20, 16, 12, 12),
+            decoration: BoxDecoration(
+              border: Border(
+                bottom: BorderSide(
+                  color: cs.outlineVariant.withValues(alpha: 0.5),
+                ),
+              ),
+            ),
+            child: Row(
               children: [
-                Text(
-                  _section.label,
-                  style: Theme.of(context).textTheme.headlineSmall,
+                Expanded(
+                  child: Text(
+                    _section.label,
+                    style: Theme.of(context).textTheme.titleLarge
+                        ?.copyWith(fontWeight: FontWeight.w700),
+                  ),
                 ),
                 SizedBox(
-                  width: 200,
+                  width: 170,
                   child: TextField(
                     controller: _day,
-                    decoration: const InputDecoration(
-                      labelText: 'Jornada YYYY-MM-DD',
+                    style: const TextStyle(fontSize: 13),
+                    decoration: InputDecoration(
+                      labelText: 'Jornada',
+                      prefixIcon: const Icon(Icons.calendar_today, size: 16),
+                      isDense: true,
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 10,
+                      ),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(8),
+                      ),
                     ),
                     onSubmitted: (_) => _load(),
                   ),
                 ),
+                const SizedBox(width: 4),
                 IconButton(
                   tooltip: 'Actualizar datos',
                   onPressed: _load,
@@ -1170,4 +1273,47 @@ String _formatNoticeDate(String isoString) {
   final h = dt.hour.toString().padLeft(2, '0');
   final min = dt.minute.toString().padLeft(2, '0');
   return '$d $m ${dt.year}  $h:$min';
+}
+
+/// Tarjeta con animación de escala y sombra al pasar el cursor (web/desktop).
+class _HoverCard extends StatefulWidget {
+  const _HoverCard({required this.child});
+  final Widget child;
+
+  @override
+  State<_HoverCard> createState() => _HoverCardState();
+}
+
+class _HoverCardState extends State<_HoverCard> {
+  bool _hovered = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return MouseRegion(
+      onEnter: (_) => setState(() => _hovered = true),
+      onExit: (_) => setState(() => _hovered = false),
+      child: AnimatedScale(
+        scale: _hovered ? 1.015 : 1.0,
+        duration: const Duration(milliseconds: 180),
+        curve: Curves.easeOut,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 180),
+          curve: Curves.easeOut,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(16),
+            boxShadow: _hovered
+                ? [
+                    BoxShadow(
+                      color: const Color(0xFF000000).withValues(alpha: 0.14),
+                      blurRadius: 20,
+                      offset: const Offset(0, 6),
+                    ),
+                  ]
+                : [],
+          ),
+          child: widget.child,
+        ),
+      ),
+    );
+  }
 }

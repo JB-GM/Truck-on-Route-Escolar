@@ -36,10 +36,12 @@ Future<void> main() async {
         username: env['DB_USER'] ?? 'truck',
         password: env['DB_PASSWORD'],
       ),
-      settings: const ConnectionSettings(
-        sslMode: SslMode.disable,
-        connectTimeout: Duration(seconds: 3),
-        queryTimeout: Duration(seconds: 3),
+      settings: ConnectionSettings(
+        sslMode: (env['DB_SSL'] ?? 'disable') == 'require'
+            ? SslMode.require
+            : SslMode.disable,
+        connectTimeout: const Duration(seconds: 3),
+        queryTimeout: const Duration(seconds: 3),
       ),
     );
     try {

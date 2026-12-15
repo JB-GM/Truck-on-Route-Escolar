@@ -16,7 +16,7 @@ services:
       timeout: 3s
       retries: 20
   api:
-    build: ./api
+    image: ghcr.io/jb-gm/truck-on-route-escolar/api:latest
     volumes: ['chat_images:/data/images']
     ports: ['${API_PORT:-8090}:8080']
     environment:
