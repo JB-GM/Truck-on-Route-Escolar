@@ -89,6 +89,10 @@ services:
         sync: false
       - key: WEB_ORIGIN
         value: https://tor-admin.netlify.app
+      - key: KC_HEALTH_ENABLED
+        value: 'true'
+      - key: KC_CACHE
+        value: local
       - key: JAVA_OPTS_APPEND
         value: '-Xmx300m -Xms128m'
 
