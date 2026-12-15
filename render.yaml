@@ -67,6 +67,8 @@ services:
         fromDatabase:
           name: tor-keycloak-db
           property: database
+      - key: KC_DB_SCHEMA
+        value: public
       - key: KC_DB_USERNAME
         fromDatabase:
           name: tor-keycloak-db
@@ -75,12 +77,24 @@ services:
         fromDatabase:
           name: tor-keycloak-db
           property: password
+      - key: KC_HOSTNAME
+        value: https://tor-keycloak.onrender.com
+      - key: KC_PROXY_HEADERS
+        value: xforwarded
+      - key: KC_HTTP_ENABLED
+        value: 'true'
+      - key: KC_HEALTH_ENABLED
+        value: 'true'
+      - key: KC_CACHE
+        value: local
       - key: KC_BOOTSTRAP_ADMIN_USERNAME
         value: admin
       - key: KC_BOOTSTRAP_ADMIN_PASSWORD
         sync: false
       - key: WEB_ORIGIN
         value: https://tor-admin.netlify.app
+      - key: JAVA_OPTS_APPEND
+        value: '-Xmx300m -Xms128m'
 
   # tor-admin se despliega en Netlify como sitio estatico.
   # Compilar con: flutter build web --release y subir apps/admin/build/web
