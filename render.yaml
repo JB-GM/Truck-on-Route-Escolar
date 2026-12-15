@@ -67,6 +67,8 @@ services:
         fromDatabase:
           name: tor-keycloak-db
           property: database
+      - key: KC_DB_SCHEMA
+        value: public
       - key: KC_DB_USERNAME
         fromDatabase:
           name: tor-keycloak-db
