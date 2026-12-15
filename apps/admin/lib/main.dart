@@ -30,7 +30,7 @@ class TruckAdminApp extends StatelessWidget {
 
   static ThemeData _buildTheme() {
     final cs = ColorScheme.fromSeed(
-      seedColor: const Color(0xFF0A5726),
+      seedColor: const Color(0xFF1E9E4E),
       brightness: Brightness.light,
     );
     return ThemeData(
@@ -76,16 +76,20 @@ class TruckAdminApp extends StatelessWidget {
         ),
       ),
       navigationRailTheme: NavigationRailThemeData(
-        backgroundColor: cs.surfaceContainerLow,
-        indicatorColor: cs.primaryContainer,
-        selectedIconTheme: IconThemeData(color: cs.onPrimaryContainer),
-        selectedLabelTextStyle: TextStyle(
-          color: cs.primary,
-          fontWeight: FontWeight.w600,
+        backgroundColor: const Color(0xFF0C5C2A),
+        indicatorColor: Colors.white.withValues(alpha: 0.18),
+        selectedIconTheme: const IconThemeData(color: Colors.white, size: 24),
+        unselectedIconTheme: IconThemeData(
+          color: Colors.white.withValues(alpha: 0.55),
+          size: 24,
+        ),
+        selectedLabelTextStyle: const TextStyle(
+          color: Colors.white,
+          fontWeight: FontWeight.w700,
           fontSize: 12,
         ),
         unselectedLabelTextStyle: TextStyle(
-          color: cs.onSurfaceVariant,
+          color: Colors.white.withValues(alpha: 0.65),
           fontSize: 12,
         ),
       ),

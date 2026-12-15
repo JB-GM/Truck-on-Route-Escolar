@@ -1,0 +1,109 @@
+databases:
+  - name: tor-postgres
+    databaseName: truck
+    user: truck
+    plan: free
+    region: oregon
+
+  - name: tor-keycloak-db
+    databaseName: keycloak
+    user: keycloak
+    plan: free
+    region: oregon
+
+services:
+  - type: web
+    name: tor-api
+    env: docker
+    region: oregon
+    plan: free
+    dockerfilePath: api/Dockerfile
+    dockerContext: api
+    healthCheckPath: /health
+    envVars:
+      - key: DB_HOST
+        fromDatabase:
+          name: tor-postgres
+          property: host
+      - key: DB_NAME
+        fromDatabase:
+          name: tor-postgres
+          property: database
+      - key: DB_USER
+        fromDatabase:
+          name: tor-postgres
+          property: user
+      - key: DB_PASSWORD
+        fromDatabase:
+          name: tor-postgres
+          property: password
+      - key: KEYCLOAK_ISSUER
+        value: https://tor-keycloak.onrender.com/realms/truck
+      - key: KEYCLOAK_JWKS_URL
+        value: https://tor-keycloak.onrender.com/realms/truck/protocol/openid-connect/certs
+      - key: WEB_ORIGIN
+        value: https://tor-admin.onrender.com
+      - key: KEYCLOAK_ADMIN_URL
+        value: https://tor-keycloak.onrender.com
+      - key: KEYCLOAK_REALM
+        value: truck
+      - key: KEYCLOAK_SERVICE_CLIENT_ID
+        value: truck-api-service
+      - key: DB_SSL
+        value: require
+      - key: KEYCLOAK_SERVICE_CLIENT_SECRET
+        sync: false
+
+  - type: web
+    name: tor-keycloak
+    env: docker
+    region: oregon
+    plan: starter
+    dockerfilePath: infra/keycloak/Dockerfile
+    dockerContext: infra/keycloak
+    healthCheckPath: /health/ready
+    envVars:
+      - key: KC_DB
+        value: postgres
+      - key: KC_DB_URL_HOST
+        fromDatabase:
+          name: tor-keycloak-db
+          property: host
+      - key: KC_DB_URL_DATABASE
+        fromDatabase:
+          name: tor-keycloak-db
+          property: database
+      - key: KC_DB_URL_PROPERTIES
+        value: ssl=false
+      - key: KC_DB_USERNAME
+        fromDatabase:
+          name: tor-keycloak-db
+          property: user
+      - key: KC_DB_PASSWORD
+        fromDatabase:
+          name: tor-keycloak-db
+          property: password
+      - key: KC_HOSTNAME
+        value: https://tor-keycloak.onrender.com
+      - key: KC_PROXY_HEADERS
+        value: xforwarded
+      - key: KC_HTTP_ENABLED
+        value: 'true'
+      - key: KC_BOOTSTRAP_ADMIN_USERNAME
+        value: admin
+      - key: KC_BOOTSTRAP_ADMIN_PASSWORD
+        sync: false
+      - key: WEB_ORIGIN
+        value: https://tor-admin.onrender.com
+
+  - type: web
+    name: tor-admin
+    env: docker
+    region: oregon
+    plan: free
+    dockerfilePath: apps/admin/Dockerfile.prod
+    dockerContext: apps/admin
+    healthCheckPath: /
+    envVars:
+      - key: PORT
+        value: '10000'

@@ -1,0 +1,18 @@
+FROM ghcr.io/cirruslabs/flutter:3.47.2 AS builder
+WORKDIR /app
+COPY pubspec.yaml pubspec.lock ./
+RUN flutter pub get --enforce-lockfile
+COPY . .
+ARG KEYCLOAK_ISSUER=https://tor-keycloak.onrender.com/realms/truck
+ARG API_BASE_URL=https://tor-api.onrender.com
+ARG WEB_ORIGIN=https://tor-admin.onrender.com
+RUN flutter build web --release \
+    "--dart-define=KEYCLOAK_ISSUER=${KEYCLOAK_ISSUER}" \
+    "--dart-define=API_BASE_URL=${API_BASE_URL}" \
+    "--dart-define=WEB_ORIGIN=${WEB_ORIGIN}"
+
+FROM nginx:alpine
+COPY --from=builder /app/build/web /usr/share/nginx/html
+COPY nginx.conf.template /etc/nginx/templates/default.conf.template
+ENV PORT=10000
+EXPOSE 10000

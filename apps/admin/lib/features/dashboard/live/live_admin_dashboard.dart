@@ -379,17 +379,17 @@ class _LiveAdminDashboardState extends State<LiveAdminDashboard> {
                     Text(
                       count,
                       style: TextStyle(
-                        fontSize: 26,
-                        fontWeight: FontWeight.w800,
+                        fontSize: 32,
+                        fontWeight: FontWeight.w900,
                         color: c,
-                        height: 1.1,
+                        height: 1.0,
                       ),
                     ),
                     Text(
                       label,
                       style: TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w500,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
                         color: cs.onSurfaceVariant,
                       ),
                     ),
@@ -417,51 +417,70 @@ class _LiveAdminDashboardState extends State<LiveAdminDashboard> {
       if (_services.isEmpty) const Text('No hay recorridos para esta jornada.'),
       for (final s in _services)
         _card(
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 4),
-            child: Column(
+          IntrinsicHeight(
+            child: Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        _name(_routes, s['route_id'], 'name'),
-                        style: const TextStyle(fontWeight: FontWeight.w700),
-                      ),
+                Container(
+                  width: 5,
+                  decoration: BoxDecoration(
+                    color: _statusColor(context, s['status']),
+                    borderRadius: const BorderRadius.only(
+                      topLeft: Radius.circular(16),
+                      bottomLeft: Radius.circular(16),
                     ),
-                    _statusChip(context, s['status']),
-                  ],
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  '${_name(_trucks, s['truck_id'], 'label')} · ${_name(_drivers, s['driver_id'], 'name')}',
-                  style: TextStyle(
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                    fontSize: 13,
                   ),
                 ),
-                Text(
-                  s['service_date'],
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(12, 10, 10, 6),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                _name(_routes, s['route_id'], 'name'),
+                                style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
+                              ),
+                            ),
+                            _statusChip(context, s['status']),
+                          ],
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          '${_name(_trucks, s['truck_id'], 'label')} · ${_name(_drivers, s['driver_id'], 'name')}',
+                          style: TextStyle(
+                            color: Theme.of(context).colorScheme.onSurfaceVariant,
+                            fontSize: 13,
+                          ),
+                        ),
+                        Text(
+                          s['service_date'],
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: Theme.of(context).colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                        Wrap(
+                          spacing: 8,
+                          children: [
+                            if (s['status'] == 'scheduled')
+                              TextButton(
+                                onPressed: () => _schedule(s),
+                                child: const Text('Editar'),
+                              ),
+                            if (!{'completed', 'cancelled'}.contains(s['status']))
+                              TextButton(
+                                onPressed: () => _cancel(s),
+                                child: const Text('Cancelar recorrido'),
+                              ),
+                          ],
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-                Wrap(
-                  spacing: 8,
-                  children: [
-                    if (s['status'] == 'scheduled')
-                      TextButton(
-                        onPressed: () => _schedule(s),
-                        child: const Text('Editar'),
-                      ),
-                    if (!{'completed', 'cancelled'}.contains(s['status']))
-                      TextButton(
-                        onPressed: () => _cancel(s),
-                        child: const Text('Cancelar recorrido'),
-                      ),
-                  ],
                 ),
               ],
             ),
@@ -794,23 +813,26 @@ class _LiveAdminDashboardState extends State<LiveAdminDashboard> {
                 width: 52,
                 height: 52,
                 decoration: BoxDecoration(
-                  color: cs.primary,
+                  color: Colors.white.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(14),
+                  border: Border.all(
+                    color: Colors.white.withValues(alpha: 0.25),
+                  ),
                 ),
-                child: Icon(
+                child: const Icon(
                   Icons.local_shipping_rounded,
-                  color: cs.onPrimary,
+                  color: Colors.white,
                   size: 30,
                 ),
               ),
               const SizedBox(height: 8),
-              Text(
-                'Administración',
+              const Text(
+                'TRUCK ON ROUTE',
                 style: TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w600,
-                  color: cs.onSurfaceVariant,
-                  letterSpacing: 0.5,
+                  fontSize: 9,
+                  fontWeight: FontWeight.w800,
+                  color: Colors.white,
+                  letterSpacing: 1.8,
                 ),
               ),
             ],
