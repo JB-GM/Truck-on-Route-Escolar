@@ -51,15 +51,14 @@
 
 ```
 api/lib/src/
-├── core/           # Middleware: CORS, auth JWT, errores
-├── modules/
-│   ├── catalog/    # Rutas, camiones, puntos
-│   ├── communication/  # Avisos, chat, contacto
-│   ├── eta/        # ETA para ciudadano
-│   ├── identity/   # Choferes (Keycloak admin)
-│   ├── operations/ # Servicios activos, GPS
-│   └── public_routes/  # Endpoints sin autenticación
-└── persistence/    # Conexión PostgreSQL, migraciones
+├── core/           # CORS, auth JWT, respuestas JSON, conexión PostgreSQL y migraciones
+└── modules/
+    ├── catalog/    # Rutas, camiones, puntos
+    ├── communication/  # Avisos, chat, contacto
+    ├── eta/        # ETA para ciudadano
+    ├── identity/   # Choferes (Keycloak admin)
+    ├── operations/ # Servicios activos, GPS
+    └── public_routes/  # Endpoints sin autenticación
 ```
 
 ## Flujo de autenticación (PKCE)

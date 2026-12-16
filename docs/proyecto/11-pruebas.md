@@ -75,11 +75,17 @@ Ejecutada sobre `https://adorable-yeot-487979.netlify.app`:
 
 ## CI/CD (GitHub Actions)
 
-Cada Pull Request ejecuta automáticamente:
-1. `dart format` — verificación de formato
-2. `dart analyze` — análisis estático
-3. `dart test` — pruebas unitarias e integración
-4. `flutter analyze` — para admin y mobile
+Cada push y cada Pull Request ejecutan automáticamente:
+1. `tools/test_environment.ps1` — configuración pública compartida
+2. `dart format` — verificación de formato (API, admin y mobile)
+3. `dart analyze` / `flutter analyze` — análisis estático
+4. `dart test` — pruebas unitarias e integración de la API
+5. `flutter test` — pruebas de admin y mobile
+6. Compilación del panel web y de un APK debug
+
+Si se modifica `api/openapi.yaml`, ejecutar `dart run tool/export_openapi.dart`
+en `api/` para regenerar `openapi.json`; la prueba `openapi_test.dart` falla si
+ambos archivos no coinciden.
 
 No se puede fusionar un PR si el CI falla. Solo JB-GM aprueba y fusiona.
 

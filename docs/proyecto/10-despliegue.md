@@ -67,11 +67,11 @@ adb install -r apps/mobile/build/app/outputs/flutter-apk/app-release.apk
 
 ## CI/CD (GitHub Actions)
 
-El workflow en `.github/workflows/ci.yml` ejecuta automáticamente en cada PR:
-- `dart format`
-- `dart analyze`
-- `dart test` (incluye pruebas de integración con PostgreSQL efímero)
-- `flutter analyze` para admin y mobile
+El workflow en `.github/workflows/ci.yml` se ejecuta en cada push y en cada PR:
+- `tools/test_environment.ps1` (configuración pública compartida)
+- API: `dart format`, `dart analyze` y `dart test` (incluye pruebas de integración con PostgreSQL efímero)
+- admin y mobile: `dart format`, `flutter analyze` y `flutter test`
+- Compilación del panel web y de un APK debug como artefactos de prueba
 
 ## Infraestructura Keycloak
 

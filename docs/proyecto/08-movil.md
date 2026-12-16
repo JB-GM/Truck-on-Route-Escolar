@@ -14,33 +14,37 @@ Aplicación Flutter Android que sirve a dos tipos de usuarios:
 | Redirect scheme OAuth | `com.tuescuela.truckonroute` |
 | Modo | Release (firmado con debug key para demo) |
 | Ubicación del APK | `apps/mobile/build/app/outputs/flutter-apk/app-release.apk` |
-| Min SDK | Android 5.0+ |
+| Min SDK | API 24 (Android 7.0) |
 
 ## Funcionalidades
 
 ### Módulo Chofer (con sesión)
 | Función | Descripción |
 |---------|-------------|
-| Login | PKCE con Keycloak — abre Chrome Custom Tab |
+| Login | PKCE con Keycloak — abre Chrome Custom Tab; el primer acceso pide cambiar la contraseña temporal |
 | Asignación | Ver ruta y camión del día |
-| Recorrido | Iniciar, pausar, reanudar y finalizar servicio |
-| GPS | Reporte de posición en tiempo real |
+| Recorrido | Iniciar, pausar con motivo, reanudar y finalizar servicio |
+| GPS | Publica la posición del camión cada 60 s mientras el recorrido está activo |
 | Puntos | Marcar paradas como atendidas u omitidas |
-| Chat | Mensajería con el administrador |
-| Avisos | Ver avisos publicados por el municipio |
+| Chat | Mensajería con el administrador (texto e imágenes) |
+| Contacto | Teléfono municipal y contacto del administrador |
 
 ### Módulo Ciudadano (sin sesión)
 | Función | Descripción |
 |---------|-------------|
-| Mapa | Ver rutas activas en el mapa |
-| Ubicación | Detectar automáticamente la ruta más cercana |
-| Búsqueda | Buscar punto de recolección manualmente |
+| Rutas | Lista de rutas en recorrido; con permiso de ubicación muestra primero la más cercana |
+| Búsqueda | Buscar la ruta por nombre si no hay ubicación |
+| Mapa | Trazado (gris recorrido, verde pendiente), puntos y camión sobre OpenStreetMap |
+| Llegada aproximada | ETA por punto y estado del camión (en pausa, sin actualización, sin ubicación) |
+| Aviso de cercanía | Opcional, con la app abierta: avisa cuando el camión está a 5 min o menos |
+| Avisos | Ver avisos publicados por el municipio |
+| Contacto | Llamada, correo o WhatsApp al municipio |
 
 ## Estructura del código
 
 ```
 apps/mobile/lib/
-├── core/               # Cliente HTTP, theme
+├── core/               # Cliente HTTP (api_client.dart)
 └── features/
     ├── auth/           # MobileAuthClient (PKCE con flutter_appauth)
     ├── chat/           # Mensajería chofer
