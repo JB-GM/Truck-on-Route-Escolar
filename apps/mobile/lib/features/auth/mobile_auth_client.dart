@@ -12,8 +12,7 @@ class MobileAuthClient extends ChangeNotifier {
         issuer.hasQuery ||
         issuer.hasFragment ||
         !(issuer.scheme == 'https' ||
-            (issuer.scheme == 'http' &&
-                allowInsecureDevAuth))) {
+            (issuer.scheme == 'http' && allowInsecureDevAuth))) {
       throw ArgumentError(
         'Configura un issuer HTTPS o HTTP explícito solo para desarrollo debug.',
       );

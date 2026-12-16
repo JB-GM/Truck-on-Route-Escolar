@@ -15,23 +15,29 @@ Credenciales: cuenta `administrador` creada en Keycloak (usuario: `admin01`).
 
 ## Funcionalidades
 
-| Módulo | Descripción |
-|--------|-------------|
-| Dashboard | Vista en tiempo real de servicios activos y posiciones |
-| Rutas | Crear, editar y dibujar rutas con puntos de recolección |
-| Camiones | Gestión del parque vehicular |
-| Choferes | Crear, editar y deshabilitar cuentas de choferes |
-| Programación | Asignar chofer + camión + ruta a un día y hora |
-| Avisos | Publicar avisos municipales |
-| Chat | Mensajería directa admin ↔ chofer |
-| Contacto | Configurar información de contacto municipal |
+Secciones del menú lateral, en el orden en que aparecen:
+
+| Sección | Descripción |
+|---------|-------------|
+| Resumen | Contadores de rutas, camiones, choferes y recorridos (en marcha, en pausa, programados) y lista del día |
+| Rutas | Crear, editar y dibujar rutas con puntos de recolección; activar o desactivar |
+| Camiones | Registrar, editar y desactivar camiones (nombre y matrícula) |
+| Choferes | Crear, editar, desactivar y reactivar cuentas; contraseña temporal visible una vez |
+| Programación | Asignar ruta + camión + chofer a una fecha; editar o cancelar recorridos |
+| Monitoreo | Mapa del recorrido con avance y última posición; pausar por incidente, cambiar el tramo pendiente y reanudar |
+| Mensajes | Chat admin ↔ chofer del recorrido elegido, con texto e imágenes |
+| Avisos | Publicar avisos por ruta |
+| Configuración | Contacto del municipio (nombre, correo, teléfono, WhatsApp) |
+
+Los datos se recargan cada 60 s mientras la pestaña está visible; no es
+transmisión en tiempo real.
 
 ## Estructura del código
 
 ```
 apps/admin/
 ├── lib/
-│   ├── core/           # Cliente HTTP, router, theme
+│   ├── core/           # Cliente HTTP (api_client.dart)
 │   └── features/
 │       ├── auth/       # PKCE login (web_pkce_client.dart)
 │       ├── catalog/    # Rutas y camiones

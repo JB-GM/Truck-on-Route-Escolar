@@ -442,7 +442,10 @@ class _LiveAdminDashboardState extends State<LiveAdminDashboard> {
                             Expanded(
                               child: Text(
                                 _name(_routes, s['route_id'], 'name'),
-                                style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: 15,
+                                ),
                               ),
                             ),
                             _statusChip(context, s['status']),
@@ -452,7 +455,9 @@ class _LiveAdminDashboardState extends State<LiveAdminDashboard> {
                         Text(
                           '${_name(_trucks, s['truck_id'], 'label')} · ${_name(_drivers, s['driver_id'], 'name')}',
                           style: TextStyle(
-                            color: Theme.of(context).colorScheme.onSurfaceVariant,
+                            color: Theme.of(context)
+                                .colorScheme
+                                .onSurfaceVariant,
                             fontSize: 13,
                           ),
                         ),
@@ -460,7 +465,9 @@ class _LiveAdminDashboardState extends State<LiveAdminDashboard> {
                           s['service_date'],
                           style: TextStyle(
                             fontSize: 12,
-                            color: Theme.of(context).colorScheme.onSurfaceVariant,
+                            color: Theme.of(context)
+                                .colorScheme
+                                .onSurfaceVariant,
                           ),
                         ),
                         Wrap(
@@ -471,7 +478,10 @@ class _LiveAdminDashboardState extends State<LiveAdminDashboard> {
                                 onPressed: () => _schedule(s),
                                 child: const Text('Editar'),
                               ),
-                            if (!{'completed', 'cancelled'}.contains(s['status']))
+                            if (!{
+                              'completed',
+                              'cancelled',
+                            }.contains(s['status']))
                               TextButton(
                                 onPressed: () => _cancel(s),
                                 child: const Text('Cancelar recorrido'),

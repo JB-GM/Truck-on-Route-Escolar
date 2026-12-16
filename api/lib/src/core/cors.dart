@@ -14,8 +14,9 @@ Middleware cors(String? webOrigin) {
   return (Handler inner) => (Request request) async {
     final reqOrigin = request.headers['origin'] ?? '';
     final allowed = origins.contains(reqOrigin);
-    final headers =
-        allowed ? _corsHeaders(reqOrigin) : const {'vary': 'Origin'};
+    final headers = allowed
+        ? _corsHeaders(reqOrigin)
+        : const {'vary': 'Origin'};
     if (request.method == 'OPTIONS') return Response(204, headers: headers);
     final response = await inner(request);
     return allowed ? response.change(headers: headers) : response;

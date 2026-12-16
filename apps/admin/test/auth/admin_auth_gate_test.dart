@@ -61,7 +61,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Panel protegido'), findsOneWidget);
     expect(find.textContaining('Anahí Admin'), findsOneWidget);
-    expect(find.text('Cerrar sesión'), findsOneWidget);
+    expect(find.text('Salir'), findsOneWidget);
   });
 
   testWidgets('chofer ve acceso denegado', (tester) async {
